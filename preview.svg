@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="AssetLedger preview illustration from SAMPLE values — not a screenshot">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#04271e"/><stop offset=".55" stop-color="#06392c"/><stop offset="1" stop-color="#0a5c46"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d4af5f"/><stop offset="1" stop-color="#b08a3e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect y="622" width="1200" height="8" fill="url(#brass)"/>
+  <text x="70" y="88" font-family="Segoe UI, Tahoma, sans-serif" font-size="21" letter-spacing="4" fill="#d4af5f" font-weight="700">ASSETLEDGER · SAMPLE</text>
+  <text x="70" y="152" font-family="Segoe UI, Tahoma, sans-serif" font-size="52" font-weight="800" fill="#f7f2e7">Fixed Assets · Budget · Forecast</text>
+  <text x="70" y="200" font-family="Segoe UI, Tahoma, sans-serif" font-size="25" fill="#e8dfc9">الأصول الثابتة والموازنة والتوقع — إهلاك قسط ثابت، استبعادات، انحرافات، سيناريوهات</text>
+
+  <g font-family="Segoe UI, Tahoma, sans-serif">
+    <rect x="70" y="245" width="320" height="128" rx="16" fill="#fffdf7"/>
+    <text x="95" y="288" font-size="20" fill="#5d6f66">NBV — صافي القيمة الدفترية</text>
+    <text x="95" y="338" font-size="40" font-weight="800" fill="#06392c">1,739,838 EGP</text>
+    <rect x="70" y="345" width="320" height="6" fill="url(#brass)"/>
+
+    <rect x="420" y="245" width="320" height="128" rx="16" fill="#fffdf7"/>
+    <text x="445" y="288" font-size="20" fill="#5d6f66">Budget vs Actual — 6 months</text>
+    <text x="445" y="330" font-size="31" font-weight="800" fill="#06392c">2,913,000 / 2,912,000</text>
+    <text x="445" y="362" font-size="19" fill="#0e7a5c">Variance −1,000 EGP (−0.03%)</text>
+
+    <rect x="770" y="245" width="360" height="128" rx="16" fill="#fffdf7"/>
+    <text x="795" y="288" font-size="20" fill="#5d6f66">Year-end forecast (base)</text>
+    <text x="795" y="338" font-size="40" font-weight="800" fill="#06392c">5,825,000 EGP</text>
+    <text x="795" y="362" font-size="19" fill="#5d6f66">Conservative 5,999,780 · Optimistic 5,708,480</text>
+
+    <text x="70" y="435" font-size="21" font-weight="700" fill="#f4ecd9">NBV by department (SAMPLE)</text>
+    <text x="70" y="472" font-size="19" fill="#e8dfc9">Operations</text>
+    <rect x="240" y="455" width="560" height="20" rx="10" fill="#0e7a5c"/>
+    <text x="820" y="472" font-size="19" fill="#ffe9b0">879,688</text>
+    <text x="70" y="512" font-size="19" fill="#e8dfc9">Sales</text>
+    <rect x="240" y="495" width="367" height="20" rx="10" fill="url(#brass)"/>
+    <text x="627" y="512" font-size="19" fill="#ffe9b0">576,000</text>
+    <text x="70" y="552" font-size="19" fill="#e8dfc9">IT + Admin</text>
+    <rect x="240" y="535" width="181" height="20" rx="10" fill="#7fb8a4"/>
+    <text x="441" y="552" font-size="19" fill="#ffe9b0">284,150</text>
+
+    <text x="70" y="600" font-size="18" fill="#cdbf9f">Illustration generated from SAMPLE seed values — not a screenshot · Gross cost 2,800,000 · Accumulated depreciation 1,060,163 · 6 zero-checks = 0.00</text>
+  </g>
+</svg>
