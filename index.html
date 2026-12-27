@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AssetLedger — الأصول الثابتة والموازنة والتوقع | SAMPLE</title>
-<meta name="description" content="نظام عربي تجريبي SAMPLE لسجل الأصول الثابتة والإهلاك بالقسط الثابت والاستبعادات والموازنة مقابل الفعلي وسيناريوهات التوقع.">
+<title>AssetLedger — الأصول الثابتة والموازنة والتوقع | v2</title>
+<meta name="description" content="نظام عربي للاستخدام الحقيقي: سجل أصول ثابتة وإهلاك بالقسط الثابت واستبعادات ونقل بين الإدارات وموازنة مقابل فعلي وسيناريوهات توقع، مع استيراد Excel وCSV ونسخ احتياطي JSON. يبدأ فارغا وبيانات SAMPLE اختيارية معلنة.">
 <style>
 :root{--emerald:#06392c;--emerald2:#0a5c46;--emerald3:#0e7a5c;--brass:#b08a3e;--brass2:#d4af5f;--ivory:#f7f2e7;--paper:#fffdf7;--ink:#17251f;--muted:#5d6f66;--line:#e3d9c4;--red:#a83226;--green:#0e7a5c;--amber:#9a6a14;--shadow:0 10px 30px rgba(6,57,44,.13);--radius:16px}
 *{box-sizing:border-box}
@@ -79,6 +79,15 @@ footer a{color:#ffe9b0}
 @media (max-width:768px){.checks{grid-template-columns:1fr}.bar-row{grid-template-columns:minmax(70px,110px) 1fr minmax(64px,96px)}}
 @media (max-width:480px){.kpis{grid-template-columns:1fr 1fr}.filters,.form-grid{grid-template-columns:1fr}.hero-actions a{flex:1 1 100%;justify-content:center}th,td{padding:.5rem}}
 @media (max-width:390px){.kpis{grid-template-columns:1fr}}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+textarea{min-height:44px;width:100%;padding:.55rem .7rem;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);resize:vertical}
+.hidden{display:none!important}
+#importPreview ol{max-height:220px;overflow:auto}
+.guide ol{margin:0;padding-inline-start:22px;display:grid;gap:8px}
+#printArea{display:none}
+body.printing-report main,body.printing-report header.hero,body.printing-report footer{display:none!important}
+body.printing-report #printArea{display:block;padding:1rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 @media print{header.hero .hero-actions,.no-print{display:none!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}table{min-width:0;font-size:.82rem}}
 </style>
 </head>
@@ -86,8 +95,8 @@ footer a{color:#ffe9b0}
 <header class="hero"><div class="wrap">
 <div class="eyebrow">ASSETLEDGER · FIXED ASSETS · BUDGET · FORECAST</div>
 <h1>الأصول الثابتة والموازنة والتوقع <span class="latin">AssetLedger</span></h1>
-<p>سجل أصول وإهلاك بالقسط الثابت واستبعادات، وموازنة مقابل فعلي حسب الإدارة والشهر، وسيناريوهات توقع لنهاية العام — كل رقم يتحرك مع الفلاتر، وفحوصات صفرية بفرق <b>0.00</b>.</p>
-<span class="badge">بيانات خيالية SAMPLE — ليست بيانات أي شركة حقيقية</span>
+<p>سجل أصول وإهلاك بالقسط الثابت واستبعادات ونقل بين الإدارات وقائمة إحلال وصيانة، وموازنة مقابل فعلي حسب الإدارة والشهر مع قفل الشهور المعتمدة، وسيناريوهات توقع لنهاية العام — كل رقم يتحرك مع الفلاتر، وفحوصات صفرية بفرق <b>0.00</b>. بياناتك تحفظ في متصفحك فقط ولا ترسل لأي خادم.</p>
+<span class="badge">الإصدار v2 — 2026-12-27 · يبدأ فارغا لبياناتك الحقيقية، وبيانات SAMPLE اختيارية معلنة</span> <span class="badge" id="modeBadge">وضع فارغ</span>
 <div class="hero-actions">
 <a href="#assets">سجل الأصول</a><a href="#budget">الموازنة مقابل الفعلي</a><a href="#forecast">سيناريوهات التوقع</a>
 <a href="https://ahmedezzat72.github.io/" target="_blank" rel="noopener">محفظة أعمال أحمد عزت</a>
@@ -95,7 +104,7 @@ footer a{color:#ffe9b0}
 </div></div></header>
 
 <main class="wrap">
-<section class="card no-print"><h2>الفلاتر الموحّدة</h2>
+<section class="card no-print"><h2>الفلاتر الموحدة وأدوات البيانات</h2>
 <div class="filters">
 <div><label for="fSearch">بحث (اسم/كود أصل أو إدارة)</label><input id="fSearch" type="search" placeholder="ابحث…"></div>
 <div><label for="fDept">الإدارة</label><select id="fDept"><option value="">كل الإدارات</option></select></div>
@@ -104,14 +113,37 @@ footer a{color:#ffe9b0}
 <div><label for="fMonth">شهر الموازنة</label><select id="fMonth"><option value="">كل الشهور</option></select></div>
 <div><label for="fAsOf">كما في تاريخ</label><input id="fAsOf" type="date"></div>
 </div>
-<p class="note">الفلاتر تحدّث المؤشرات والرسوم والجداول والتنبيهات معًا. فلتر الشهر يخص بنود الموازنة، وتصنيف/حالة الأصل يخصان الأصول.</p>
+<p class="note">الفلاتر تحدث المؤشرات والرسوم والجداول والتنبيهات معًا. فلتر الشهر يخص بنود الموازنة، وتصنيف/حالة الأصل يخصان الأصول.</p>
 <div class="actions">
-<button class="brass" id="btnExport">تصدير CSV</button>
-<button id="btnImport">استيراد CSV</button><input type="file" id="fileImport" accept=".csv,text/csv" hidden>
-<button id="btnPrint">طباعة</button>
-<button id="btnReset">إعادة بيانات SAMPLE</button>
-<button class="danger" id="btnClear">مسح الكل</button>
-</div></section>
+<button class="brass" id="btnExportXls" type="button">تصدير تقرير Excel</button>
+<button id="btnExport" type="button">تصدير CSV</button>
+<button id="btnImport" type="button">استيراد Excel / CSV</button><input type="file" id="fileImport" class="hidden" accept=".csv,.xls,.xlsx,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="اختيار ملف Excel أو CSV للاستيراد">
+<button id="btnBackup" type="button">نسخة احتياطية JSON</button>
+<button id="btnRestore" type="button">استعادة نسخة JSON</button><input type="file" id="fileRestore" class="hidden" accept=".json,application/json" aria-label="اختيار ملف نسخة احتياطية JSON">
+<button id="btnGuide" type="button" aria-expanded="false">دليل الاستخدام</button>
+<button id="btnPrint" type="button">طباعة</button>
+<button id="btnReset" type="button">تحميل بيانات SAMPLE التجريبية</button>
+<button class="danger" id="btnClear" type="button">إعادة تهيئة / مسح كل البيانات</button>
+</div>
+<p class="note" id="ioMsg" aria-live="polite"></p>
+<p class="note">الاستيراد يقبل Excel (.xlsx/.xls) وCSV بعناوين عربية أو إنجليزية للأصول وبنود الموازنة، مع معاينة وأخطاء مرقمة بالصف قبل التطبيق، ولا يطبق أي صف بصمت. تصدير Excel ملف .xls منسق محليا بلا أي مكتبات خارجية.</p>
+</section>
+<div id="importPreview" aria-live="polite"></div>
+<section class="card guide no-print" id="guidePanel" hidden aria-labelledby="guideTitle">
+<h2 id="guideTitle">دليل الاستخدام — سير العمل الحقيقي خطوة بخطوة</h2>
+<ol>
+<li><strong>ابدأ فارغا:</strong> التطبيق يفتح فارغا لبياناتك الفعلية. بياناتك المحفوظة سابقا في هذا المتصفح لا تمس وتهاجر كما هي. أو جرب زر «تحميل بيانات SAMPLE التجريبية» المعلنة أولا ثم امسحها قبل الشغل الحقيقي.</li>
+<li><strong>الأصول:</strong> أضف كل أصل بكود فريد وإدارة وتصنيف وموقع ومسؤول وتاريخ شراء وتكلفة وخردة أقل من التكلفة وعمر إنتاجي وتاريخ صيانة قادمة. الإهلاك قسط ثابت بسقف المبلغ القابل للإهلاك فلا تنزل NBV عن الخردة.</li>
+<li><strong>النقل والاستبعاد:</strong> انقل الأصل بين الإدارات من نموذج النقل فيسجل في سجل الحركة، واستبعد بتاريخ ومتحصلات ليظهر ربح أو خسارة الاستبعاد. تاريخ الاستبعاد لا يكون قبل الشراء.</li>
+<li><strong>الإحلال والصيانة:</strong> راجع قائمة الإحلال: مهلك بالكامل قيد الخدمة، أو NBV عند 10% أو أقل، أو تجاوز 80% من العمر، أو صيانة مستحقة خلال 3 شهور.</li>
+<li><strong>الموازنة:</strong> بند واحد لكل إدارة وشهر، واكتب سبب الانحراف عند التجاوز. بعد اعتماد شهر اقفله من زر القفل في الجدول فلا يعدل ولا يستورد إليه حتى تفك القفل.</li>
+<li><strong>التوقع:</strong> عدل نسب السيناريوهات والشهور المتبقية واكتب افتراضات التوقع نصا حتى يفهم الرقم لاحقا.</li>
+<li><strong>الاستيراد:</strong> Excel أو CSV بعناوين عربية أو إنجليزية، راجع المعاينة والأخطاء المرقمة بالصف، ثم طبق. الصفوف الخاطئة تتخطى معلنة ولا يوجد استيراد جزئي صامت.</li>
+<li><strong>التصدير والطباعة:</strong> تقرير Excel منسق (ملخص، أصول، إهلاك بالإدارة والتصنيف، موازنة، توقع، إحلال، سجل حركة، تنبيهات)، وCSV، وتقارير طباعة للإحلال والموازنة.</li>
+<li><strong>النسخ والمسح:</strong> نزل نسخة JSON دوريا، والاستعادة تتحقق من كل صف قبل الاستبدال. «إعادة تهيئة / مسح كل البيانات» يطلب تأكيدا مزدوجا وكتابة «مسح».</li>
+</ol>
+<p class="note">تنبيه SAMPLE الوحيد: البيانات التجريبية الاختيارية خيالية بالكامل وليست بيانات أي شركة حقيقية، امسحها قبل إدخال بياناتك الفعلية.</p>
+</section>
 
 <section><div class="kpis" id="kpis"></div></section>
 
@@ -131,14 +163,16 @@ footer a{color:#ffe9b0}
 <div><label>تعديل المتفائل % (وفورات)</label><input id="scOpt" type="number" step="0.5"></div>
 <div><label>الشهور المتبقية للتوقع</label><input id="scMonths" type="number" min="0" max="24" step="1"></div>
 </div>
-<p class="note" id="forecastNote"></p></div>
+<p class="note" id="forecastNote"></p>
+<div><label for="forecastNoteInput">افتراضات التوقع (نص حر يحفظ مع بياناتك)</label>
+<textarea id="forecastNoteInput" rows="2" placeholder="مثال: زيادة أسعار الصيانة، مشروع جديد من الشهر القادم..."></textarea></div></div>
 </section>
 
 <section class="card" id="assets"><h2>سجل الأصول الثابتة</h2>
 <div class="table-wrap"><table id="assetTable"><thead><tr>
-<th>الكود</th><th>الأصل</th><th>الإدارة</th><th>التصنيف</th><th>تاريخ الشراء</th><th>التكلفة</th><th>الخردة</th><th>العمر (سنة)</th><th>إهلاك سنوي</th><th>مجمع الإهلاك</th><th>NBV</th><th>الحالة</th><th>ربح/خسارة استبعاد</th><th class="no-print">إجراءات</th>
+<th>الكود</th><th>الأصل</th><th>الإدارة</th><th>التصنيف</th><th>الموقع</th><th>المسؤول</th><th>الصيانة القادمة</th><th>تاريخ الشراء</th><th>التكلفة</th><th>الخردة</th><th>العمر (سنة)</th><th>إهلاك سنوي</th><th>مجمع الإهلاك</th><th>NBV</th><th>الحالة</th><th>ربح/خسارة استبعاد</th><th class="no-print">إجراءات</th>
 </tr></thead><tbody></tbody></table></div>
-<p class="note">الإهلاك بالقسط الثابت: (التكلفة − الخردة) ÷ العمر الإنتاجي. المجمع = الشهور المنقضية × القسط الشهري، <b>محدود بسقف المبلغ القابل للإهلاك</b> فلا تتجاوز القيمة الدفترية قيمة الخردة. هذا إهلاك محاسبي توضيحي SAMPLE وليس إهلاكًا لأغراض ضريبية.</p>
+<p class="note">الإهلاك بالقسط الثابت: (التكلفة − الخردة) ÷ العمر الإنتاجي. المجمع = الشهور المنقضية × القسط الشهري، <b>محدود بسقف المبلغ القابل للإهلاك</b> فلا تتجاوز القيمة الدفترية قيمة الخردة. هذا إهلاك محاسبي بالقسط الثابت وليس إهلاكا لأغراض ضريبية.</p>
 <form id="assetForm" class="no-print"><h2 style="font-size:1.1rem">إضافة / تعديل أصل</h2>
 <input type="hidden" id="aId">
 <div class="form-grid">
@@ -153,6 +187,9 @@ footer a{color:#ffe9b0}
 <div><label>الحالة</label><select id="aStatus"><option value="active">نشط</option><option value="disposed">مستبعد</option></select></div>
 <div><label>تاريخ الاستبعاد</label><input id="aDisposal" type="date"></div>
 <div><label>متحصلات الاستبعاد (ج)</label><input id="aProceeds" type="number" min="0" step="0.01"></div>
+<div><label>الموقع</label><input id="aLocation" placeholder="مبنى / فرع / مخزن"></div>
+<div><label>المسؤول (العهدة)</label><input id="aCustodian"></div>
+<div><label>تاريخ الصيانة القادمة</label><input id="aNextMaintenance" type="date"></div>
 <div><button class="primary" type="submit" style="width:100%">حفظ الأصل</button></div>
 </div></form></section>
 
@@ -165,9 +202,9 @@ footer a{color:#ffe9b0}
 
 <section class="card" id="budget"><h2>الموازنة مقابل الفعلي — حسب الإدارة والشهر</h2>
 <div class="table-wrap"><table id="budgetTable"><thead><tr>
-<th>الإدارة</th><th>الشهر</th><th>الموازنة</th><th>الفعلي</th><th>الانحراف (فعلي − موازنة)</th><th>الانحراف %</th><th>الحالة</th><th class="no-print">إجراءات</th>
+<th>الإدارة</th><th>الشهر</th><th>الموازنة</th><th>الفعلي</th><th>الانحراف (فعلي − موازنة)</th><th>الانحراف %</th><th>الحالة</th><th>سبب الانحراف / ملاحظة</th><th>قفل الشهر</th><th class="no-print">إجراءات</th>
 </tr></thead><tbody></tbody></table></div>
-<p class="note">انحراف موجب في المصروفات = تجاوز للموازنة (تنبيه). البنود التجريبية: 4 إدارات × 6 شهور منقضية SAMPLE.</p>
+<p class="note">انحراف موجب في المصروفات = تجاوز للموازنة (تنبيه)، واكتب سببه في عمود سبب الانحراف. اقفل الشهر بعد اعتماده فلا تعدل بنوده ولا يستورد إليها حتى تفك القفل.</p>
 <form id="budgetForm" class="no-print"><h2 style="font-size:1.1rem">إضافة / تعديل بند موازنة</h2>
 <input type="hidden" id="bId">
 <div class="form-grid">
@@ -175,8 +212,42 @@ footer a{color:#ffe9b0}
 <div><label>الشهر</label><input id="bMonth" type="month" required></div>
 <div><label>الموازنة (ج)</label><input id="bBudget" type="number" min="0" step="0.01" required></div>
 <div><label>الفعلي (ج)</label><input id="bActual" type="number" min="0" step="0.01" required></div>
+<div><label>سبب الانحراف / ملاحظة</label><input id="bNote" placeholder="سبب التجاوز أو الوفر"></div>
 <div><button class="primary" type="submit" style="width:100%">حفظ البند</button></div>
 </div></form></section>
+
+<section class="card" id="replacement"><h2>قائمة الإحلال والصيانة المستحقة</h2>
+<p class="note">أصول نشطة مهلكة بالكامل قيد الخدمة، أو NBV عند 10% أو أقل من التكلفة، أو تجاوزت 80% من عمرها الإنتاجي، أو صيانتها مستحقة خلال 3 شهور — مرتبة بالأقرب لنهاية العمر، وتتحرك مع الفلاتر.</p>
+<div class="table-wrap"><table id="replacementTable"><thead><tr>
+<th>الكود</th><th>الأصل</th><th>الإدارة</th><th>التكلفة</th><th>NBV</th><th>NBV %</th><th>العمر (شهر)</th><th>متبقي من العمر (شهر)</th><th>الصيانة القادمة</th><th>الأسباب</th>
+</tr></thead><tbody></tbody></table></div>
+<div class="actions no-print"><button type="button" data-report="replacement">طباعة تقرير الإحلال</button>
+<button type="button" data-report="budget">طباعة تقرير الموازنة والتوقع</button></div></section>
+
+<section class="grid2">
+<div class="card"><h2>الإهلاك وNBV حسب الإدارة</h2>
+<div class="table-wrap"><table id="deprDeptTable" style="min-width:560px"><thead><tr>
+<th>الإدارة</th><th>أصول</th><th>التكلفة</th><th>مجمع الإهلاك</th><th>NBV</th><th>قسط سنوي</th>
+</tr></thead><tbody></tbody></table></div></div>
+<div class="card"><h2>الإهلاك وNBV حسب التصنيف</h2>
+<div class="table-wrap"><table id="deprCatTable" style="min-width:560px"><thead><tr>
+<th>التصنيف</th><th>أصول</th><th>التكلفة</th><th>مجمع الإهلاك</th><th>NBV</th><th>قسط سنوي</th>
+</tr></thead><tbody></tbody></table></div></div>
+</section>
+
+<section class="card" id="transfer"><h2>نقل أصل بين الإدارات وسجل الحركة</h2>
+<form id="transferForm" class="no-print"><div class="form-grid">
+<div><label for="tAsset">الأصل</label><select id="tAsset" required></select></div>
+<div><label>إلى إدارة</label><input id="tDept" required list="deptList"></div>
+<div><label>تاريخ النقل</label><input id="tDate" type="date" required></div>
+<div><label>موقع جديد (اختياري)</label><input id="tLocation"></div>
+<div><label>مسؤول جديد (اختياري)</label><input id="tCustodian"></div>
+<div><label>ملاحظة</label><input id="tNote"></div>
+<div><button class="primary" type="submit" style="width:100%">تنفيذ النقل وتسجيله</button></div>
+</div></form>
+<div class="table-wrap" style="margin-top:.8rem"><table id="historyTable" style="min-width:640px"><thead><tr>
+<th>التاريخ</th><th>الكود</th><th>الإجراء</th><th>من إدارة</th><th>إلى إدارة</th><th>ملاحظة</th>
+</tr></thead><tbody></tbody></table></div></section>
 
 <section class="card"><h2>الفحوصات الصفرية — يجب أن تكون 0.00</h2><div class="checks" id="checks"></div></section>
 
@@ -188,14 +259,15 @@ footer a{color:#ffe9b0}
 <li><b>ربح/خسارة الاستبعاد</b> = متحصلات الاستبعاد − NBV في تاريخ الاستبعاد.</li>
 <li><b>الانحراف</b> = الفعلي − الموازنة، ونسبته = الانحراف ÷ الموازنة.</li>
 <li><b>التوقع</b> = الفعلي حتى تاريخه + موازنة الشهور المتبقية × (1 + تعديل السيناريو%). موازنة المتبقي = متوسط الموازنة الشهري للبنود المعروضة × عدد الشهور المتبقية (افتراض صريح قابل للتعديل).</li>
-<li>نموذج محفظة أعمال وتعليم SAMPLE صمّمه محاسب، والعرض على الويب بُني بمساعدة الذكاء الاصطناعي — ليس ادعاء خبرة برمجية، ولا إهلاكًا ضريبيًا، ولا إقفالًا شهريًا كاملًا.</li>
+<li>نظام للاستخدام الحقيقي صممه محاسب، والعرض على الويب بني بمساعدة الذكاء الاصطناعي — ليس ادعاء خبرة برمجية، ولا إهلاكا ضريبيا، ولا إقفالا شهريا كاملا. البيانات التجريبية الاختيارية وحدها خيالية وموسومة SAMPLE.</li>
 </ul></section>
 </main>
+<div id="printArea" aria-hidden="true"></div>
 
 <footer><div class="wrap">
 <p><b>أحمد عزت أحمد</b> — محاسب: تقارير مالية، قوائم أرباح وخسائر ومطابقة إيرادات، وأنظمة Excel. القاهرة وعن بُعد (Cairo &amp; Remote).</p>
 <p><a href="https://ahmedezzat72.github.io/" target="_blank" rel="noopener">https://ahmedezzat72.github.io/</a> · <a href="https://github.com/ahmedezzat72" target="_blank" rel="noopener">https://github.com/ahmedezzat72</a></p>
-<p>كل البيانات خيالية SAMPLE. تُحفظ تعديلاتك في متصفحك فقط (localStorage).</p>
+<p>الإصدار v2 — 2026-12-27. تحفظ بياناتك في متصفحك فقط (localStorage) ولا ترسل لأي خادم؛ نزل نسخة JSON دوريا للاحتفاظ بها.</p>
 </div></footer>
 
 <script>
@@ -238,7 +310,14 @@ function seedData(todayStr){
   Object.keys(plan).forEach(dept=>{for(let i=0;i<6;i++){n++;
     budgetLines.push({id:"BL-"+pad2(n),dept,month:monthKeyOf(addMonthsStr(todayStr,i-5)),
       budget:plan[dept].b[i]*1000,actual:plan[dept].a[i]*1000});}});
-  return{assets,budgetLines,scenarios:{conservative:6,base:0,optimistic:-4},remainingMonths:6};
+  assets.forEach((a,i)=>{a.location=a.dept+" (SAMPLE)";a.custodian="مسؤول عهدة (SAMPLE)";
+    a.nextMaintenance=a.status==="disposed"?"":addMonthsStr(todayStr,[8,1,10,2,14,5,11,0,7,1,16,0][i]);});
+  budgetLines.forEach(b=>{b.note=b.actual>b.budget?"سبب تجاوز تجريبي SAMPLE":"";});
+  return{version:2,mode:"sample",assets,budgetLines,
+    scenarios:{conservative:6,base:0,optimistic:-4},remainingMonths:6,
+    history:[{id:"H-SAMPLE-1",date:addMonthsStr(todayStr,-2),code:"FA-011",action:"نقل",
+      fromDept:"الإدارة",toDept:"المبيعات",note:"نقل تجريبي SAMPLE"}],
+    lockedMonths:[],forecastNote:"افتراضات تجريبية SAMPLE: متوسط موازنة شهري ثابت."};
 }
 function assetCalc(a,asOfStr){
   const cost=Number(a.cost)||0,salvage=Number(a.salvage)||0,life=Math.max(0.0001,Number(a.life)||0);
@@ -324,13 +403,397 @@ function zeroChecks(assets,budgetLines,asOfStr,scenarios,remainingMonths){
     {label:"توقع الأساسي − (فعلي + موازنة متبقٍ × معامل الأساسي)",value:r2(st.forecast.base-(st.actual+st.remainingBudget*baseFactor))}
   ];
 }
+
+/* ===== v2 real-use: validation, import, backup, reports (pure) ===== */
+function emptyState(){return{version:2,mode:"empty",assets:[],budgetLines:[],
+  scenarios:{conservative:6,base:0,optimistic:-4},remainingMonths:6,
+  history:[],lockedMonths:[],forecastNote:""};}
+function normalizeState(saved){
+  if(!saved||!Array.isArray(saved.assets)||!Array.isArray(saved.budgetLines))return null;
+  const st=emptyState();
+  st.assets=saved.assets.map(a=>Object.assign({location:"",custodian:"",nextMaintenance:"",disposal:"",proceeds:0,status:"active"},a));
+  st.budgetLines=saved.budgetLines.map(b=>Object.assign({note:""},b));
+  if(saved.scenarios)st.scenarios=Object.assign(st.scenarios,saved.scenarios);
+  if(saved.remainingMonths!=null)st.remainingMonths=Number(saved.remainingMonths)||0;
+  st.history=Array.isArray(saved.history)?saved.history:[];
+  st.lockedMonths=Array.isArray(saved.lockedMonths)?saved.lockedMonths.filter(m=>/^\d{4}-\d{2}$/.test(m)):[];
+  st.forecastNote=String(saved.forecastNote||"");
+  st.mode=saved.mode==="sample"||saved.mode==="empty"||saved.mode==="real"?saved.mode:
+    (st.assets.some(a=>String(a.name||"").includes("SAMPLE"))?"sample":"real");
+  return st;
+}
+function isValidDateStr(s){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||""));if(!m)return false;
+  const y=+m[1],mo=+m[2],d=+m[3];if(mo<1||mo>12||d<1||d>31)return false;
+  const dt=new Date(Date.UTC(y,mo-1,d));
+  return dt.getUTCFullYear()===y&&dt.getUTCMonth()===mo-1&&dt.getUTCDate()===d;
+}
+function validateAsset(a,assets,selfId){
+  const e=[];
+  if(!String(a.code||"").trim())e.push("كود الأصل مطلوب");
+  else if((assets||[]).some(x=>x.id!==selfId&&String(x.code).trim().toLowerCase()===String(a.code).trim().toLowerCase()))
+    e.push("كود الأصل مكرر: "+a.code);
+  if(!String(a.name||"").trim())e.push("اسم الأصل مطلوب");
+  if(!String(a.dept||"").trim())e.push("الإدارة مطلوبة");
+  if(!String(a.cat||"").trim())e.push("التصنيف مطلوب");
+  if(!isValidDateStr(a.purchase))e.push("تاريخ الشراء غير صالح");
+  if(!(Number(a.cost)>0))e.push("التكلفة يجب أن تكون أكبر من صفر");
+  if(!(Number(a.salvage)>=0))e.push("قيمة الخردة لا تكون سالبة");
+  else if(Number(a.cost)>0&&Number(a.salvage)>=Number(a.cost))e.push("قيمة الخردة يجب أن تكون أقل من التكلفة");
+  if(!(Number(a.life)>0)||Number(a.life)>60)e.push("العمر الإنتاجي يجب أن يكون أكبر من صفر وحتى 60 سنة");
+  if(a.status!=="active"&&a.status!=="disposed")e.push("حالة الأصل يجب أن تكون نشط أو مستبعد");
+  if(a.status==="disposed"){
+    if(!isValidDateStr(a.disposal))e.push("تاريخ الاستبعاد مطلوب للأصل المستبعد");
+    else if(isValidDateStr(a.purchase)&&a.disposal<a.purchase)e.push("تاريخ الاستبعاد قبل تاريخ الشراء");
+    if(!(Number(a.proceeds)>=0))e.push("متحصلات الاستبعاد لا تكون سالبة");
+  }
+  if(a.nextMaintenance&&!isValidDateStr(a.nextMaintenance))e.push("تاريخ الصيانة القادمة غير صالح");
+  return e;
+}
+function isMonthLocked(lockedMonths,month){return (lockedMonths||[]).includes(month);}
+function validateBudgetLine(b,lines,selfId,lockedMonths){
+  const e=[];
+  if(!String(b.dept||"").trim())e.push("الإدارة مطلوبة");
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(b.month||"")))e.push("شهر الموازنة يجب أن يكون بصيغة YYYY-MM");
+  if(!(Number(b.budget)>=0))e.push("الموازنة لا تكون سالبة");
+  if(!(Number(b.actual)>=0))e.push("الفعلي لا يكون سالبًا");
+  if((lines||[]).some(x=>x.id!==selfId&&x.dept===b.dept&&x.month===b.month))
+    e.push("يوجد بند لنفس الإدارة والشهر: "+b.dept+" "+b.month);
+  if(isMonthLocked(lockedMonths,b.month))e.push("شهر "+b.month+" مقفل بعد الاعتماد، فك القفل أولًا");
+  return e;
+}
+function parseNumLoose(v){
+  if(v==null||v==="")return null;
+  if(typeof v==="number")return isFinite(v)?v:null;
+  let s=String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/٫/g,".").replace(/٬/g,",")
+    .trim().replace(/(EGP|ج\.?م\.?|جنيه)/gi,"").replace(/[%٪]\s*$/,"").trim();
+  const neg=/^\(.*\)$/.test(s);s=s.replace(/^\(|\)$/g,"").replace(/,/g,"").trim();
+  if(!/^[+-]?\d+(\.\d+)?$/.test(s))return null;
+  const n=parseFloat(s);return neg?-Math.abs(n):n;
+}
+function parseDateLoose(v){
+  if(v==null||v==="")return "";
+  if(typeof v==="number"||/^\d+(\.\d+)?$/.test(String(v).trim())){
+    const n=Number(v);
+    if(n>2e4&&n<8e4){const d=new Date(Date.UTC(1899,11,30)+Math.round(n)*86400000);
+      return d.toISOString().slice(0,10);}
+    return "";
+  }
+  const s=String(v).trim();
+  let m=/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/.exec(s);
+  if(m)return fmtDate(+m[1],+m[2],+m[3]);
+  m=/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/.exec(s);
+  if(m)return fmtDate(+m[3],+m[2],+m[1]);
+  m=/^(\d{4})[-/](\d{1,2})$/.exec(s);
+  if(m)return m[1]+"-"+pad2(+m[2]);
+  return "";
+}
+const HEADER_MAP={
+  type:"type",النوع:"type",kind:"type",
+  code:"code",assetcode:"code",الكود:"code",كودالأصل:"code",رقمالأصل:"code",
+  name:"name",assetname:"name",asset:"name",الأصل:"name",اسمالأصل:"name",الاسم:"name",
+  department:"dept",dept:"dept",الإدارة:"dept",ادارة:"dept",القسم:"dept",
+  category:"cat",cat:"cat",التصنيف:"cat",الفئة:"cat",
+  purchasedate:"purchase",purchase:"purchase",تاريخالشراء:"purchase",
+  cost:"cost",التكلفة:"cost",تكلفةالشراء:"cost",
+  salvage:"salvage",salvagevalue:"salvage",الخردة:"salvage",قيمةالخردة:"salvage",
+  lifeyears:"life",life:"life",usefullife:"life",العمر:"life",العمرالإنتاجي:"life",العمرالانتاجي:"life",
+  status:"status",الحالة:"status",
+  disposaldate:"disposal",disposal:"disposal",تاريخالاستبعاد:"disposal",
+  proceeds:"proceeds",متحصلاتالاستبعاد:"proceeds",المتحصلات:"proceeds",
+  location:"location",الموقع:"location",
+  custodian:"custodian",المسؤول:"custodian",العهدة:"custodian",
+  nextmaintenance:"nextMaintenance",الصيانةالقادمة:"nextMaintenance",تاريخالصيانةالقادمة:"nextMaintenance",
+  month:"month",الشهر:"month",
+  budget:"budget",الموازنة:"budget",المخطط:"budget",
+  actual:"actual",الفعلي:"actual",
+  note:"note",الملاحظة:"note",سببالانحراف:"note",ملاحظة:"note"
+};
+function normalizeHeader(h){
+  return String(h==null?"":h).replace(/^﻿/,"").trim().toLowerCase()
+    .replace(/[\s_\-()\/]+/g,"");
+}
+function mapHeaders(row){
+  const map={};
+  (row||[]).forEach((h,i)=>{const k=HEADER_MAP[normalizeHeader(h)];if(k&&map[k]==null)map[k]=i;});
+  return map;
+}
+function parseCsvRows(text){
+  const rows=[];let row=[],cur="",inq=false;
+  const s=String(text||"").replace(/^﻿/,"");
+  for(let i=0;i<s.length;i++){const ch=s[i];
+    if(inq){if(ch==='"'){if(s[i+1]==='"'){cur+='"';i++;}else inq=false;}else cur+=ch;}
+    else if(ch==='"')inq=true;
+    else if(ch===","){row.push(cur);cur="";}
+    else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&s[i+1]==="\n")i++;
+      row.push(cur);cur="";if(row.some(c=>String(c).trim()!==""))rows.push(row);row=[];}
+    else cur+=ch;
+  }
+  row.push(cur);if(row.some(c=>String(c).trim()!==""))rows.push(row);
+  return rows;
+}
+function importSheets(sheets,lockedMonths){
+  const assets=[],budgetLines=[],errors=[],warnings=[];
+  let foundAssets=false,foundBudget=false;
+  (sheets||[]).forEach((rows,si)=>{
+    if(!rows||!rows.length)return;
+    const map=mapHeaders(rows[0]);
+    const hasAsset=map.code!=null&&map.cost!=null;
+    const hasBudget=map.month!=null&&map.budget!=null;
+    if(!hasAsset&&!hasBudget){
+      if(rows.length>1)warnings.push("ورقة "+(si+1)+": لم يتم التعرف على عناوين أصول أو موازنة، تم تخطيها");
+      return;
+    }
+    const get=(row,k)=>map[k]==null?"":row[map[k]];
+    for(let r=1;r<rows.length;r++){
+      const row=rows[r],rowNo=r+1;
+      if(!row.some(c=>String(c==null?"":c).trim()!==""))continue;
+      const type=String(get(row,"type")||"").trim().toLowerCase();
+      const isBudget=type==="budget"||type==="موازنة"||(!type&&hasBudget&&!hasAsset);
+      const isAsset=type==="asset"||type==="أصل"||(!type&&hasAsset);
+      if(isBudget&&hasBudget){
+        foundBudget=true;
+        const b={id:"BL-IMP-"+si+"-"+rowNo,dept:String(get(row,"dept")||"").trim(),
+          month:parseDateLoose(get(row,"month"))||String(get(row,"month")||"").trim().slice(0,7),
+          budget:parseNumLoose(get(row,"budget")),actual:parseNumLoose(get(row,"actual")),
+          note:String(get(row,"note")||"").trim()};
+        if(b.budget==null||b.actual==null){errors.push("ورقة "+(si+1)+" صف "+rowNo+": الموازنة والفعلي يجب أن يكونا رقمين");continue;}
+        const errs=validateBudgetLine(b,budgetLines,null,lockedMonths);
+        if(errs.length)errors.push("ورقة "+(si+1)+" صف "+rowNo+": "+errs.join("؛ "));
+        else budgetLines.push(b);
+      }else if(isAsset&&hasAsset){
+        foundAssets=true;
+        const statusRaw=String(get(row,"status")||"active").trim().toLowerCase();
+        const a={id:String(get(row,"code")||"").trim()||("FA-IMP-"+si+"-"+rowNo),
+          code:String(get(row,"code")||"").trim(),name:String(get(row,"name")||"").trim(),
+          dept:String(get(row,"dept")||"").trim(),cat:String(get(row,"cat")||"").trim(),
+          purchase:parseDateLoose(get(row,"purchase")),
+          cost:parseNumLoose(get(row,"cost")),salvage:parseNumLoose(get(row,"salvage")),
+          life:parseNumLoose(get(row,"life")),
+          status:(statusRaw==="disposed"||statusRaw==="مستبعد")?"disposed":"active",
+          disposal:parseDateLoose(get(row,"disposal")),
+          proceeds:parseNumLoose(get(row,"proceeds"))||0,
+          location:String(get(row,"location")||"").trim(),
+          custodian:String(get(row,"custodian")||"").trim(),
+          nextMaintenance:parseDateLoose(get(row,"nextMaintenance"))};
+        if(a.salvage==null)a.salvage=0;
+        if(a.cost==null||a.life==null){errors.push("ورقة "+(si+1)+" صف "+rowNo+": التكلفة والعمر يجب أن يكونا رقمين");continue;}
+        const errs=validateAsset(a,assets,null);
+        if(errs.length)errors.push("ورقة "+(si+1)+" صف "+rowNo+": "+errs.join("؛ "));
+        else assets.push(a);
+      }else{
+        errors.push("ورقة "+(si+1)+" صف "+rowNo+": نوع صف غير معروف أو عناوين ناقصة");
+      }
+    }
+  });
+  return{assets,budgetLines,errors,warnings,foundAssets,foundBudget};
+}
+function csvCell(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}
+function combinedCsv(state){
+  const head=["type","code","name","department","category","purchase_date","cost","salvage",
+    "life_years","status","disposal_date","proceeds","location","custodian","next_maintenance",
+    "month","budget","actual","note"];
+  const rows=[head.join(",")];
+  (state.assets||[]).forEach(a=>rows.push(["asset",a.code,a.name,a.dept,a.cat,a.purchase,a.cost,
+    a.salvage,a.life,a.status,a.disposal||"",a.proceeds||0,a.location||"",a.custodian||"",
+    a.nextMaintenance||"","","",""].map(csvCell).join(",")));
+  (state.budgetLines||[]).forEach(b=>rows.push(["budget","","",b.dept,"","","","","","","","","","","",
+    b.month,b.budget,b.actual,b.note||""].map(csvCell).join(",")));
+  return rows.join("\n");
+}
+function makeBackup(state){
+  return{app:"fixed-assets-budget-forecast",version:2,exportedAt:new Date().toISOString(),
+    mode:state.mode||"real",assets:state.assets||[],budgetLines:state.budgetLines||[],
+    scenarios:state.scenarios,remainingMonths:state.remainingMonths,
+    history:state.history||[],lockedMonths:state.lockedMonths||[],
+    forecastNote:state.forecastNote||""};
+}
+function validateBackup(data){
+  if(!data||typeof data!=="object")return{ok:false,errors:["ملف النسخة الاحتياطية غير صالح."]};
+  if(data.app!=="fixed-assets-budget-forecast")
+    return{ok:false,errors:["هذا الملف ليس نسخة احتياطية من AssetLedger."]};
+  if(!Array.isArray(data.assets)||!Array.isArray(data.budgetLines))
+    return{ok:false,errors:["النسخة لا تحتوي الأصول وبنود الموازنة."]};
+  const errors=[],assets=[],budgetLines=[];
+  data.assets.forEach((raw,i)=>{
+    const a=Object.assign({location:"",custodian:"",nextMaintenance:"",disposal:"",proceeds:0},raw);
+    a.cost=Number(a.cost);a.salvage=Number(a.salvage);a.life=Number(a.life);a.proceeds=Number(a.proceeds)||0;
+    if(!a.id)a.id=a.code;
+    const errs=validateAsset(a,assets,null);
+    if(errs.length)errors.push("أصل "+(i+1)+": "+errs.join("؛ "));else assets.push(a);
+  });
+  data.budgetLines.forEach((raw,i)=>{
+    const b=Object.assign({note:""},raw);b.budget=Number(b.budget);b.actual=Number(b.actual);
+    if(!b.id)b.id="BL-"+(i+1);
+    const errs=validateBudgetLine(b,budgetLines,null,[]);
+    if(errs.length)errors.push("بند موازنة "+(i+1)+": "+errs.join("؛ "));else budgetLines.push(b);
+  });
+  const locked=[];
+  (Array.isArray(data.lockedMonths)?data.lockedMonths:[]).forEach(m=>{
+    if(/^\d{4}-\d{2}$/.test(String(m)))locked.push(String(m));
+    else errors.push("قفل شهر غير صالح: "+m);
+  });
+  const history=[];
+  (Array.isArray(data.history)?data.history:[]).forEach((h,i)=>{
+    if(h&&isValidDateStr(h.date)&&h.code&&h.action)history.push(h);
+    else errors.push("سجل حركة "+(i+1)+" غير صالح");
+  });
+  const st=emptyState();
+  st.assets=assets;st.budgetLines=budgetLines;st.lockedMonths=locked;st.history=history;
+  st.forecastNote=String(data.forecastNote||"");
+  if(data.scenarios)st.scenarios=Object.assign(st.scenarios,data.scenarios);
+  if(data.remainingMonths!=null)st.remainingMonths=Number(data.remainingMonths)||0;
+  st.mode=data.mode==="sample"?"sample":(assets.length||budgetLines.length?"real":"empty");
+  return{ok:errors.length===0,errors,state:st};
+}
+function replacementDue(assets,asOfStr){
+  const out=[];
+  (assets||[]).filter(a=>a.status!=="disposed").forEach(a=>{
+    const c=assetCalc(a,asOfStr);
+    const lifeMonths=Math.round((Number(a.life)||0)*12);
+    const monthsLeft=Math.max(0,lifeMonths-c.months);
+    const reasons=[];
+    if(c.fullyDepreciated)reasons.push("مهلك بالكامل وما زال في الخدمة");
+    else if(c.lowNbv)reasons.push("NBV عند 10% أو أقل من التكلفة");
+    if(lifeMonths>0&&c.months>=lifeMonths*0.8&&!c.fullyDepreciated)
+      reasons.push("تجاوز 80% من العمر الإنتاجي");
+    if(a.nextMaintenance&&a.nextMaintenance<=addMonthsStr(asOfStr,3))
+      reasons.push("صيانة مستحقة قريبا: "+a.nextMaintenance);
+    if(reasons.length)out.push({code:a.code,name:a.name,dept:a.dept,cat:a.cat,
+      cost:Number(a.cost)||0,nbv:c.nbv,nbvPct:(Number(a.cost)||0)?c.nbv/Number(a.cost)*100:0,
+      ageMonths:c.months,lifeMonths,monthsLeft,nextMaintenance:a.nextMaintenance||"",
+      reasons});
+  });
+  return out.sort((x,y)=>x.monthsLeft-y.monthsLeft||x.nbv-y.nbv);
+}
+function depreciationSummary(assets,asOfStr){
+  const byDept={},byCat={};
+  (assets||[]).filter(a=>a.status!=="disposed").forEach(a=>{
+    const c=assetCalc(a,asOfStr);
+    [[byDept,a.dept],[byCat,a.cat]].forEach(([obj,key])=>{
+      obj[key]=obj[key]||{key,count:0,cost:0,accumulated:0,nbv:0,annual:0};
+      const r=obj[key];r.count++;r.cost+=Number(a.cost)||0;r.accumulated+=c.accumulated;
+      r.nbv+=c.nbv;r.annual+=c.fullyDepreciated?0:c.annual;
+    });
+  });
+  const sort=o=>Object.values(o).sort((x,y)=>y.nbv-x.nbv);
+  return{byDept:sort(byDept),byCat:sort(byCat)};
+}
+function applyTransfer(assets,history,assetId,toDept,date,note,location,custodian){
+  const idx=(assets||[]).findIndex(a=>a.id===assetId);
+  if(idx<0)return{ok:false,error:"اختر أصلا صالحا للنقل"};
+  const a=assets[idx];
+  if(a.status==="disposed")return{ok:false,error:"لا يمكن نقل أصل مستبعد"};
+  if(!String(toDept||"").trim())return{ok:false,error:"الإدارة المنقول إليها مطلوبة"};
+  if(!isValidDateStr(date))return{ok:false,error:"تاريخ النقل غير صالح"};
+  if(date<a.purchase)return{ok:false,error:"تاريخ النقل قبل تاريخ الشراء"};
+  if(toDept===a.dept&&!location&&!custodian)return{ok:false,error:"الأصل في نفس الإدارة بالفعل"};
+  const next=assets.map(x=>Object.assign({},x));
+  const from=a.dept;
+  next[idx].dept=toDept;
+  if(location)next[idx].location=location;
+  if(custodian)next[idx].custodian=custodian;
+  const entry={id:"H-"+Date.now()+"-"+a.code,date,code:a.code,action:"نقل",
+    fromDept:from,toDept,note:String(note||"")};
+  return{ok:true,assets:next,history:(history||[]).concat([entry]),entry};
+}
+function xmlEsc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+  .replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function buildExcelXml(state,asOfStr){
+  const assets=state.assets||[],lines=state.budgetLines||[];
+  const st=computeState(assets,lines,asOfStr,state.scenarios,state.remainingMonths);
+  const sum=depreciationSummary(assets,asOfStr);
+  const due=replacementDue(assets,asOfStr);
+  const alerts=[];
+  st.overBudget.forEach(b=>alerts.push(["تجاوز موازنة",b.dept,b.month,r2(b.actual-b.budget),b.note||""]));
+  st.fullyInUse.forEach(a=>alerts.push(["مهلك بالكامل قيد الخدمة",a.code,a.name,r2(a.nbv),"راجع العمر أو خطة الإحلال"]));
+  st.lowNbvAssets.forEach(a=>alerts.push(["NBV منخفض",a.code,a.name,r2(a.nbv),"10% أو أقل من التكلفة"]));
+  const sheets=[
+    {name:"ملخص",headers:["المؤشر","القيمة"],rows:[
+      ["حتى تاريخ",asOfStr],["أصول نشطة",st.active.length],["أصول مستبعدة",st.disposed.length],
+      ["التكلفة الإجمالية (نشط)",r2(st.gross)],["مجمع الإهلاك",r2(st.accumulated)],
+      ["NBV",r2(st.nbv)],["قسط سنوي حالي",r2(st.annualCharge)],
+      ["ربح/خسارة الاستبعادات",r2(st.disposalGainLoss)],
+      ["الموازنة",r2(st.budget)],["الفعلي",r2(st.actual)],["الانحراف",r2(st.variance)],
+      ["انحراف %",r2(st.variancePct)],
+      ["توقع محافظ",r2(st.forecast.conservative)],["توقع أساسي",r2(st.forecast.base)],
+      ["توقع متفائل",r2(st.forecast.optimistic)],
+      ["شهور مقفلة",(state.lockedMonths||[]).join("، ")],
+      ["افتراضات التوقع",state.forecastNote||""]]},
+    {name:"الأصول",headers:["الكود","الأصل","الإدارة","التصنيف","الموقع","المسؤول","تاريخ الشراء",
+      "التكلفة","الخردة","العمر","إهلاك سنوي","مجمع الإهلاك","NBV","الحالة","تاريخ الاستبعاد",
+      "المتحصلات","ربح/خسارة","الصيانة القادمة"],
+      rows:st.rows.map(a=>[a.code,a.name,a.dept,a.cat,a.location||"",a.custodian||"",a.purchase,
+        Number(a.cost)||0,Number(a.salvage)||0,Number(a.life)||0,r2(a.annual),r2(a.accumulated),
+        r2(a.nbv),a.status==="disposed"?"مستبعد":"نشط",a.disposal||"",Number(a.proceeds)||0,
+        a.status==="disposed"?r2(a.gainLoss):"",a.nextMaintenance||""])},
+    {name:"الإهلاك بالإدارة والتصنيف",headers:["النوع","الاسم","عدد الأصول","التكلفة","مجمع الإهلاك","NBV","قسط سنوي"],
+      rows:sum.byDept.map(r=>["إدارة",r.key,r.count,r2(r.cost),r2(r.accumulated),r2(r.nbv),r2(r.annual)])
+        .concat(sum.byCat.map(r=>["تصنيف",r.key,r.count,r2(r.cost),r2(r.accumulated),r2(r.nbv),r2(r.annual)]))},
+    {name:"الموازنة",headers:["الإدارة","الشهر","الموازنة","الفعلي","الانحراف","الانحراف %","الحالة","سبب الانحراف","مقفل"],
+      rows:lines.slice().sort((x,y)=>x.month.localeCompare(y.month)).map(b=>{
+        const v=(Number(b.actual)||0)-(Number(b.budget)||0);
+        return[b.dept,b.month,Number(b.budget)||0,Number(b.actual)||0,r2(v),
+          b.budget?r2(v/b.budget*100):0,v>0?"تجاوز":"ضمن الموازنة",b.note||"",
+          isMonthLocked(state.lockedMonths,b.month)?"نعم":"لا"];})},
+    {name:"التوقع",headers:["السيناريو","التعديل %","الفعلي حتى تاريخه","موازنة المتبقي","شهور متبقية","التوقع"],
+      rows:[["محافظ",state.scenarios.conservative],["أساسي",state.scenarios.base],
+        ["متفائل",state.scenarios.optimistic]].map(([n,p])=>[n,p,r2(st.actual),
+        r2(st.remainingBudget),st.remainingMonths,
+        r2(st.forecast[n==="محافظ"?"conservative":n==="أساسي"?"base":"optimistic"])])},
+    {name:"الإحلال والصيانة",headers:["الكود","الأصل","الإدارة","التكلفة","NBV","NBV %","العمر بالشهور","متبقي من العمر","الصيانة القادمة","الأسباب"],
+      rows:due.map(d=>[d.code,d.name,d.dept,r2(d.cost),r2(d.nbv),r2(d.nbvPct),d.ageMonths,
+        d.monthsLeft,d.nextMaintenance,d.reasons.join("؛ ")])},
+    {name:"سجل الحركة",headers:["التاريخ","الكود","الإجراء","من إدارة","إلى إدارة","ملاحظة"],
+      rows:(state.history||[]).map(h=>[h.date,h.code,h.action,h.fromDept||"",h.toDept||"",h.note||""])},
+    {name:"التنبيهات",headers:["النوع","المرجع","التفاصيل","القيمة","ملاحظة"],rows:alerts}
+  ];
+  let out='<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n'
+    +'<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" '
+    +'xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">';
+  out+='<Styles>'
+    +'<Style ss:ID="title"><Font ss:Bold="1" ss:Size="14" ss:Color="#FFFFFF"/>'
+    +'<Interior ss:Color="#06392C" ss:Pattern="Solid"/>'
+    +'<Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>'
+    +'<Style ss:ID="head"><Font ss:Bold="1" ss:Color="#FFFFFF"/>'
+    +'<Interior ss:Color="#0E7A5C" ss:Pattern="Solid"/>'
+    +'<Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/></Style>'
+    +'<Style ss:ID="num"><NumberFormat ss:Format="#,##0.00"/></Style>'
+    +'<Style ss:ID="band"><Interior ss:Color="#F3EAD6" ss:Pattern="Solid"/></Style>'
+    +'</Styles>';
+  sheets.forEach(sh=>{
+    out+='<Worksheet ss:Name="'+xmlEsc(sh.name)+'"><Table>';
+    sh.headers.forEach((hd,ci)=>{
+      let w=Math.max(String(hd).length,13);
+      sh.rows.forEach(r=>{w=Math.max(w,Math.min(String(r[ci]==null?"":r[ci]).length,40));});
+      out+='<Column ss:Width="'+(w*7.5)+'"/>';});
+    out+='<Row ss:Height="26"><Cell ss:MergeAcross="'+(sh.headers.length-1)
+      +'" ss:StyleID="title"><Data ss:Type="String">'
+      +xmlEsc("AssetLedger — "+sh.name+" — حتى "+asOfStr)+'</Data></Cell></Row>';
+    out+='<Row>'+sh.headers.map(hd=>'<Cell ss:StyleID="head"><Data ss:Type="String">'
+      +xmlEsc(hd)+'</Data></Cell>').join("")+'</Row>';
+    sh.rows.forEach((r,ri)=>{out+='<Row>'+r.map(v=>typeof v==="number"
+      ?'<Cell ss:StyleID="num"><Data ss:Type="Number">'+v+'</Data></Cell>'
+      :'<Cell'+(ri%2?' ss:StyleID="band"':"")+'><Data ss:Type="String">'
+        +xmlEsc(v)+'</Data></Cell>').join("")+'</Row>';});
+    out+='</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">'
+      +'<PageSetup><Layout ss:Orientation="Landscape" ss:FitToPage="1"/></PageSetup>'
+      +'<Print><FitWidth>1</FitWidth><FitHeight>0</FitHeight></Print>'
+      +'<FreezePanes/><FrozenNoSplit/><SplitHorizontal>2</SplitHorizontal>'
+      +'<TopRowBottomPane>2</TopRowBottomPane><ActivePane>2</ActivePane>'
+      +'</WorksheetOptions></Worksheet>';
+  });
+  return out+'</Workbook>';
+}
+
 /*PURE_END*/
 
 const LS_KEY="assetledger-sample-v1";
 const todayStr=new Date().toISOString().slice(0,10);
 let state;
-try{state=JSON.parse(localStorage.getItem(LS_KEY))||null;}catch(e){state=null;}
-if(!state||!Array.isArray(state.assets))state=seedData(todayStr);
+try{state=normalizeState(JSON.parse(localStorage.getItem(LS_KEY)));}catch(e){state=null;}
+if(!state)state=emptyState(); /* v2: new users start empty; existing saved data migrated above, never wiped */
 const $=id=>document.getElementById(id);
 const fmt=n=>r2(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -358,6 +821,11 @@ function render(){
   $("deptList").innerHTML=uniq(state.assets.map(a=>a.dept)).map(d=>`<option value="${esc(d)}">`).join("");
   $("catList").innerHTML=uniq(state.assets.map(a=>a.cat)).map(d=>`<option value="${esc(d)}">`).join("");
   if(!$("fAsOf").value)$("fAsOf").value=todayStr;
+  $("modeBadge").textContent=state.mode==="sample"
+    ?"وضع التجربة: بيانات SAMPLE معلنة — امسحها قبل إدخال بياناتك الفعلية"
+    :state.mode==="empty"?"وضع فارغ: جاهز لبياناتك الفعلية":"وضع بياناتك الفعلية";
+  if(document.activeElement!==$("forecastNoteInput"))
+    $("forecastNoteInput").value=state.forecastNote||"";
   $("scCons").value=state.scenarios.conservative;$("scBase").value=state.scenarios.base;
   $("scOpt").value=state.scenarios.optimistic;$("scMonths").value=state.remainingMonths;
   const{assets,lines}=filtered();
@@ -402,13 +870,13 @@ function render(){
     i=>i.label.startsWith("محافظ")?"red":i.label.startsWith("متفائل")?"":"brass");
   $("forecastNote").textContent=`فعلي حتى تاريخه ${fmt(st.actual)} ج + موازنة متبقٍ ${fmt(st.remainingBudget)} ج (متوسط شهري ${fmt(st.budget/st.elapsedMonths)} ج × ${st.remainingMonths} شهر) × معامل السيناريو. في المصروفات: المحافظ أعلى تكلفة، والمتفائل يفترض وفورات.`;
   document.querySelector("#assetTable tbody").innerHTML=st.rows.map(a=>`<tr>
-    <td>${esc(a.code)}</td><td>${esc(a.name)}</td><td>${esc(a.dept)}</td><td>${esc(a.cat)}</td><td class="num">${esc(a.purchase)}</td>
+    <td>${esc(a.code)}</td><td>${esc(a.name)}</td><td>${esc(a.dept)}</td><td>${esc(a.cat)}</td><td>${esc(a.location||"—")}</td><td>${esc(a.custodian||"—")}</td><td class="num">${esc(a.nextMaintenance||"—")}</td><td class="num">${esc(a.purchase)}</td>
     <td class="num">${fmt(a.cost)}</td><td class="num">${fmt(a.salvage)}</td><td class="num">${a.life}</td>
     <td class="num">${fmt(a.annual)}</td><td class="num">${fmt(a.accumulated)}</td><td class="num"><b>${fmt(a.nbv)}</b></td>
     <td><span class="pill ${a.status}">${a.status==="disposed"?"مستبعد":"نشط"}</span>${a.fullyDepreciated&&a.status!=="disposed"?' <span class="pill over">مهلك بالكامل</span>':""}</td>
     <td class="num ${a.gainLoss<0?"neg":"pos"}">${a.status==="disposed"?fmt(a.gainLoss):"—"}</td>
     <td class="no-print"><button class="small" data-edit-asset="${esc(a.id)}">تعديل</button>
-    <button class="small danger" data-del-asset="${esc(a.id)}">حذف</button></td></tr>`).join("")||'<tr><td colspan="14">لا أصول مطابقة.</td></tr>';
+    <button class="small danger" data-del-asset="${esc(a.id)}">حذف</button></td></tr>`).join("")||'<tr><td colspan="17">لا أصول مطابقة. أضف أصلا من النموذج أسفل الجدول أو استورد Excel / CSV أو حمل بيانات SAMPLE التجريبية.</td></tr>';
   const sel=$("schedAsset"),cur=sel.value;
   sel.innerHTML=assets.map(a=>`<option value="${esc(a.id)}">${esc(a.code)} — ${esc(a.name)}</option>`).join("");
   if(cur&&assets.some(a=>a.id===cur))sel.value=cur;
@@ -423,10 +891,36 @@ function render(){
     return`<tr><td>${esc(b.dept)}</td><td class="num">${esc(b.month)}</td><td class="num">${fmt(b.budget)}</td>
     <td class="num">${fmt(b.actual)}</td><td class="num ${v>0?"neg":"pos"}">${fmt(v)}</td><td class="num">${pct.toFixed(2)}%</td>
     <td><span class="pill ${v>0?"over":"under"}">${v>0?"تجاوز":"ضمن الموازنة"}</span></td>
+    <td>${esc(b.note||"—")}</td>
+    <td>${isMonthLocked(state.lockedMonths,b.month)?'<span class="pill disposed">مقفل</span>':"—"}
+    <button class="small no-print" data-lock-month="${esc(b.month)}">${isMonthLocked(state.lockedMonths,b.month)?"فك القفل":"قفل الشهر"}</button></td>
     <td class="no-print"><button class="small" data-edit-budget="${esc(b.id)}">تعديل</button>
-    <button class="small danger" data-del-budget="${esc(b.id)}">حذف</button></td></tr>`;}).join("")||'<tr><td colspan="8">لا بنود مطابقة.</td></tr>';
+    <button class="small danger" data-del-budget="${esc(b.id)}">حذف</button></td></tr>`;}).join("")||'<tr><td colspan="10">لا بنود مطابقة. أضف بندا من النموذج أسفل الجدول أو استورد Excel / CSV.</td></tr>';
   $("checks").innerHTML=zeroChecks(assets,lines,asOf,state.scenarios,state.remainingMonths)
     .map((c,i)=>`<div class="check"><div>${i+1}. ${esc(c.label)}</div><div class="v num">${fmt(c.value)}</div></div>`).join("");
+  const due=replacementDue(assets,asOf);
+  document.querySelector("#replacementTable tbody").innerHTML=due.map(d=>`<tr>
+    <td>${esc(d.code)}</td><td>${esc(d.name)}</td><td>${esc(d.dept)}</td>
+    <td class="num">${fmt(d.cost)}</td><td class="num">${fmt(d.nbv)}</td><td class="num">${d.nbvPct.toFixed(1)}%</td>
+    <td class="num">${d.ageMonths}</td><td class="num">${d.monthsLeft}</td>
+    <td class="num">${esc(d.nextMaintenance||"—")}</td><td>${esc(d.reasons.join("؛ "))}</td></tr>`).join("")
+    ||'<tr><td colspan="10">لا أصول مستحقة للإحلال أو الصيانة ضمن الفلاتر الحالية.</td></tr>';
+  const dsum=depreciationSummary(assets,asOf);
+  const sumRows=rows=>rows.map(r=>`<tr><td>${esc(r.key)}</td><td class="num">${r.count}</td>
+    <td class="num">${fmt(r.cost)}</td><td class="num">${fmt(r.accumulated)}</td>
+    <td class="num"><b>${fmt(r.nbv)}</b></td><td class="num">${fmt(r.annual)}</td></tr>`).join("")
+    ||'<tr><td colspan="6">لا أصول نشطة مطابقة.</td></tr>';
+  document.querySelector("#deprDeptTable tbody").innerHTML=sumRows(dsum.byDept);
+  document.querySelector("#deprCatTable tbody").innerHTML=sumRows(dsum.byCat);
+  const tSel=$("tAsset"),tCur=tSel.value;
+  tSel.innerHTML=state.assets.filter(a=>a.status!=="disposed")
+    .map(a=>`<option value="${esc(a.id)}">${esc(a.code)} — ${esc(a.name)} (${esc(a.dept)})</option>`).join("");
+  if(tCur&&state.assets.some(a=>a.id===tCur))tSel.value=tCur;
+  if(!$("tDate").value)$("tDate").value=todayStr;
+  document.querySelector("#historyTable tbody").innerHTML=(state.history||[]).slice().reverse()
+    .map(x=>`<tr><td class="num">${esc(x.date)}</td><td>${esc(x.code)}</td><td>${esc(x.action)}</td>
+    <td>${esc(x.fromDept||"—")}</td><td>${esc(x.toDept||"—")}</td><td>${esc(x.note||"—")}</td></tr>`).join("")
+    ||'<tr><td colspan="6">لا حركات مسجلة بعد. انقل أصلا بين الإدارات لتظهر هنا.</td></tr>';
   save();
 }
 ["fSearch","fDept","fCat","fStatus","fMonth","fAsOf"].forEach(id=>$(id).addEventListener("input",render));
@@ -434,266 +928,273 @@ function render(){
   $(id).addEventListener("input",e=>{state.scenarios[k]=Number(e.target.value)||0;render();}));
 $("scMonths").addEventListener("input",e=>{state.remainingMonths=Math.max(0,Number(e.target.value)||0);render();});
 $("schedAsset").addEventListener("change",render);
+$("forecastNoteInput").addEventListener("input",e=>{state.forecastNote=e.target.value;save();});
 $("assetForm").addEventListener("submit",e=>{e.preventDefault();
   const a={id:$("aId").value||("FA-"+Date.now()),code:$("aCode").value.trim(),name:$("aName").value.trim(),
     dept:$("aDept").value.trim(),cat:$("aCat").value.trim(),purchase:$("aPurchase").value,
     cost:Number($("aCost").value)||0,salvage:Number($("aSalvage").value)||0,life:Number($("aLife").value)||1,
-    status:$("aStatus").value,disposal:$("aDisposal").value,proceeds:Number($("aProceeds").value)||0};
+    status:$("aStatus").value,disposal:$("aDisposal").value,proceeds:Number($("aProceeds").value)||0,
+    location:$("aLocation").value.trim(),custodian:$("aCustodian").value.trim(),
+    nextMaintenance:$("aNextMaintenance").value};
+  const errs=validateAsset(a,state.assets,$("aId").value||null);
+  if(errs.length){ioMsg("لم يحفظ الأصل: "+errs.join("؛ "),true);return;}
   const i=state.assets.findIndex(x=>x.id===a.id);
   if(i>=0)state.assets[i]=a;else state.assets.push(a);
-  e.target.reset();$("aId").value="";render();});
+  if(state.mode==="empty")state.mode="real";
+  e.target.reset();$("aId").value="";render();ioMsg("تم حفظ الأصل "+a.code+" ✓");});
 $("budgetForm").addEventListener("submit",e=>{e.preventDefault();
   const b={id:$("bId").value||("BL-"+Date.now()),dept:$("bDept").value.trim(),month:$("bMonth").value,
-    budget:Number($("bBudget").value)||0,actual:Number($("bActual").value)||0};
+    budget:Number($("bBudget").value),actual:Number($("bActual").value),
+    note:$("bNote").value.trim()};
+  const errs=validateBudgetLine(b,state.budgetLines,$("bId").value||null,state.lockedMonths);
+  if(errs.length){ioMsg("لم يحفظ البند: "+errs.join("؛ "),true);return;}
   const i=state.budgetLines.findIndex(x=>x.id===b.id);
   if(i>=0)state.budgetLines[i]=b;else state.budgetLines.push(b);
-  e.target.reset();$("bId").value="";render();});
+  if(state.mode==="empty")state.mode="real";
+  e.target.reset();$("bId").value="";render();ioMsg("تم حفظ بند "+b.dept+" "+b.month+" ✓");});
 document.addEventListener("click",e=>{
   const ea=e.target.closest("[data-edit-asset]"),da=e.target.closest("[data-del-asset]"),
         eb=e.target.closest("[data-edit-budget]"),db=e.target.closest("[data-del-budget]");
   if(ea){const a=state.assets.find(x=>x.id===ea.dataset.editAsset);if(!a)return;
     $("aId").value=a.id;$("aCode").value=a.code;$("aName").value=a.name;$("aDept").value=a.dept;$("aCat").value=a.cat;
     $("aPurchase").value=a.purchase;$("aCost").value=a.cost;$("aSalvage").value=a.salvage;$("aLife").value=a.life;
-    $("aStatus").value=a.status;$("aDisposal").value=a.disposal||"";$("aProceeds").value=a.proceeds||"";
+    $("aStatus").value=a.status;$("aDisposal").value=a.disposal||"";$("aProceeds").value=a.proceeds||"";$("aLocation").value=a.location||"";$("aCustodian").value=a.custodian||"";$("aNextMaintenance").value=a.nextMaintenance||"";
     $("assetForm").scrollIntoView({behavior:"smooth"});}
   if(da&&confirm("حذف هذا الأصل؟")){state.assets=state.assets.filter(x=>x.id!==da.dataset.delAsset);render();}
   if(eb){const b=state.budgetLines.find(x=>x.id===eb.dataset.editBudget);if(!b)return;
-    $("bId").value=b.id;$("bDept").value=b.dept;$("bMonth").value=b.month;$("bBudget").value=b.budget;$("bActual").value=b.actual;
+    $("bId").value=b.id;$("bDept").value=b.dept;$("bMonth").value=b.month;$("bBudget").value=b.budget;$("bActual").value=b.actual;$("bNote").value=b.note||"";
     $("budgetForm").scrollIntoView({behavior:"smooth"});}
-  if(db&&confirm("حذف بند الموازنة؟")){state.budgetLines=state.budgetLines.filter(x=>x.id!==db.dataset.delBudget);render();}
+  if(db){const b=state.budgetLines.find(x=>x.id===db.dataset.delBudget);
+    if(b&&isMonthLocked(state.lockedMonths,b.month)){ioMsg("شهر "+b.month+" مقفل، فك القفل أولا قبل الحذف.",true);return;}
+    if(confirm("حذف بند الموازنة؟")){state.budgetLines=state.budgetLines.filter(x=>x.id!==db.dataset.delBudget);render();}}
+  const lk=e.target.closest("[data-lock-month]");
+  if(lk){const month=lk.dataset.lockMonth;
+    if(isMonthLocked(state.lockedMonths,month)){
+      if(confirm("فك قفل شهر "+month+"؟ سيصبح قابلا للتعديل والاستيراد."))
+        state.lockedMonths=state.lockedMonths.filter(m=>m!==month);
+    }else if(confirm("قفل شهر "+month+" بعد اعتماده؟ لن تعدل بنوده ولن يستورد إليه حتى فك القفل."))
+      state.lockedMonths.push(month);
+    render();}
 });
-function toCSV(){
-  const head="type,code,name,department,category,purchase_date,cost,salvage,life_years,status,disposal_date,proceeds,month,budget,actual";
-  const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
-  const rows=[head];
-  state.assets.forEach(a=>rows.push(["asset",a.code,a.name,a.dept,a.cat,a.purchase,a.cost,a.salvage,a.life,a.status,a.disposal||"",a.proceeds||0,"","",""].map(q).join(",")));
-  state.budgetLines.forEach(b=>rows.push(["budget","","",b.dept,"","","","","","","","",b.month,b.budget,b.actual].map(q).join(",")));
-  return rows.join("\n");
-}
 $("btnExport").addEventListener("click",()=>{
-  const blob=new Blob(["\ufeff"+toCSV()],{type:"text/csv;charset=utf-8"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="fixed-assets-budget-forecast-sample.csv";a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),2000);});
+  downloadBlob(new Blob(["\ufeff"+combinedCsv(state)],{type:"text/csv;charset=utf-8"}),
+    "assetledger-"+todayStr+".csv");
+  ioMsg("تم تصدير CSV (أصول + بنود موازنة) ✓");});
 $("btnImport").addEventListener("click",()=>$("fileImport").click());
-$("fileImport").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;
-  f.text().then(text=>{
-    const lines=text.replace(/^\ufeff/,"").trim().split(/\r?\n/);const head=lines.shift().split(",").map(h=>h.replace(/"/g,"").trim());
-    const parse=line=>{const out=[];let cur="",inq=false;for(const ch of line){if(ch==='"')inq=!inq;else if(ch===","&&!inq){out.push(cur);cur="";}else cur+=ch;}out.push(cur);return out;};
-    const assets=[],budgetLines=[];
-    lines.forEach((line,i)=>{if(!line.trim())return;const v=parse(line);const o={};head.forEach((h,j)=>o[h]=v[j]);
-      if(o.type==="asset")assets.push({id:o.code||("FA-"+i),code:o.code,name:o.name,dept:o.department,cat:o.category,
-        purchase:o.purchase_date,cost:Number(o.cost)||0,salvage:Number(o.salvage)||0,life:Number(o.life_years)||1,
-        status:o.status||"active",disposal:o.disposal_date||"",proceeds:Number(o.proceeds)||0});
-      else if(o.type==="budget")budgetLines.push({id:"BL-"+i,dept:o.department,month:o.month,
-        budget:Number(o.budget)||0,actual:Number(o.actual)||0});});
-    if(assets.length||budgetLines.length){state.assets=assets;state.budgetLines=budgetLines;render();}
-    else alert("لم يتم العثور على صفوف صالحة في الملف.");
-  });});
 $("btnPrint").addEventListener("click",()=>window.print());
-$("btnReset").addEventListener("click",()=>{if(confirm("إعادة بيانات SAMPLE التجريبية؟")){state=seedData(todayStr);render();}});
-$("btnClear").addEventListener("click",()=>{if(confirm("مسح كل البيانات؟")){state.assets=[];state.budgetLines=[];render();}});
+$("btnReset").addEventListener("click",()=>{
+  if(state.assets.length||state.budgetLines.length){
+    if(!confirm("تحميل بيانات SAMPLE التجريبية سيستبدل البيانات الحالية كلها. نزل نسخة JSON أولا إن احتجتها. متابعة؟"))return;
+  }
+  state=seedData(todayStr);render();
+  ioMsg("تم تحميل بيانات SAMPLE التجريبية المعلنة. امسحها قبل إدخال بياناتك الفعلية.");});
+$("btnClear").addEventListener("click",()=>{
+  if(!confirm("مسح كل البيانات نهائيا من هذا المتصفح؟ نزل نسخة JSON أولا إن احتجتها."))return;
+  const typed=prompt("للتأكيد النهائي اكتب: مسح");
+  if(typed===null||typed.trim()!=="مسح"){ioMsg("تم إلغاء المسح، لم يحذف شيء.");return;}
+  state=emptyState();render();
+  ioMsg("تم مسح كل البيانات. التطبيق فارغ وجاهز لبياناتك.");});
+
+/* ===== v2 real-use UI: import/export/backup/guide/transfer ===== */
+function ioMsg(msg,isErr){const el=$("ioMsg");if(el){el.textContent=msg;el.style.color=isErr?"var(--red)":"var(--green)";}}
+function downloadBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+$("btnExportXls").addEventListener("click",()=>{
+  const asOf=$("fAsOf").value||todayStr;
+  downloadBlob(new Blob(["﻿"+buildExcelXml(state,asOf)],
+    {type:"application/vnd.ms-excel;charset=utf-8"}),
+    "assetledger-report-"+asOf+".xls");
+  ioMsg("تم تصدير تقرير Excel المنسق (8 أوراق) ✓");});
+$("btnBackup").addEventListener("click",()=>{
+  downloadBlob(new Blob([JSON.stringify(makeBackup(state),null,2)],
+    {type:"application/json;charset=utf-8"}),
+    "assetledger-backup-"+todayStr+".json");
+  ioMsg("تم تنزيل النسخة الاحتياطية JSON ✓");});
+$("btnRestore").addEventListener("click",()=>$("fileRestore").click());
+$("fileRestore").addEventListener("change",e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  f.text().then(t=>{
+    let data;try{data=JSON.parse(t);}catch(err){ioMsg("الملف ليس JSON صالحا.",true);return;}
+    const v=validateBackup(data);
+    if(!v.ok){ioMsg("رفض الاستعادة: "+v.errors.join("؛ "),true);return;}
+    if(!confirm("استعادة النسخة الاحتياطية ستستبدل البيانات الحالية كلها. متابعة؟"))return;
+    state=v.state;render();
+    ioMsg("تمت الاستعادة: "+state.assets.length+" أصل و"+state.budgetLines.length+" بند موازنة ✓");
+  }).catch(err=>ioMsg("فشل قراءة الملف: "+err.message,true));
+});
+$("btnGuide").addEventListener("click",()=>{
+  const p=$("guidePanel"),open=p.hidden;p.hidden=!open;
+  $("btnGuide").setAttribute("aria-expanded",String(open));
+  if(open)p.scrollIntoView({behavior:"smooth"});});
+function rowsFromSpreadsheetML(text){
+  const doc=new DOMParser().parseFromString(text,"text/xml"),rows=[];
+  doc.querySelectorAll("Row").forEach(r=>{
+    const cells=[];
+    r.querySelectorAll("Cell").forEach(c=>{
+      const idx=c.getAttribute("ss:Index")||c.getAttribute("Index");
+      if(idx)while(cells.length<Number(idx)-1)cells.push("");
+      const d=c.querySelector("Data");cells.push(d?d.textContent:"");});
+    if(cells.some(c=>String(c).trim()!==""))rows.push(cells);});
+  return[rows];
+}
+function unzipEntries(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf),entries={};
+  let eocd=-1;
+  for(let i=u8.length-22;i>=Math.max(0,u8.length-66000);i--)
+    if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}
+  if(eocd<0)throw new Error("ملف xlsx غير صالح.");
+  const count=dv.getUint16(eocd+10,true);let off=dv.getUint32(eocd+16,true);
+  for(let n=0;n<count;n++){
+    if(dv.getUint32(off,true)!==0x02014b50)break;
+    const method=dv.getUint16(off+10,true),compSize=dv.getUint32(off+20,true);
+    const nameLen=dv.getUint16(off+28,true),extraLen=dv.getUint16(off+30,true),
+      commentLen=dv.getUint16(off+32,true),localOff=dv.getUint32(off+42,true);
+    const name=new TextDecoder().decode(u8.slice(off+46,off+46+nameLen));
+    const start=localOff+30+dv.getUint16(localOff+26,true)+dv.getUint16(localOff+28,true);
+    entries[name]={method,data:u8.slice(start,start+compSize)};
+    off+=46+nameLen+extraLen+commentLen;
+  }
+  return entries;
+}
+function inflateEntry(entry){
+  if(entry.method===0)return Promise.resolve(entry.data);
+  if(entry.method!==8||typeof DecompressionStream==="undefined")
+    return Promise.reject(new Error("المتصفح لا يدعم فك ضغط xlsx، احفظ الملف CSV أو .xls."));
+  return new Response(new Blob([entry.data]).stream()
+    .pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()
+    .then(b=>new Uint8Array(b));
+}
+function sheetsFromXlsx(buf){
+  const entries=unzipEntries(buf);
+  const names=Object.keys(entries)
+    .filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort();
+  if(!names.length)throw new Error("ملف xlsx لا يحتوي ورقة عمل.");
+  const sharedP=entries["xl/sharedStrings.xml"]
+    ?inflateEntry(entries["xl/sharedStrings.xml"]).then(b=>{
+        const doc=new DOMParser().parseFromString(new TextDecoder().decode(b),"text/xml");
+        return Array.prototype.map.call(doc.querySelectorAll("si"),si=>
+          Array.prototype.map.call(si.querySelectorAll("t"),t=>t.textContent).join(""));})
+    :Promise.resolve([]);
+  return sharedP.then(shared=>Promise.all(names.map(name=>
+    inflateEntry(entries[name]).then(b=>{
+      const doc=new DOMParser().parseFromString(new TextDecoder().decode(b),"text/xml");
+      const rows=[];
+      doc.querySelectorAll("row").forEach(r=>{
+        const cells=[];
+        r.querySelectorAll("c").forEach(c=>{
+          const m=(c.getAttribute("r")||"").match(/^[A-Z]+/);let col=0;
+          if(m){for(let i=0;i<m[0].length;i++)col=col*26+(m[0].charCodeAt(i)-64);col--;}
+          while(cells.length<col)cells.push("");
+          const t=c.getAttribute("t"),v=c.querySelector("v"),is=c.querySelector("is t");
+          let val="";
+          if(t==="s"&&v)val=shared[Number(v.textContent)]||"";
+          else if(is)val=is.textContent;
+          else if(v)val=v.textContent;
+          cells[col]=val;});
+        if(cells.some(c=>String(c).trim()!==""))rows.push(cells);});
+      return rows;
+    }))));
+}
+let pendingImport=null;
+function showImportPreview(result,fileName){
+  pendingImport=result;
+  const errs=result.errors||[],warns=result.warnings||[];
+  $("importPreview").innerHTML='<section class="card"><h2>معاينة الاستيراد — '+esc(fileName)+'</h2>'
+    +'<p>أصول صالحة: <strong>'+result.assets.length+'</strong> · بنود موازنة صالحة: <strong>'
+    +result.budgetLines.length+'</strong> · أخطاء: <strong>'+errs.length
+    +'</strong> · تحذيرات: <strong>'+warns.length+'</strong></p>'
+    +(errs.length?'<p><strong>الأخطاء المرقمة بالصف (هذه الصفوف ستتخطى، لا استيراد جزئي صامت):</strong></p><ol>'
+      +errs.map(e=>"<li>"+esc(e)+"</li>").join("")+"</ol>":"")
+    +(warns.length?'<p><strong>تحذيرات:</strong></p><ol>'
+      +warns.map(e=>"<li>"+esc(e)+"</li>").join("")+"</ol>":"")
+    +(result.assets.length?'<div class="table-wrap"><table><tr><th>الكود</th><th>الأصل</th><th>الإدارة</th><th class="num">التكلفة</th></tr>'
+      +result.assets.slice(0,10).map(a=>"<tr><td>"+esc(a.code)+"</td><td>"+esc(a.name)+"</td><td>"
+        +esc(a.dept)+'</td><td class="num">'+fmt(a.cost)+"</td></tr>").join("")+"</table></div>":"")
+    +'<p class="note">التطبيق يستبدل فقط النوع الموجود في الملف (أصول و/أو بنود موازنة) ويبقي الباقي وسجل الحركة والأقفال كما هي. نزل نسخة JSON أولا إن احتجت الرجوع.</p>'
+    +'<div class="actions"><button type="button" class="primary" id="importApply"'
+    +((result.assets.length||result.budgetLines.length)?"":" disabled")
+    +'>تطبيق الاستيراد</button><button type="button" id="importCancel">إلغاء</button></div></section>';
+  $("importPreview").scrollIntoView({behavior:"smooth"});
+  $("importCancel").onclick=()=>{pendingImport=null;$("importPreview").innerHTML="";};
+  const apply=$("importApply");
+  if(apply)apply.onclick=()=>{
+    if(!pendingImport)return;
+    if(pendingImport.foundAssets)state.assets=pendingImport.assets;
+    if(pendingImport.foundBudget)state.budgetLines=pendingImport.budgetLines;
+    state.mode="real";pendingImport=null;$("importPreview").innerHTML="";
+    render();ioMsg("تم الاستيراد: "+state.assets.length+" أصل و"+state.budgetLines.length+" بند موازنة ✓");
+  };
+}
+$("fileImport").addEventListener("change",e=>{
+  const file=e.target.files[0];e.target.value="";if(!file)return;
+  const name=file.name.toLowerCase();
+  const fail=err=>ioMsg("فشل قراءة الملف: "+err.message,true);
+  if(name.slice(-5)===".xlsx"){
+    file.arrayBuffer().then(sheetsFromXlsx)
+      .then(sheets=>showImportPreview(importSheets(sheets,state.lockedMonths),file.name))
+      .catch(fail);
+  }else{
+    file.text().then(text=>{
+      const sheets=/<Workbook|urn:schemas-microsoft-com:office:spreadsheet/.test(text)
+        ?rowsFromSpreadsheetML(text):[parseCsvRows(text)];
+      showImportPreview(importSheets(sheets,state.lockedMonths),file.name);
+    }).catch(fail);
+  }
+});
+$("transferForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const r=applyTransfer(state.assets,state.history,$("tAsset").value,
+    $("tDept").value.trim(),$("tDate").value,$("tNote").value.trim(),
+    $("tLocation").value.trim(),$("tCustodian").value.trim());
+  if(!r.ok){ioMsg(r.error,true);return;}
+  state.assets=r.assets;state.history=r.history;
+  if(state.mode==="empty")state.mode="real";
+  e.target.reset();$("tDate").value=todayStr;render();
+  ioMsg("تم نقل الأصل "+r.entry.code+" من "+r.entry.fromDept+" إلى "+r.entry.toDept+" وسجل في سجل الحركة ✓");
+});
+function printReport(html){
+  $("printArea").innerHTML=html;
+  document.body.classList.add("printing-report");
+  window.print();
+  setTimeout(()=>document.body.classList.remove("printing-report"),600);
+}
+document.querySelectorAll("[data-report]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const asOf=$("fAsOf").value||todayStr;
+    const{assets,lines}=filtered();
+    if(btn.dataset.report==="replacement"){
+      const due=replacementDue(assets,asOf);
+      printReport("<h2>قائمة الإحلال والصيانة المستحقة — حتى "+esc(asOf)+"</h2>"
+        +'<div class="table-wrap"><table><tr><th>الكود</th><th>الأصل</th><th>الإدارة</th>'
+        +'<th class="num">NBV</th><th class="num">متبقي من العمر (شهر)</th><th>الأسباب</th></tr>'
+        +(due.length?due.map(d=>"<tr><td>"+esc(d.code)+"</td><td>"+esc(d.name)+"</td><td>"
+          +esc(d.dept)+'</td><td class="num">'+fmt(d.nbv)+'</td><td class="num">'+d.monthsLeft
+          +"</td><td>"+esc(d.reasons.join("؛ "))+"</td></tr>").join("")
+          :'<tr><td colspan="6">لا أصول مستحقة للإحلال أو الصيانة.</td></tr>')
+        +"</table></div>");
+    }else{
+      const st=computeState(assets,lines,asOf,state.scenarios,state.remainingMonths);
+      printReport("<h2>الموازنة مقابل الفعلي والتوقع — حتى "+esc(asOf)+"</h2>"
+        +'<div class="table-wrap"><table><tr><th>الإدارة</th><th>الشهر</th><th class="num">الموازنة</th>'
+        +'<th class="num">الفعلي</th><th class="num">الانحراف</th><th>سبب الانحراف</th></tr>'
+        +lines.slice().sort((x,y)=>x.month.localeCompare(y.month)).map(b=>{
+          const v=b.actual-b.budget;
+          return"<tr><td>"+esc(b.dept)+"</td><td>"+esc(b.month)+'</td><td class="num">'
+            +fmt(b.budget)+'</td><td class="num">'+fmt(b.actual)+'</td><td class="num">'
+            +fmt(v)+"</td><td>"+esc(b.note||"")+"</td></tr>";}).join("")
+        +"</table></div><p><strong>توقع نهاية العام: محافظ "+fmt(st.forecast.conservative)
+        +" · أساسي "+fmt(st.forecast.base)+" · متفائل "+fmt(st.forecast.optimistic)
+        +" ج</strong></p><p>افتراضات التوقع: "+esc(state.forecastNote||"—")+"</p>");
+    }
+  });
+});
+
 render();
 </script>
 
 
 
-<!-- AHMED-EXCEL-EXPORT:START -->
-<script>
-(function(){
-"use strict";
-var APP_NAME="AssetLedger — الأصول الثابتة والموازنة والتوقع", COLOR="#0F766E";
-function arDigits(s){return String(s).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d)}).replace(/٫/g,".").replace(/٬/g,",");}
-function parseNum(raw){
-  if(raw==null) return null;
-  var s=arDigits(String(raw)).trim();
-  if(!s||s==="—"||s==="-"||s==="–") return null;
-  var pct=/[%٪]\s*$/.test(s); s=s.replace(/[%٪]\s*$/,"");
-  var neg=/^\(.*\)$/.test(s); s=s.replace(/^\(|\)$/g,"");
-  s=s.replace(/(EGP|ج\.?م\.?|جنيه|ر\.?س\.?|\$|€)/gi,"").replace(/,/g,"").trim();
-  if(!/^[+-]?\d+(\.\d+)?$/.test(s)) return null;
-  var n=parseFloat(s); if(neg)n=-Math.abs(n);
-  return {v:pct?n/100:n,pct:pct};
-}
-function txt(el){return el?el.textContent.replace(/\s+/g," ").trim():"";}
-function sheetName(name,used){
-  var n=(name||"تقرير").replace(/[\\\/\?\*\[\]:]/g," ").replace(/\s+/g," ").trim().slice(0,28)||"تقرير";
-  var base=n,i=2; while(used[n]){n=base.slice(0,25)+" "+(i++);} used[n]=1; return n;
-}
-function tableTitle(t,idx){
-  var cap=t.querySelector("caption"); if(cap&&txt(cap))return txt(cap);
-  var el=t;
-  for(var k=0;k<6&&el;k++){ el=el.parentElement; if(!el)break;
-    var h=el.querySelector(":scope > h1,:scope > h2,:scope > h3,:scope > h4");
-    if(h&&txt(h))return txt(h);
-    var prev=el.previousElementSibling;
-    if(prev&&/^H[1-4]$/.test(prev.tagName)&&txt(prev))return txt(prev);
-  }
-  return "جدول "+(idx+1);
-}
-function collectSheets(){
-  var sheets=[],used={};
-  var kpis=[];
-  document.querySelectorAll(".kpi,.kpi-card,[class*='kpi-'],.stat,.stat-card").forEach(function(k){
-    var lab=k.querySelector(".kpi-label,.label,small,h3,h4,p"),val=k.querySelector(".kpi-value,.value,strong,b,h2");
-    var l=txt(lab),v=txt(val);
-    if(l&&v&&l!==v&&kpis.length<40&&!kpis.some(function(x){return x[0]===l&&x[1]===v}))kpis.push([l,v]);
-  });
-  if(kpis.length)sheets.push({name:sheetName("ملخص Summary",used),headers:["المؤشر Indicator","القيمة Value"],rows:kpis,totalRow:-1});
-  document.querySelectorAll("table").forEach(function(t,idx){
-    var headCells=t.querySelectorAll("thead th");
-    var headers=[].map.call(headCells,txt);
-    var rows=[];
-    t.querySelectorAll("tbody tr").forEach(function(tr){
-      var cells=[].map.call(tr.querySelectorAll("td,th"),function(td){
-        var inp=td.querySelector("input,select,textarea");
-        return inp?String(inp.value).trim():txt(td);
-      });
-      if(cells.some(function(c){return c!==""}))rows.push(cells);
-    });
-    var foot=t.querySelectorAll("tfoot tr"),totalRow=-1;
-    foot.forEach(function(tr){
-      var cells=[].map.call(tr.querySelectorAll("td,th"),txt);
-      if(cells.some(function(c){return c!==""})){rows.push(cells);totalRow=rows.length-1;}
-    });
-    if(totalRow<0&&rows.length){
-      var last=rows[rows.length-1].join(" ");
-      if(/إجمالي|المجموع|total/i.test(last))totalRow=rows.length-1;
-    }
-    if(!headers.length&&rows.length){headers=rows[0].map(function(_,i){return "عمود "+(i+1)});}
-    if(rows.length&&headers.length)
-      sheets.push({name:sheetName(tableTitle(t,idx),used),headers:headers,rows:rows,totalRow:totalRow});
-  });
-  return sheets;
-}
-function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
-function buildXml(sheets,dateStr){
-  var c=COLOR.replace("#","");
-  var out='<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">';
-  out+='<Styles>'
-    +'<Style ss:ID="title"><Font ss:Bold="1" ss:Size="14" ss:Color="#FFFFFF"/><Interior ss:Color="#'+c+'" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>'
-    +'<Style ss:ID="sub"><Font ss:Italic="1" ss:Size="10" ss:Color="#555555"/><Alignment ss:Horizontal="Center"/></Style>'
-    +'<Style ss:ID="head"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#'+c+'" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>'
-    +'<Style ss:ID="band"><Interior ss:Color="#EEF4F2" ss:Pattern="Solid"/></Style>'
-    +'<Style ss:ID="tot"><Font ss:Bold="1"/><Interior ss:Color="#FDE9C8" ss:Pattern="Solid"/></Style>'
-    +'<Style ss:ID="num"><NumberFormat ss:Format="#,##0.00"/></Style>'
-    +'<Style ss:ID="numb"><NumberFormat ss:Format="#,##0.00"/><Interior ss:Color="#EEF4F2" ss:Pattern="Solid"/></Style>'
-    +'<Style ss:ID="pct"><NumberFormat ss:Format="0.0%"/></Style>'
-    +'<Style ss:ID="pctb"><NumberFormat ss:Format="0.0%"/><Interior ss:Color="#EEF4F2" ss:Pattern="Solid"/></Style>'
-    +'</Styles>';
-  sheets.forEach(function(sh){
-    var cols=sh.headers.length;
-    out+='<Worksheet ss:Name="'+esc(sh.name)+'"><Table>';
-    for(var i=0;i<cols;i++){
-      var w=Math.max(sh.headers[i].length,12);
-      sh.rows.forEach(function(r){w=Math.max(w,Math.min(String(r[i]||"").length,42));});
-      out+='<Column ss:Width="'+(w*7.5)+'"/>';
-    }
-    out+='<Row ss:Height="26"><Cell ss:MergeAcross="'+(cols-1)+'" ss:StyleID="title"><Data ss:Type="String">'+esc(APP_NAME+" — "+sh.name)+'</Data></Cell></Row>';
-    out+='<Row><Cell ss:MergeAcross="'+(cols-1)+'" ss:StyleID="sub"><Data ss:Type="String">'+esc(dateStr+" | بيانات تجريبية SAMPLE — Ahmed Ezzat Ahmed")+'</Data></Cell></Row>';
-    out+='<Row ss:Height="30">'+sh.headers.map(function(h){return '<Cell ss:StyleID="head"><Data ss:Type="String">'+esc(h)+'</Data></Cell>'}).join("")+'</Row>';
-    sh.rows.forEach(function(r,ri){
-      var isTot=ri===sh.totalRow,band=ri%2===1;
-      out+='<Row>'+sh.headers.map(function(_,ci){
-        var v=r[ci]==null?"":r[ci],p=parseNum(v);
-        if(p)return '<Cell ss:StyleID="'+(isTot?"tot":(p.pct?(band?"pctb":"pct"):(band?"numb":"num")))+'"><Data ss:Type="Number">'+p.v+'</Data></Cell>';
-        return '<Cell'+(isTot?' ss:StyleID="tot"':(band?' ss:StyleID="band"':""))+'><Data ss:Type="String">'+esc(v)+'</Data></Cell>';
-      }).join("")+'</Row>';
-    });
-    out+='</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><PageSetup><Layout ss:Orientation="Landscape" ss:FitToPage="1"/><PageMargins ss:Top="0.4" ss:Bottom="0.4" ss:Left="0.3" ss:Right="0.3"/></PageSetup><Print><FitWidth>1</FitWidth><FitHeight>0</FitHeight></Print><FreezePanes/><FrozenNoSplit/><SplitHorizontal>3</SplitHorizontal><TopRowBottomPane>3</TopRowBottomPane><ActivePane>2</ActivePane></WorksheetOptions></Worksheet>';
-  });
-  return out+'</Workbook>';
-}
-function download(blob,name){
-  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
-  document.body.appendChild(a);a.click();
-  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);
-}
-function fileBase(){return APP_NAME.replace(/[\\\/:*?"<>|]/g,"").slice(0,40).trim().replace(/\s+/g,"-")+"-"+new Date().toISOString().slice(0,10);}
-function exportXml(sheets){
-  var xml=buildXml(sheets,new Date().toLocaleDateString("ar-EG"));
-  download(new Blob(["\ufeff"+xml],{type:"application/vnd.ms-excel;charset=utf-8"}),fileBase()+".xls");
-}
-function loadExcelJS(){
-  return new Promise(function(res,rej){
-    if(window.ExcelJS)return res(window.ExcelJS);
-    var s=document.createElement("script");
-    s.src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js";
-    s.onload=function(){window.ExcelJS?res(window.ExcelJS):rej(new Error("no ExcelJS"));};
-    s.onerror=rej;document.head.appendChild(s);
-  });
-}
-function exportXlsx(sheets){
-  return loadExcelJS().then(function(ExcelJS){
-    var wb=new ExcelJS.Workbook();wb.creator="Ahmed Ezzat Ahmed";wb.created=new Date();
-    var argb="FF"+COLOR.replace("#","");
-    sheets.forEach(function(sh){
-      var ws=wb.addWorksheet(sh.name,{views:[{rightToLeft:true,state:"frozen",ySplit:3}]});
-      var cols=sh.headers.length;
-      ws.mergeCells(1,1,1,cols);
-      var t=ws.getCell(1,1);t.value=APP_NAME+" — "+sh.name;
-      t.font={bold:true,size:14,color:{argb:"FFFFFFFF"}};t.fill={type:"pattern",pattern:"solid",fgColor:{argb:argb}};
-      t.alignment={horizontal:"center",vertical:"center"};ws.getRow(1).height=28;
-      ws.mergeCells(2,1,2,cols);
-      var s=ws.getCell(2,1);s.value=new Date().toLocaleDateString("ar-EG")+" | بيانات تجريبية SAMPLE — Ahmed Ezzat Ahmed";
-      s.font={italic:true,size:10,color:{argb:"FF555555"}};s.alignment={horizontal:"center"};
-      sh.headers.forEach(function(h,i){
-        var c=ws.getCell(3,i+1);c.value=h;
-        c.font={bold:true,color:{argb:"FFFFFFFF"}};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:argb}};
-        c.alignment={horizontal:"center",vertical:"center",wrapText:true};
-        c.border={bottom:{style:"medium"}};
-      });
-      ws.getRow(3).height=32;
-      sh.rows.forEach(function(r,ri){
-        var isTot=ri===sh.totalRow,band=ri%2===1;
-        sh.headers.forEach(function(_,ci){
-          var c=ws.getCell(ri+4,ci+1),v=r[ci]==null?"":r[ci],p=parseNum(v);
-          if(p){c.value=p.v;c.numFmt=p.pct?"0.0%":"#,##0.00";}
-          else c.value=v;
-          c.border={top:{style:"thin",color:{argb:"FFD9E2DE"}},bottom:{style:"thin",color:{argb:"FFD9E2DE"}},left:{style:"thin",color:{argb:"FFD9E2DE"}},right:{style:"thin",color:{argb:"FFD9E2DE"}}};
-          if(isTot){c.font={bold:true};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFDE9C8"}};}
-          else if(band)c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFEEF4F2"}};
-        });
-      });
-      ws.columns=sh.headers.map(function(h,i){
-        var w=Math.max(h.length,12);
-        sh.rows.forEach(function(r){w=Math.max(w,Math.min(String(r[i]||"").length,42));});
-        return {width:w+2};
-      });
-      ws.autoFilter={from:{row:3,column:1},to:{row:3+sh.rows.length,column:cols}};
-      ws.pageSetup={orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9};
-      ws.printTitleRows="1:3";
-    });
-    return wb.xlsx.writeBuffer();
-  }).then(function(buf){
-    download(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),fileBase()+".xlsx");
-  });
-}
-function doExport(btn){
-  var sheets=collectSheets();
-  if(!sheets.length){alert("لا توجد جداول للتصدير حاليًا | No tables to export");return;}
-  var old=btn.textContent;btn.disabled=true;btn.textContent="⏳ جارٍ إنشاء Excel…";
-  exportXlsx(sheets).catch(function(){exportXml(sheets);}).finally(function(){btn.disabled=false;btn.textContent=old;});
-}
-function init(){
-  if(document.getElementById("ahmedExcelExportBtn"))return;
-  var btn=document.createElement("button");
-  btn.id="ahmedExcelExportBtn";btn.type="button";
-  btn.textContent="📊 تصدير تقرير Excel";
-  btn.title="Export formatted Excel report";
-  btn.style.cssText="background:"+COLOR+";color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px;box-shadow:0 2px 8px rgba(0,0,0,.18)";
-  btn.addEventListener("click",function(){doExport(btn);});
-  var anchor=document.querySelector("#exportBtn,#btn-export,#btn-export-data,#btn-export-payroll,#printBtn,#btn-print");
-  if(anchor&&anchor.parentElement){anchor.parentElement.insertBefore(btn,anchor);}
-  else{
-    btn.style.cssText+=";position:fixed;bottom:16px;inset-inline-end:16px;z-index:9999";
-    document.body.appendChild(btn);
-  }
-}
-window.__ahmedExcelExport={parseNum:parseNum,collectSheets:collectSheets,buildXml:buildXml,doExport:doExport};
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
-})();
-</script>
-<!-- AHMED-EXCEL-EXPORT:END -->
+
 
 </body>
 </html>

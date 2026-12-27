@@ -52,12 +52,26 @@ check("pure JS block extractable", bool(m))
 script_m = re.search(r"<script>(.*?)</script>", html, re.S)
 check("script block present", bool(script_m))
 head = html.split("<script>")[0]
-check("no external CDN/deps", "cdn" not in html.lower() and "<link" not in html.lower()
-      and 'src="http' not in html)
+check("no external deps / no CDN", "jsdelivr" not in html.lower() and "exceljs" not in html.lower()
+      and "<link" not in html.lower() and html.count('src="http') == 0)
 check("SAMPLE marked in app", html.count("SAMPLE") >= 8)
 check("RTL Arabic app", 'lang="ar" dir="rtl"' in html)
 check("localStorage + CSV + print wired",
-      "localStorage" in html and "toCSV" in html and "window.print" in html)
+      "localStorage" in html and "combinedCsv" in html and "window.print" in html)
+check("v2 version/date marker", "v2" in html and "2026-12-27" in html)
+check("empty start + migrate existing (no silent seed)",
+      "state=emptyState()" in html and "normalizeState" in html
+      and "if(!state||!Array.isArray(state.assets))state=seedData" not in html)
+check("SAMPLE optional labelled + wipe double-confirm type مسح",
+      "تحميل بيانات SAMPLE التجريبية" in html
+      and "إعادة تهيئة / مسح كل البيانات" in html and 'typed.trim()!=="مسح"' in html)
+check("import Excel/CSV + preview + guide + backup wired",
+      all(k in html for k in ["importPreview", "sheetsFromXlsx", "rowsFromSpreadsheetML",
+          "guidePanel", "btnBackup", "btnRestore", "btnExportXls", "data-report"]))
+check("no shadda in app", "ّ" not in html)
+check("focus-visible + reduced-motion + tabular-nums",
+      ":focus-visible" in html and "prefers-reduced-motion" in html
+      and "tabular-nums" in html)
 
 # ---------- responsive markers ----------
 check("viewport meta with viewport-fit=cover",
@@ -126,6 +140,51 @@ const subl = seed.budgetLines.filter(b=>b.dept==="المبيعات");
 out.subChecks = zeroChecks(sub, subl, "2026-12-26", seed.scenarios, seed.remainingMonths).map(c=>c.value);
 // empty state does not crash and checks are zero
 out.emptyChecks = zeroChecks([], [], "2026-12-26", seed.scenarios, 6).map(c=>c.value);
+// ---- v2 real-use logic ----
+out.emptyMode = emptyState().mode; out.emptyAssets = emptyState().assets.length;
+out.migratedSample = normalizeState(seed).mode;
+out.migratedReal = normalizeState({assets:[{code:"X1",name:"real asset"}],budgetLines:[]}).mode;
+out.migratedKeeps = normalizeState(seed).assets.length;
+out.valDup = validateAsset(Object.assign({},seed.assets[0],{id:"NEW"}),seed.assets,null);
+out.valSalvage = validateAsset({code:"Z",name:"z",dept:"d",cat:"c",purchase:"2026-01-01",cost:100,salvage:100,life:5,status:"active"},[],null);
+out.valDisposalEarly = validateAsset({code:"Z",name:"z",dept:"d",cat:"c",purchase:"2026-06-01",cost:100,salvage:0,life:5,status:"disposed",disposal:"2026-01-01",proceeds:0},[],null);
+out.valBudgetDup = validateBudgetLine({dept:seed.budgetLines[0].dept,month:seed.budgetLines[0].month,budget:1,actual:1},seed.budgetLines,null,[]);
+out.valBudgetLocked = validateBudgetLine({dept:"جديدة",month:"2026-12",budget:1,actual:1},[],null,["2026-12"]);
+out.due = replacementDue(seed.assets,"2026-12-26").map(d=>d.code);
+out.dueReasons = replacementDue(seed.assets,"2026-12-26").map(d=>d.reasons.join("|"));
+const dsum = depreciationSummary(seed.assets,"2026-12-26");
+out.sumDeptNbv = dsum.byDept.reduce((s,r)=>s+r.nbv,0);
+out.sumCatNbv = dsum.byCat.reduce((s,r)=>s+r.nbv,0);
+const tr = applyTransfer(seed.assets,seed.history,"FA-001","المبيعات","2026-12-20","نقل اختبار","موقع جديد","");
+out.transferOk = tr.ok; out.transferDept = tr.assets[0].dept;
+out.transferHist = tr.history.length; out.transferOrigDept = seed.assets[0].dept;
+out.transferDisposed = applyTransfer(seed.assets,[],"FA-008","الإدارة","2026-12-20","").ok;
+const impEn = importSheets([[["code","name","department","category","purchase_date","cost","salvage","life_years","status"],
+  ["FA-1","A","Ops","Mach","2025-01-15","120,000","0","10","active"],
+  ["FA-1","dup","Ops","Mach","2025-01-15","5","9","10","active"],
+  ["FA-2","B","Ops","Mach","bad","x","0","0","active"]]],[]);
+out.impEnAssets = impEn.assets.length; out.impEnErrors = impEn.errors;
+const impAr = importSheets([[["الإدارة","الشهر","الموازنة","الفعلي","سبب الانحراف"],
+  ["العمليات","2026-12","١٠٠٠٠","12000","صيانة"],
+  ["العمليات","2026-12","5","5",""],
+  ["الإدارة","2026-11","100","-5",""]]],["2026-11"]);
+out.impArLines = impAr.budgetLines.length; out.impArErrors = impAr.errors;
+out.impArNote = impAr.budgetLines[0] && impAr.budgetLines[0].note;
+const impNone = importSheets([[["foo","bar"],["1","2"]]],[]);
+out.impNoneFound = impNone.foundAssets || impNone.foundBudget;
+const bk = validateBackup(makeBackup(seed));
+out.backupOk = bk.ok; out.backupAssets = bk.state.assets.length;
+out.backupLines = bk.state.budgetLines.length;
+out.backupTamper = validateBackup({app:"fixed-assets-budget-forecast",
+  assets:[{code:"A",name:"x",dept:"d",cat:"c",purchase:"2026-01-01",cost:100,salvage:200,life:5,status:"active"}],
+  budgetLines:[]}).ok;
+out.backupWrongApp = validateBackup({app:"other",assets:[],budgetLines:[]}).ok;
+const xml = buildExcelXml(seed,"2026-12-26");
+out.xmlSheets = (xml.match(/<Worksheet /g)||[]).length;
+out.xmlHasDue = xml.includes("الإحلال والصيانة") && xml.includes("FA-004");
+const rt = importSheets([parseCsvRows(combinedCsv(seed))],[]);
+out.csvRtAssets = rt.assets.length; out.csvRtLines = rt.budgetLines.length;
+out.csvRtErrors = rt.errors;
 console.log(JSON.stringify(out));
 """
     with tempfile.TemporaryDirectory() as td:
@@ -165,6 +224,45 @@ console.log(JSON.stringify(out));
             check("live entry checks stay zero", all(abs(v) < 0.005 for v in o["liveChecks"]), o["liveChecks"])
             check("filtered subset checks stay zero", all(abs(v) < 0.005 for v in o["subChecks"]), o["subChecks"])
             check("empty state checks zero, no crash", all(abs(v) < 0.005 for v in o["emptyChecks"]))
+            # ---- v2 ----
+            check("v2 empty start", o["emptyMode"] == "empty" and o["emptyAssets"] == 0)
+            check("v2 migrate: sample stays sample, real stays real, data kept",
+                  o["migratedSample"] == "sample" and o["migratedReal"] == "real"
+                  and o["migratedKeeps"] == 12)
+            check("v2 validation: duplicate code rejected", len(o["valDup"]) >= 1)
+            check("v2 validation: salvage >= cost rejected", len(o["valSalvage"]) >= 1)
+            check("v2 validation: disposal before purchase rejected",
+                  len(o["valDisposalEarly"]) >= 1)
+            check("v2 validation: duplicate dept+month rejected", len(o["valBudgetDup"]) >= 1)
+            check("v2 validation: locked month rejected", len(o["valBudgetLocked"]) >= 1)
+            check("v2 replacement due = FA-004, FA-010, FA-002",
+                  o["due"] == ["FA-004", "FA-010", "FA-002"], o["due"])
+            check("v2 due reasons mention fully/low/maintenance",
+                  "مهلك بالكامل" in o["dueReasons"][0] and "10%" in o["dueReasons"][1]
+                  and "صيانة" in o["dueReasons"][2], o["dueReasons"])
+            check("v2 depreciation summary dept+cat NBV = total NBV",
+                  near(o["sumDeptNbv"], 1739837.50) and near(o["sumCatNbv"], 1739837.50))
+            check("v2 transfer moves dept + history, original untouched",
+                  o["transferOk"] and o["transferDept"] == "المبيعات"
+                  and o["transferHist"] == 2 and o["transferOrigDept"] == "العمليات")
+            check("v2 transfer of disposed asset rejected", o["transferDisposed"] is False)
+            check("v2 import EN headers: 1 asset, numbered row errors",
+                  o["impEnAssets"] == 1 and len(o["impEnErrors"]) == 2
+                  and "صف 3" in o["impEnErrors"][0] and "صف 4" in o["impEnErrors"][1],
+                  o["impEnErrors"])
+            check("v2 import AR headers + Arabic digits + note, dup/locked/negative errors",
+                  o["impArLines"] == 1 and o["impArNote"] == "صيانة"
+                  and len(o["impArErrors"]) == 2, o["impArErrors"])
+            check("v2 import unknown headers -> nothing found", o["impNoneFound"] is False)
+            check("v2 backup round-trip ok", o["backupOk"] and o["backupAssets"] == 12
+                  and o["backupLines"] == 24)
+            check("v2 backup tampered + wrong app rejected",
+                  o["backupTamper"] is False and o["backupWrongApp"] is False)
+            check("v2 Excel XML export: 8 sheets incl replacement",
+                  o["xmlSheets"] == 8 and o["xmlHasDue"])
+            check("v2 CSV export->import round-trip 12+24 no errors",
+                  o["csvRtAssets"] == 12 and o["csvRtLines"] == 24
+                  and o["csvRtErrors"] == [], o["csvRtErrors"])
 
 # ---------- sample-data.csv matches seed ----------
 csv_path = ROOT / "sample-data.csv"
@@ -185,8 +283,16 @@ try:
     from openpyxl import load_workbook
     wb = load_workbook(ROOT / "fixed-assets-budget-forecast.xlsx")
     expected = ["شرح", "سجل الأصول", "جداول الإهلاك", "موازنة مقابل فعلي",
-                "سيناريوهات توقع", "لوحة", "فحوصات"]
-    check("workbook: 7 sheets in order", wb.sheetnames == expected, wb.sheetnames)
+                "سيناريوهات توقع", "لوحة", "إحلال وحركة", "فحوصات"]
+    check("workbook: 8 sheets in order (v2)", wb.sheetnames == expected, wb.sheetnames)
+    check("workbook v2: register location/custodian/maintenance cols",
+          (wb["سجل الأصول"]["R2"].value == "الموقع"
+          and wb["سجل الأصول"]["T2"].value == "الصيانة القادمة"))
+    check("workbook v2: budget note + lock cols",
+          wb["موازنة مقابل فعلي"]["H2"].value == "سبب الانحراف"
+          and wb["موازنة مقابل فعلي"]["I2"].value == "مقفل")
+    check("workbook v2: replacement sheet formulas live",
+          "سجل الأصول" in str(wb["إحلال وحركة"]["H3"].value))
     check("workbook: all sheets RTL", all(wb[s].sheet_view.rightToLeft for s in expected))
     check("workbook: no external links", not getattr(wb, "_external_links", []))
     reg = wb["سجل الأصول"]
@@ -239,7 +345,7 @@ else:
     print("SKIP  LibreOffice not available")
 
 # ---------- forbidden claims scan ----------
-forbidden = ["Odoo", "SAP", "Oracle", "QuickBooks", "Xero", "Power BI", "IFRS",
+forbidden = ["Odoo", "Daftra", "SAP", "Oracle", "QuickBooks", "Xero", "Power BI", "IFRS",
              "CMA", "ACCA", "Excel Specialist", "POS"]
 # personal salary figures must never appear (word-boundary so asset costs
 # like 180000 do not false-positive)
@@ -256,9 +362,11 @@ for f in scan_files:
             hits.append(f"{f}: salary-figure {pat}")
 check("forbidden claims scan clean", not hits, hits)
 readme = (ROOT / "README.md").read_text(encoding="utf-8") if (ROOT / "README.md").exists() else ""
-check("README: live demo placeholder marked not yet published",
+check("README: live URL + v2 real-use features",
       "https://ahmedezzat72.github.io/fixed-assets-budget-forecast/" in readme
-      and ("not yet published" in readme or "لم يُنشر بعد" in readme))
+      and "v2" in readme and "2026-12-27" in readme and "يبدأ فارغا" in readme
+      and "نسخة احتياطية JSON" in readme)
+check("no shadda in README", "ّ" not in readme)
 check("README: portfolio + GitHub links",
       "https://ahmedezzat72.github.io/" in readme and "https://github.com/ahmedezzat72" in readme)
 check("README: preview is illustration not screenshot",
@@ -271,3 +379,4 @@ print(f"\n{PASS} passed, {FAIL} failed")
 if FAILURES:
     print("Failures:", "; ".join(FAILURES))
 sys.exit(1 if FAIL else 0)
+
