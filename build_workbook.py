@@ -5,9 +5,17 @@ Standalone openpyxl builder. Usage:
     python3 build_workbook.py [output.xlsx]
 
 Yellow cells = inputs, blue cells = formulas. No macros, no external links.
-v2 (2026-12-27): location/custodian/next-maintenance columns, budget variance-reason + month-lock columns, replacement & transfer-history sheet. Seed data is fictional SAMPLE data; clear yellow cells to use with real data. Dates are generated relative to the build
-date so depreciation ages stay alive. Straight-line depreciation capped at
-the depreciable amount (MIN). Designed by accountant Ahmed Ezzat Ahmed.
+v3 (2026-12-28): home sheet first and guide last, depreciation methods
+(straight / declining / declining-then-straight / none) with annual rate,
+available-for-use date, opening accumulated depreciation, disposal type
+(sell/write-off), insurance and physical-verification columns, register
+movement sheet (opening + additions - disposal NBV - period depreciation =
+closing), and budget commitments with remaining. Seed stays straight-line
+SAMPLE so totals are unchanged. Seed data is fictional SAMPLE data; clear
+yellow cells to use with real data. Dates are generated relative to the
+build date so depreciation ages stay alive. Depreciation capped at the
+depreciable amount so NBV never falls below salvage. Designed by
+accountant Ahmed Ezzat Ahmed.
 """
 import sys
 from datetime import date
@@ -51,6 +59,12 @@ PLAN = {
 }
 DEPTS = list(PLAN.keys())
 CATS = ["آلات ومعدات", "معدات مناولة", "تجهيزات", "أثاث", "أجهزة تقنية", "مركبات"]
+INS_MONTHS = [8, 1, 10, 2, 14, 5, 11, None, 7, -1, 16, None]
+VER_MONTHS_AGO = [3, 14, 6, 20, 2, 5, 8, None, 4, 18, 1, None]
+CONDITIONS = ["جيدة", "جيدة", "جيدة", "متوسطة", "جيدة", "جيدة", "جيدة",
+              "متوسطة", "جيدة", "تحتاج صيانة", "جيدة", "متوسطة"]
+COMMITTED_LAST = {"العمليات": 5000, "الإدارة": 3000, "المبيعات": 4000,
+                  "تقنية المعلومات": 2000}
 
 EMERALD = "06392C"
 EMERALD2 = "0A5C46"
@@ -116,33 +130,52 @@ def put(ws, row, col, value, fill=None, fmt=None, font=NORMAL, align=RIGHT):
     return c
 
 
+def acc_formula(i, months_ref):
+    """Accumulated depreciation at a month count, interpolating the
+    method-aware schedule sheet; capped at the depreciable amount."""
+    sch = "'جداول الإهلاك'"
+    return (f"MIN(MAX(0,$F{i}-$G{i}),$X{i}"
+            f"+IF(INT({months_ref}/12)=0,0,SUM(OFFSET({sch}!$C{i},0,0,1,"
+            f"MIN(INT({months_ref}/12),12))))"
+            f"+IF(INT({months_ref}/12)>=12,0,INDEX({sch}!$C{i}:$N{i},"
+            f"INT({months_ref}/12)+1)*(MOD({months_ref},12)/12)))")
+
+
+def home_link(ws, row):
+    put(ws, row, 1, '=HYPERLINK("#الرئيسية!A1","عودة إلى الرئيسية")', font=BOLD)
+
+
 def build(out_path):
     wb = Workbook()
 
-    # ---------- 1) شرح ----------
+    # ---------- 1) الرئيسية ----------
     ws = wb.active
-    ws.title = "شرح"
-    setup_sheet(ws, [34, 95], freeze="A2")
-    title_row(ws, "AssetLedger — الأصول الثابتة والموازنة والتوقع v2 (بذرة SAMPLE)", 2)
-    rows = [
-        ("الغرض", "سجل أصول ثابتة وإهلاك بالقسط الثابت واستبعادات، وموازنة مقابل فعلي حسب الإدارة والشهر، وسيناريوهات توقع لنهاية العام — ببيانات خيالية SAMPLE."),
-        ("الأصفر / الأزرق", "الخلايا الصفراء إدخال، والزرقاء معادلات حية. لا تعدل الزرقاء يدويًا."),
-        ("الإهلاك", "القسط السنوي = (التكلفة − الخردة) ÷ العمر الإنتاجي. المجمع = MIN(المبلغ القابل للإهلاك، الشهور المنقضية × القسط الشهري) فلا تنزل NBV عن الخردة. شهر الشراء لا يُحتسب، وللمستبعد تتوقف الشهور عند شهر الاستبعاد."),
-        ("الاستبعاد", "ربح/خسارة الاستبعاد = المتحصلات − NBV في تاريخ الاستبعاد (داخل سجل الأصول)."),
-        ("الانحراف", "الانحراف = الفعلي − الموازنة، ونسبته = الانحراف ÷ الموازنة. الموجب في المصروفات تجاوز."),
-        ("التوقع", "التوقع = الفعلي حتى تاريخه + موازنة الشهور المتبقية × (1 + تعديل السيناريو%). موازنة المتبقي = متوسط الموازنة الشهري × الشهور المتبقية (افتراض صريح)."),
-        ("تاريخ «كما في»", "في شيت «لوحة» خلية B2 — غيره فيتحدث مجمع الإهلاك وNBV والتنبيهات."),
-        ("بداية فترة جديدة", "انسخ الملف، امسح الصفوف الصفراء فقط في سجل الأصول والموازنة، وابدأ من جديد. الصفوف الاحتياطية جاهزة بالمعادلات."),
-        ("نطاق صادق", "نموذج محفظة أعمال وتعليم SAMPLE صممه محاسب (أحمد عزت أحمد — تقارير مالية ومطابقة إيرادات وأنظمة Excel، القاهرة وعن بُعد). ليس إهلاكًا لأغراض ضريبية ولا إقفالًا شهريًا كاملًا، ولا توجد بيانات حقيقية."),
-        ("الفحوصات", "شيت «فحوصات»: 6 فروق يجب أن تكون 0.00 دائمًا."),
-        ("جديد في v2", "أعمدة الموقع والمسؤول والصيانة القادمة في سجل الأصول، وسبب الانحراف وقفل الشهر في الموازنة، وشيت «إحلال وحركة» لقائمة الإحلال والصيانة وسجل نقل الأصول بين الإدارات. تطبيق الويب v2 يبدأ فارغا لبياناتك الحقيقية مع استيراد Excel/CSV ونسخ JSON، وبيانات SAMPLE فيه اختيارية معلنة."),
-        ("قفل الشهر", "في شيت الموازنة عمود «مقفل»: اكتب «نعم» بعد اعتماد الشهر تذكيرا بعدم تعديل بنوده (في تطبيق الويب القفل يمنع التعديل والاستيراد فعليا)."),
+    ws.title = "الرئيسية"
+    setup_sheet(ws, [34, 80], freeze="A2")
+    title_row(ws, "AssetLedger — الأصول الثابتة والموازنة والتوقع v3 — 2026-12-28 (بذرة SAMPLE)", 2)
+    home_rows = [
+        ("الغرض", "سجل أصول ثابتة بطرق إهلاك متعددة واستبعادات بيع أو شطب وحركة سجل وتأمين وجرد فعلي، وموازنة مقابل فعلي وارتباطات حسب الإدارة والشهر، وسيناريوهات توقع — ببيانات خيالية SAMPLE. الأصفر إدخال والأزرق معادلات حية."),
+        ("صافي القيمة الدفترية NBV (نشط)", "=لوحة!B7"),
+        ("توقع نهاية العام — أساسي", "=لوحة!B18"),
+        ("الملتزم به من الموازنة", "=لوحة!B28"),
+        ("المتبقي من الموازنة", "=لوحة!B29"),
     ]
     r = 3
-    for k, v in rows:
+    for k, v in home_rows:
         put(ws, r, 1, k, font=BOLD)
-        put(ws, r, 2, v)
-        ws.row_dimensions[r].height = 42
+        if isinstance(v, str) and v.startswith("="):
+            put(ws, r, 2, v, BLUE, MONEY)
+        else:
+            put(ws, r, 2, v)
+            ws.row_dimensions[r].height = 42
+        r += 1
+    r += 1
+    put(ws, r, 1, "شيتات المصنف", font=BOLD)
+    r += 1
+    for name in ["سجل الأصول", "جداول الإهلاك", "موازنة مقابل فعلي",
+                 "سيناريوهات توقع", "لوحة", "إحلال وحركة", "حركة السجل",
+                 "فحوصات", "شرح"]:
+        put(ws, r, 1, f'=HYPERLINK("#\'{name}\'!A1","{name}")', font=BOLD)
         r += 1
 
     # ---------- 2) سجل الأصول ----------
@@ -150,9 +183,18 @@ def build(out_path):
     headers = ["الكود", "الأصل", "الإدارة", "التصنيف", "تاريخ الشراء", "التكلفة", "الخردة",
                "العمر (سنة)", "القسط السنوي", "شهور منقضية", "مجمع الإهلاك", "NBV",
                "الحالة", "تاريخ الاستبعاد", "المتحصلات", "ربح/خسارة الاستبعاد", "تنبيه",
-               "الموقع", "المسؤول", "الصيانة القادمة"]
-    setup_sheet(reg, [11, 34, 17, 15, 13, 14, 12, 11, 14, 12, 15, 15, 11, 14, 13, 17, 22, 18, 18, 15])
-    title_row(reg, "سجل الأصول الثابتة والاستبعادات — SAMPLE (أصفر = إدخال، أزرق = معادلة)", len(headers))
+               "الموقع", "المسؤول", "الصيانة القادمة",
+               "طريقة الإهلاك", "نسبة الإهلاك %", "تاريخ الإتاحة", "مجمع افتتاحي",
+               "نوع الاستبعاد", "انتهاء التأمين", "شركة التأمين", "رقم الوثيقة",
+               "آخر جرد فعلي", "القائم بالجرد", "الحالة الفنية",
+               "بدء الإهلاك", "شهور عند الافتتاح", "شهور عند الختام",
+               "مجمع عند الافتتاح", "مجمع عند الختام", "NBV افتتاحي (حركة)",
+               "إضافات (حركة)", "NBV مستبعد (حركة)", "إهلاك الفترة (حركة)",
+               "NBV ختامي (حركة)"]
+    setup_sheet(reg, [11, 34, 17, 15, 13, 14, 12, 11, 14, 12, 15, 15, 11, 14, 13, 17, 22, 18, 18, 15,
+                      16, 13, 13, 14, 12, 13, 18, 15, 13, 15, 14,
+                      13, 13, 13, 15, 15, 15, 14, 15, 15, 15])
+    title_row(reg, "سجل الأصول الثابتة والاستبعادات v3 — SAMPLE (أصفر = إدخال، أزرق = معادلة، أعمدة الحركة مساعدة لشيت حركة السجل)", len(headers))
     for i, h in enumerate(headers, 1):
         reg.cell(row=2, column=i, value=h)
     style_header(reg, 2, len(headers))
@@ -175,22 +217,55 @@ def build(out_path):
             put(reg, i, 18, dept + " (SAMPLE)", YELLOW)
             put(reg, i, 19, "مسؤول عهدة (SAMPLE)", YELLOW)
             put(reg, i, 20, add_months(TODAY, [8, 1, 10, 2, 14, 5, 11, 0, 7, 1, 16, 0][i - FIRST]) if status != "مستبعد" else None, YELLOW, DATEF)
+            put(reg, i, 21, "قسط ثابت", YELLOW)
+            put(reg, i, 22, 0, YELLOW, '0.00')
+            put(reg, i, 23, add_months(TODAY, -ago), YELLOW, DATEF)
+            put(reg, i, 24, 0, YELLOW, MONEY)
+            put(reg, i, 25, "بيع" if status == "مستبعد" else None, YELLOW)
+            ins_m = INS_MONTHS[i - FIRST]
+            put(reg, i, 26, add_months(TODAY, ins_m) if ins_m is not None else None, YELLOW, DATEF)
+            put(reg, i, 27, "شركة تأمين (SAMPLE)" if ins_m is not None else None, YELLOW)
+            put(reg, i, 28, f"POL-SAMPLE-{i - FIRST + 1:02d}" if ins_m is not None else None, YELLOW)
+            ver_m = VER_MONTHS_AGO[i - FIRST]
+            put(reg, i, 29, add_months(TODAY, -ver_m) if ver_m is not None else None, YELLOW, DATEF)
+            put(reg, i, 30, "مسؤول جرد (SAMPLE)" if ver_m is not None else None, YELLOW)
+            put(reg, i, 31, CONDITIONS[i - FIRST], YELLOW)
         else:
-            for c in (1, 2, 3, 4, 5, 6, 7, 8, 13, 14, 15, 18, 19, 20):
-                put(reg, i, c, None, YELLOW, DATEF if c in (5, 14, 20) else (MONEY if c in (6, 7, 15) else None))
-        put(reg, i, 9, f'=IF($A{i}="","",MAX(0,$F{i}-$G{i})/MAX(0.0001,$H{i}))', BLUE, MONEY)
-        put(reg, i, 10, f'=IF($A{i}="","",MAX(0,(YEAR(IF(AND($M{i}="مستبعد",$N{i}<>""),$N{i},لوحة!$B$2))-YEAR($E{i}))*12+MONTH(IF(AND($M{i}="مستبعد",$N{i}<>""),$N{i},لوحة!$B$2))-MONTH($E{i})))', BLUE, '0')
-        put(reg, i, 11, f'=IF($A{i}="","",MIN(MAX(0,$F{i}-$G{i}),$I{i}/12*$J{i}))', BLUE, MONEY)
+            for c in (1, 2, 3, 4, 5, 6, 7, 8, 13, 14, 15, 18, 19, 20,
+                      21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31):
+                put(reg, i, c, None, YELLOW, DATEF if c in (5, 14, 20, 23, 26, 29) else (MONEY if c in (6, 7, 15, 24) else None))
+        put(reg, i, 9, f'=IF($A{i}="","",IF($U{i}="لا يهلك",0,INDEX(\'جداول الإهلاك\'!$C{i}:$N{i},MIN(MAX(1,INT($J{i}/12)+1),12))))', BLUE, MONEY)
+        put(reg, i, 10, f'=IF($A{i}="","",MAX(0,(YEAR(IF(AND($M{i}="مستبعد",$N{i}<>""),$N{i},لوحة!$B$2))-YEAR($AF{i}))*12+MONTH(IF(AND($M{i}="مستبعد",$N{i}<>""),$N{i},لوحة!$B$2))-MONTH($AF{i})))', BLUE, '0')
+        put(reg, i, 11, f'=IF($A{i}="","",{acc_formula(i, f"$J{i}")})', BLUE, MONEY)
+        mv_from = "'حركة السجل'!$B$2"
+        mv_to = "'حركة السجل'!$B$3"
+        put(reg, i, 32, f'=IF($A{i}="","",IF($W{i}="",$E{i},$W{i}))', BLUE, DATEF)
+        put(reg, i, 33, f'=IF($A{i}="","",MAX(0,(YEAR(EDATE({mv_from},-1))-YEAR($AF{i}))*12+MONTH(EDATE({mv_from},-1))-MONTH($AF{i})))', BLUE, '0')
+        put(reg, i, 34, f'=IF($A{i}="","",MAX(0,(YEAR(IF(AND($M{i}="مستبعد",$N{i}<>"",$N{i}<={mv_to}),$N{i},{mv_to}))-YEAR($AF{i}))*12+MONTH(IF(AND($M{i}="مستبعد",$N{i}<>"",$N{i}<={mv_to}),$N{i},{mv_to}))-MONTH($AF{i})))', BLUE, '0')
+        put(reg, i, 35, f'=IF($A{i}="","",{acc_formula(i, f"$AG{i}")})', BLUE, MONEY)
+        put(reg, i, 36, f'=IF($A{i}="","",{acc_formula(i, f"$AH{i}")})', BLUE, MONEY)
+        put(reg, i, 37, f'=IF(OR($A{i}="",$E{i}>={mv_from},AND($M{i}="مستبعد",$N{i}<{mv_from})),0,$F{i}-$AI{i})', BLUE, MONEY)
+        put(reg, i, 38, f'=IF(AND($A{i}<>"",$E{i}>={mv_from},$E{i}<={mv_to}),$F{i}-$X{i},0)', BLUE, MONEY)
+        put(reg, i, 39, f'=IF(AND($M{i}="مستبعد",$N{i}>={mv_from},$N{i}<={mv_to}),$F{i}-$AJ{i},0)', BLUE, MONEY)
+        put(reg, i, 40, f'=IF(OR($A{i}="",$E{i}>{mv_to},AND($M{i}="مستبعد",$N{i}<{mv_from})),0,$AJ{i}-IF($E{i}>={mv_from},$X{i},$AI{i}))', BLUE, MONEY)
+        put(reg, i, 41, f'=IF(OR($A{i}="",$E{i}>{mv_to},AND($M{i}="مستبعد",$N{i}<={mv_to})),0,$F{i}-$AJ{i})', BLUE, MONEY)
         put(reg, i, 12, f'=IF($A{i}="","",$F{i}-$K{i})', BLUE, MONEY)
         put(reg, i, 16, f'=IF($A{i}="","",IF($M{i}="مستبعد",$O{i}-$L{i},""))', BLUE, MONEY)
         put(reg, i, 17, f'=IF($A{i}="","",IF(AND($M{i}<>"مستبعد",$K{i}>=MAX(0,$F{i}-$G{i})-0.005,$F{i}>$G{i}),"مهلك بالكامل وما زال في الخدمة",IF(AND($M{i}<>"مستبعد",$L{i}<=$F{i}*0.1),"NBV منخفض","")))', BLUE)
-    reg.auto_filter.ref = f"A2:T{LAST}"
+    reg.auto_filter.ref = f"A2:AE{LAST}"
+    home_link(reg, LAST + 2)
     dv_dept = DataValidation(type="list", formula1='"' + ",".join(DEPTS) + '"', allow_blank=True)
     dv_cat = DataValidation(type="list", formula1='"' + ",".join(CATS) + '"', allow_blank=True)
     dv_status = DataValidation(type="list", formula1='"نشط,مستبعد"', allow_blank=True)
     dv_life = DataValidation(type="decimal", operator="greaterThan", formula1="0", allow_blank=True)
+    dv_method = DataValidation(type="list", formula1='"قسط ثابت,متناقص,متناقص ثم ثابت,لا يهلك"', allow_blank=True)
+    dv_rate = DataValidation(type="decimal", operator="between", formula1="0", formula2="100", allow_blank=True)
+    dv_dtype = DataValidation(type="list", formula1='"بيع,شطب"', allow_blank=True)
+    dv_cond = DataValidation(type="list", formula1='"جيدة,متوسطة,ضعيفة,تحتاج صيانة"', allow_blank=True)
     for dv, rng in ((dv_dept, f"C{FIRST}:C{LAST}"), (dv_cat, f"D{FIRST}:D{LAST}"),
-                    (dv_status, f"M{FIRST}:M{LAST}"), (dv_life, f"H{FIRST}:H{LAST}")):
+                    (dv_status, f"M{FIRST}:M{LAST}"), (dv_life, f"H{FIRST}:H{LAST}"),
+                    (dv_method, f"U{FIRST}:U{LAST}"), (dv_rate, f"V{FIRST}:V{LAST}"),
+                    (dv_dtype, f"Y{FIRST}:Y{LAST}"), (dv_cond, f"AE{FIRST}:AE{LAST}")):
         reg.add_data_validation(dv)
         dv.add(rng)
 
@@ -198,24 +273,35 @@ def build(out_path):
     sch = wb.create_sheet("جداول الإهلاك")
     YEARS = 12
     setup_sheet(sch, [11, 34] + [13] * YEARS + [16, 16])
-    title_row(sch, "جداول الإهلاك — قسط كل سنة من سنوات العمر (قسط ثابت، بسقف المبلغ القابل للإهلاك) SAMPLE", 2 + YEARS + 2)
+    title_row(sch, "جداول الإهلاك v3 — قسط كل سنة من سنوات العمر حسب طريقة كل أصل (بسقف المبلغ القابل للإهلاك، والسنة الأخيرة تكمل حتى الخردة) SAMPLE", 2 + YEARS + 2)
     sch.cell(row=2, column=1, value="الكود")
     sch.cell(row=2, column=2, value="الأصل")
     for y in range(1, YEARS + 1):
         sch.cell(row=2, column=2 + y, value=f"سنة {y}")
-    sch.cell(row=2, column=3 + YEARS, value="مجموع الجدول")
-    sch.cell(row=2, column=4 + YEARS, value="القابل للإهلاك")
+    sch.cell(row=2, column=3 + YEARS, value="مجموع الجدول شامل الافتتاحي")
+    sch.cell(row=2, column=4 + YEARS, value="إجمالي الجدول المتوقع")
     style_header(sch, 2, 4 + YEARS)
     for i in range(FIRST, LAST + 1):
         put(sch, i, 1, f"='سجل الأصول'!A{i}", BLUE)
         put(sch, i, 2, f"='سجل الأصول'!B{i}", BLUE)
         for y in range(1, YEARS + 1):
-            col = get_column_letter(2 + y)
+            prev = "0" if y == 1 else f"SUM($C{i}:{get_column_letter(1 + y)}{i})"
+            pool = (f"MAX(0,'سجل الأصول'!$F{i}-'سجل الأصول'!$G{i}"
+                    f"-'سجل الأصول'!$X{i}-({prev}))")
+            nbv_start = f"('سجل الأصول'!$F{i}-'سجل الأصول'!$X{i}-({prev}))"
+            straight = (f"(('سجل الأصول'!$F{i}-'سجل الأصول'!$G{i}"
+                        f"-'سجل الأصول'!$X{i})/MAX(0.0001,'سجل الأصول'!$H{i}))")
+            decl = f"({nbv_start}*'سجل الأصول'!$V{i}/100)"
             put(sch, i, 2 + y,
-                f'=IF($A{i}="","",MAX(0,MIN(\'سجل الأصول\'!$I{i},MAX(0,\'سجل الأصول\'!$F{i}-\'سجل الأصول\'!$G{i})-\'سجل الأصول\'!$I{i}*{y-1})))',
+                f'=IF($A{i}="","",IF(\'سجل الأصول\'!$U{i}="لا يهلك",0,'
+                f'IF({y}>=CEILING(\'سجل الأصول\'!$H{i},1),{pool},'
+                f'MIN({pool},IF(\'سجل الأصول\'!$U{i}="متناقص",{decl},'
+                f'IF(\'سجل الأصول\'!$U{i}="متناقص ثم ثابت",'
+                f'MAX({decl},{pool}/MAX(0.0001,\'سجل الأصول\'!$H{i}-{y - 1})),'
+                f'{straight}))))))',
                 BLUE, MONEY)
-        put(sch, i, 3 + YEARS, f'=IF($A{i}="","",SUM(C{i}:{get_column_letter(2+YEARS)}{i}))', BLUE, MONEY)
-        put(sch, i, 4 + YEARS, f'=IF($A{i}="","",MAX(0,\'سجل الأصول\'!F{i}-\'سجل الأصول\'!G{i}))', BLUE, MONEY)
+        put(sch, i, 3 + YEARS, f'=IF($A{i}="","",SUM(C{i}:{get_column_letter(2+YEARS)}{i})+\'سجل الأصول\'!$X{i})', BLUE, MONEY)
+        put(sch, i, 4 + YEARS, f'=IF($A{i}="","",IF(\'سجل الأصول\'!$U{i}="لا يهلك",\'سجل الأصول\'!$X{i},MAX(0,\'سجل الأصول\'!F{i}-\'سجل الأصول\'!G{i})))', BLUE, MONEY)
     tr = LAST + 1
     put(sch, tr, 2, "إجمالي كل سنة", font=BOLD)
     for y in range(1, YEARS + 1):
@@ -224,12 +310,13 @@ def build(out_path):
     put(sch, tr, 3 + YEARS, f"=SUM({get_column_letter(3+YEARS)}{FIRST}:{get_column_letter(3+YEARS)}{LAST})", BLUE, MONEY, BOLD)
     put(sch, tr, 4 + YEARS, f"=SUM({get_column_letter(4+YEARS)}{FIRST}:{get_column_letter(4+YEARS)}{LAST})", BLUE, MONEY, BOLD)
     sch.auto_filter.ref = f"A2:{get_column_letter(4+YEARS)}{LAST}"
+    home_link(sch, tr + 2)
 
     # ---------- 4) موازنة مقابل فعلي ----------
     bud = wb.create_sheet("موازنة مقابل فعلي")
-    bh = ["الإدارة", "الشهر", "الموازنة", "الفعلي", "الانحراف", "الانحراف %", "الحالة", "سبب الانحراف", "مقفل"]
-    setup_sheet(bud, [20, 14, 16, 16, 16, 13, 18, 30, 10])
-    title_row(bud, "الموازنة مقابل الفعلي حسب الإدارة والشهر — SAMPLE (4 إدارات × 6 شهور)", len(bh))
+    bh = ["الإدارة", "الشهر", "الموازنة", "الفعلي", "الانحراف", "الانحراف %", "الحالة", "سبب الانحراف", "مقفل", "الملتزم به", "المتبقي"]
+    setup_sheet(bud, [20, 14, 16, 16, 16, 13, 18, 30, 10, 16, 16])
+    title_row(bud, "الموازنة مقابل الفعلي والارتباطات v3 حسب الإدارة والشهر — SAMPLE (المتبقي = موازنة − فعلي − ملتزم به)", len(bh))
     for i, h in enumerate(bh, 1):
         bud.cell(row=2, column=i, value=h)
     style_header(bud, 2, len(bh))
@@ -248,6 +335,7 @@ def build(out_path):
             put(bud, i, 4, ln[3], YELLOW, MONEY)
             put(bud, i, 8, "سبب تجاوز تجريبي SAMPLE" if ln[3] > ln[2] else None, YELLOW)
             put(bud, i, 9, "لا", YELLOW)
+            put(bud, i, 10, COMMITTED_LAST[ln[0]] if (i - BFIRST) % 6 == 5 else 0, YELLOW, MONEY)
         else:
             put(bud, i, 1, None, YELLOW)
             put(bud, i, 2, None, YELLOW, 'yyyy-mm')
@@ -255,16 +343,19 @@ def build(out_path):
             put(bud, i, 4, None, YELLOW, MONEY)
             put(bud, i, 8, None, YELLOW)
             put(bud, i, 9, None, YELLOW)
+            put(bud, i, 10, None, YELLOW, MONEY)
         put(bud, i, 5, f'=IF($A{i}="","",$D{i}-$C{i})', BLUE, MONEY)
         put(bud, i, 6, f'=IF($A{i}="","",IF($C{i}=0,0,$E{i}/$C{i}))', BLUE, PCT)
         put(bud, i, 7, f'=IF($A{i}="","",IF($E{i}>0,"تجاوز موازنة","ضمن الموازنة"))', BLUE)
+        put(bud, i, 11, f'=IF($A{i}="","",$C{i}-$D{i}-$J{i})', BLUE, MONEY)
     btr = BLAST + 1
     put(bud, btr, 1, "الإجمالي", font=BOLD)
-    for c in (3, 4, 5):
+    for c in (3, 4, 5, 10, 11):
         col = get_column_letter(c)
         put(bud, btr, c, f"=SUM({col}{BFIRST}:{col}{BLAST})", BLUE, MONEY, BOLD)
+    home_link(bud, btr + 2)
     put(bud, btr, 6, f"=IF(C{btr}=0,0,E{btr}/C{btr})", BLUE, PCT, BOLD)
-    bud.auto_filter.ref = f"A2:I{BLAST}"
+    bud.auto_filter.ref = f"A2:K{BLAST}"
     dv_bdept = DataValidation(type="list", formula1='"' + ",".join(DEPTS) + '"', allow_blank=True)
     bud.add_data_validation(dv_bdept)
     dv_bdept.add(f"A{BFIRST}:A{BLAST}")
@@ -299,11 +390,12 @@ def build(out_path):
         put(sc, r, 1, label, font=BOLD if r >= 12 else NORMAL)
         put(sc, r, 2, val, fill, fmt)
         put(sc, r, 3, note)
+    home_link(sc, 17)
 
     # ---------- 6) لوحة ----------
     dash = wb.create_sheet("لوحة")
     setup_sheet(dash, [42, 22, 55], freeze="A2")
-    title_row(dash, "لوحة المؤشرات — AssetLedger SAMPLE", 3)
+    title_row(dash, "لوحة المؤشرات v3 — AssetLedger SAMPLE", 3)
     put(dash, 2, 1, "كما في تاريخ (إدخال)", font=BOLD)
     put(dash, 2, 2, TODAY, YELLOW, DATEF)
     put(dash, 2, 3, "يحرك مجمع الإهلاك وNBV في سجل الأصول.")
@@ -343,6 +435,24 @@ def build(out_path):
         put(dash, r, 2, f'=SUMIFS({R}!L{FIRST}:L{LAST},{R}!C{FIRST}:C{LAST},A{r},{R}!M{FIRST}:M{LAST},"نشط")', BLUE, MONEY)
         put(dash, r, 3, "SUMIFS من سجل الأصول")
     nbv_dept_first, nbv_dept_last = r - len(DEPTS) + 1, r
+    r += 2
+    put(dash, r, 1, "الارتباطات والتأمين والجرد (v3)", font=BOLD)
+    v3_kpis = [
+        ("الملتزم به من الموازنة", f"='موازنة مقابل فعلي'!J{btr}", MONEY),
+        ("المتبقي من الموازنة", f"='موازنة مقابل فعلي'!K{btr}", MONEY),
+        ("تأمين ينتهي خلال 60 يوما (نشط)",
+         f'=COUNTIFS({R}!M{FIRST}:M{LAST},"نشط",{R}!Z{FIRST}:Z{LAST},">="&$B$2,{R}!Z{FIRST}:Z{LAST},"<="&($B$2+60))', '0'),
+        ("تأمين منتهي (نشط)",
+         f'=COUNTIFS({R}!M{FIRST}:M{LAST},"نشط",{R}!Z{FIRST}:Z{LAST},"<"&$B$2,{R}!Z{FIRST}:Z{LAST},"<>")', '0'),
+        ("جرد فعلي متأخر عن 12 شهرا (نشط)",
+         f'=COUNTIFS({R}!M{FIRST}:M{LAST},"نشط",{R}!AC{FIRST}:AC{LAST},"=")+COUNTIFS({R}!M{FIRST}:M{LAST},"نشط",{R}!AC{FIRST}:AC{LAST},"<"&EDATE($B$2,-12))', '0'),
+    ]
+    for label, formula, fmt in v3_kpis:
+        r += 1
+        put(dash, r, 1, label, font=BOLD)
+        put(dash, r, 2, formula, BLUE, fmt)
+        put(dash, r, 3, "معادلة حية من سجل الأصول والموازنة — SAMPLE")
+    home_link(dash, r + 2)
 
     # ---------- 7) فحوصات ----------
     # ---------- 7) إحلال وحركة (v2) ----------
@@ -350,7 +460,7 @@ def build(out_path):
     rh = ["الكود", "الأصل", "الإدارة", "NBV", "NBV %", "متبقي من العمر (شهر)",
           "الصيانة القادمة", "سبب الإحلال / الصيانة"]
     setup_sheet(rep_ws, [11, 34, 17, 15, 11, 18, 15, 44])
-    title_row(rep_ws, "قائمة الإحلال والصيانة المستحقة وسجل نقل الأصول — v2", len(rh))
+    title_row(rep_ws, "قائمة الإحلال والصيانة المستحقة وسجل نقل الأصول — v3", len(rh))
     for i, h in enumerate(rh, 1):
         rep_ws.cell(row=2, column=i, value=h)
     style_header(rep_ws, 2, len(rh))
@@ -378,6 +488,46 @@ def build(out_path):
     for r in range(hr + 3, hr + 13):
         for c in range(1, 6):
             put(rep_ws, r, c, None, YELLOW, DATEF if c == 1 else None)
+    home_link(rep_ws, hr + 14)
+
+    # ---------- حركة السجل (v3) ----------
+    mv_ws = wb.create_sheet("حركة السجل")
+    setup_sheet(mv_ws, [26, 16, 16, 16, 16, 16, 14], freeze="A6")
+    title_row(mv_ws, "حركة السجل v3 — مطابقة NBV للفترة (افتتاحي + إضافات − مستبعد − إهلاك الفترة = ختامي)", 7)
+    put(mv_ws, 2, 1, "من تاريخ (إدخال)", font=BOLD)
+    put(mv_ws, 2, 2, date(TODAY.year, 1, 1), YELLOW, DATEF)
+    put(mv_ws, 2, 3, "غير الفترة فيتحدث كل شيء من أعمدة المساعدة في سجل الأصول.")
+    put(mv_ws, 3, 1, "إلى تاريخ (إدخال)", font=BOLD)
+    put(mv_ws, 3, 2, TODAY, YELLOW, DATEF)
+    mvh = ["النطاق", "NBV افتتاحي", "إضافات", "NBV مستبعد", "إهلاك الفترة",
+           "NBV ختامي", "الفرق"]
+    for i, h in enumerate(mvh, 1):
+        mv_ws.cell(row=5, column=i, value=h)
+    style_header(mv_ws, 5, len(mvh))
+    helper_cols = ["AK", "AL", "AM", "AN", "AO"]
+    put(mv_ws, 6, 1, "الإجمالي", font=BOLD)
+    for j, hc in enumerate(helper_cols):
+        put(mv_ws, 6, 2 + j, f"=SUM({R}!{hc}{FIRST}:{hc}{LAST})", BLUE, MONEY, BOLD)
+    put(mv_ws, 6, 7, "=B6+C6-D6-E6-F6", BLUE, MONEY, BOLD)
+    mr = 7
+    for dept in DEPTS:
+        put(mv_ws, mr, 1, dept)
+        for j, hc in enumerate(helper_cols):
+            put(mv_ws, mr, 2 + j,
+                f"=SUMIF({R}!C{FIRST}:C{LAST},$A{mr},{R}!{hc}{FIRST}:{hc}{LAST})",
+                BLUE, MONEY)
+        put(mv_ws, mr, 7, f"=B{mr}+C{mr}-D{mr}-E{mr}-F{mr}", BLUE, MONEY)
+        mr += 1
+    for cat in CATS:
+        put(mv_ws, mr, 1, cat)
+        for j, hc in enumerate(helper_cols):
+            put(mv_ws, mr, 2 + j,
+                f"=SUMIF({R}!D{FIRST}:D{LAST},$A{mr},{R}!{hc}{FIRST}:{hc}{LAST})",
+                BLUE, MONEY)
+        put(mv_ws, mr, 7, f"=B{mr}+C{mr}-D{mr}-E{mr}-F{mr}", BLUE, MONEY)
+        mr += 1
+    put(mv_ws, mr + 1, 1, "الإضافات = تكلفة ناقص مجمع افتتاحي. التجميع بالإدارة والتصنيف الحاليين. الفرق يجب أن يكون 0.00 في كل صف.")
+    home_link(mv_ws, mr + 3)
 
     chk = wb.create_sheet("فحوصات")
     setup_sheet(chk, [58, 20, 30], freeze="A2")
@@ -394,20 +544,55 @@ def build(out_path):
          f"=SUM('موازنة مقابل فعلي'!E{BFIRST}:E{BLAST})-'موازنة مقابل فعلي'!E{btr}"),
         ("متحصلات الاستبعاد − NBV عند الاستبعاد − الربح/الخسارة",
          f'=SUMIFS({R}!O{FIRST}:O{LAST},{R}!M{FIRST}:M{LAST},"مستبعد")-SUMIFS({R}!L{FIRST}:L{LAST},{R}!M{FIRST}:M{LAST},"مستبعد")-SUM({R}!P{FIRST}:P{LAST})'),
-        ("مجموع جداول الإهلاك − المبلغ القابل للإهلاك (كل الأصول)",
+        ("مجموع جداول الإهلاك شامل الافتتاحي − إجمالي الجدول المتوقع (كل الأصول)",
          f"='جداول الإهلاك'!{get_column_letter(3+YEARS)}{tr}-'جداول الإهلاك'!{get_column_letter(4+YEARS)}{tr}"),
         ("توقع الأساسي − (فعلي + موازنة متبقٍ × (1+تعديل الأساسي))",
          "='سيناريوهات توقع'!B13-('سيناريوهات توقع'!B6+'سيناريوهات توقع'!B8*(1+'سيناريوهات توقع'!B10))"),
+        ("حركة السجل: افتتاحي + إضافات − مستبعد − إهلاك الفترة − ختامي",
+         "='حركة السجل'!G6"),
+        ("متبقي الموازنة − (موازنة − فعلي − ملتزم به)",
+         f"='موازنة مقابل فعلي'!K{btr}-('موازنة مقابل فعلي'!C{btr}-'موازنة مقابل فعلي'!D{btr}-'موازنة مقابل فعلي'!J{btr})"),
     ]
     for j, (label, formula) in enumerate(checks):
         r = 3 + j
         put(chk, r, 1, label)
         put(chk, r, 2, formula, BLUE, MONEY)
         put(chk, r, 3, f'=IF(ROUND(B{r},2)=0,"✓ صفر","✗ فرق!")', BLUE)
+    home_link(chk, 13)
+
+    # ---------- شرح (الدليل أخيرا) ----------
+    ws = wb.create_sheet("شرح")
+    setup_sheet(ws, [34, 95], freeze="A2")
+    title_row(ws, "AssetLedger — الأصول الثابتة والموازنة والتوقع v3 — 2026-12-28 (بذرة SAMPLE)", 2)
+    rows = [
+        ("الغرض", "سجل أصول ثابتة وإهلاك بالقسط الثابت واستبعادات، وموازنة مقابل فعلي حسب الإدارة والشهر، وسيناريوهات توقع لنهاية العام — ببيانات خيالية SAMPLE."),
+        ("الأصفر / الأزرق", "الخلايا الصفراء إدخال، والزرقاء معادلات حية. لا تعدل الزرقاء يدويًا."),
+        ("الإهلاك", "قسط ثابت = (التكلفة − الخردة − المجمع الافتتاحي) ÷ العمر. متناقص = نسبة سنوية × NBV أول السنة. متناقص ثم ثابت = الأكبر بينهما كل سنة. بدون إهلاك = صفر. يبدأ من تاريخ الإتاحة، والمجمع محدود بسقف المبلغ القابل للإهلاك فلا تنزل NBV عن الخردة والسنة الأخيرة تكمل حتى الخردة. شهر الإتاحة لا يحتسب، وللمستبعد تتوقف الشهور عند شهر الاستبعاد."),
+        ("الاستبعاد", "ربح/خسارة الاستبعاد = المتحصلات − NBV في تاريخ الاستبعاد (داخل سجل الأصول)."),
+        ("الانحراف", "الانحراف = الفعلي − الموازنة، ونسبته = الانحراف ÷ الموازنة. الموجب في المصروفات تجاوز."),
+        ("التوقع", "التوقع = الفعلي حتى تاريخه + موازنة الشهور المتبقية × (1 + تعديل السيناريو%). موازنة المتبقي = متوسط الموازنة الشهري × الشهور المتبقية (افتراض صريح)."),
+        ("تاريخ «كما في»", "في شيت «لوحة» خلية B2 — غيره فيتحدث مجمع الإهلاك وNBV والتنبيهات."),
+        ("بداية فترة جديدة", "انسخ الملف، امسح الصفوف الصفراء فقط في سجل الأصول والموازنة، وابدأ من جديد. الصفوف الاحتياطية جاهزة بالمعادلات."),
+        ("نطاق صادق", "نموذج محفظة أعمال وتعليم SAMPLE صممه محاسب (أحمد عزت أحمد — تقارير مالية ومطابقة إيرادات وأنظمة Excel، القاهرة وعن بُعد). ليس إهلاكا لأغراض ضريبية ولا إقفالا شهريا كاملا، ولا توجد بيانات حقيقية."),
+        ("الفحوصات", "شيت «فحوصات»: 8 فروق يجب أن تكون 0.00 دائمًا."),
+        ("جديد في v3", "الرئيسية أولا والدليل أخيرا. طرق إهلاك: قسط ثابت، متناقص بنسبة سنوية من NBV أول السنة، متناقص ثم ثابت يأخذ الأكبر كل سنة، وبدون إهلاك. تاريخ الإتاحة للاستخدام يبدأ منه الإهلاك، والمجمع الافتتاحي للأصول القائمة، ونوع الاستبعاد بيع أو شطب، وأعمدة التأمين والجرد الفعلي والحالة الفنية، وشيت «حركة السجل»، وعمود الملتزم به والمتبقي في الموازنة. تطبيق الويب v3 يبدأ فارغا لبياناتك الحقيقية مع استيراد Excel/CSV ونسخ JSON ووضع ليلي، وبيانات SAMPLE فيه اختيارية معلنة."),
+        ("حركة السجل", "شيت «حركة السجل»: NBV افتتاحي + إضافات − NBV مستبعد − إهلاك الفترة = NBV ختامي بفرق صفري، إجمالا وبالإدارة والتصنيف. غير تاريخي الفترة في الأعلى فيتحدث كل شيء من أعمدة المساعدة في سجل الأصول."),
+        ("الارتباطات", "في شيت الموازنة: الملتزم به شراء معتمد لم يصبح فعليا بعد، والمتبقي = الموازنة − الفعلي − الملتزم به."),
+        ("التأمين والجرد", "لوحة المؤشرات تعد التأمين المنتهي أو المنتهي خلال 60 يوما والجرد الفعلي المتأخر عن 12 شهرا من أعمدة سجل الأصول."),
+        ("قفل الشهر", "في شيت الموازنة عمود «مقفل»: اكتب «نعم» بعد اعتماد الشهر تذكيرا بعدم تعديل بنوده (في تطبيق الويب القفل يمنع التعديل والاستيراد فعليا)."),
+    ]
+    r = 3
+    for k, v in rows:
+        put(ws, r, 1, k, font=BOLD)
+        put(ws, r, 2, v)
+        ws.row_dimensions[r].height = 42
+        r += 1
+
+    home_link(ws, r + 1)
 
     wb.properties.creator = "Ahmed Ezzat Ahmed"
     wb.properties.title = "AssetLedger — Fixed Assets, Budget & Forecast (SAMPLE)"
-    wb.properties.description = "Fictional SAMPLE fixed-assets register, straight-line depreciation, disposals, budget vs actual and forecast scenarios."
+    wb.properties.description = "Fictional SAMPLE fixed-assets register v3: depreciation methods, available-for-use date, opening accumulated, sell/write-off disposals, insurance and verification, register movement, budget commitments, budget vs actual and forecast scenarios."
     wb.save(out_path)
     return out_path
 

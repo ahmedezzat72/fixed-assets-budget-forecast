@@ -58,7 +58,17 @@ check("SAMPLE marked in app", html.count("SAMPLE") >= 8)
 check("RTL Arabic app", 'lang="ar" dir="rtl"' in html)
 check("localStorage + CSV + print wired",
       "localStorage" in html and "combinedCsv" in html and "window.print" in html)
-check("v2 version/date marker", "v2" in html and "2026-12-27" in html)
+check("v3 version/date marker", "v3" in html and "2026-12-28" in html)
+check("v3 dark mode toggle + separate storage key + dark theme CSS",
+      "btnTheme" in html and "assetledger-theme-v1" in html
+      and 'html[data-theme="dark"]' in html and "الوضع الليلي" in html)
+check("v3 form fields: method/rate/available/opening/disposal-type/insurance/verification/committed",
+      all(k in html for k in ["aMethod", "aRate", "aAvailable", "aOpening",
+          "aDisposalType", "aInsuranceExpiry", "aInsurer", "aPolicy",
+          "aLastVerified", "aVerifier", "aCondition", "bCommitted"]))
+check("v3 panels: register movement + insurance + verification",
+      all(k in html for k in ["movementTable", "insuranceTable",
+          "verificationTable", "mvFrom", "mvTo", "حركة السجل"]))
 check("empty start + migrate existing (no silent seed)",
       "state=emptyState()" in html and "normalizeState" in html
       and "if(!state||!Array.isArray(state.assets))state=seedData" not in html)
@@ -185,6 +195,84 @@ out.xmlHasDue = xml.includes("الإحلال والصيانة") && xml.includes(
 const rt = importSheets([parseCsvRows(combinedCsv(seed))],[]);
 out.csvRtAssets = rt.assets.length; out.csvRtLines = rt.budgetLines.length;
 out.csvRtErrors = rt.errors;
+
+// ---- v3 methods / available / opening ----
+const mkA = o => Object.assign({id:"T",code:"T",name:"t",dept:"d",cat:"c",
+  purchase:"2025-01-01",availableDate:"2025-01-01",cost:100000,salvage:10000,
+  life:5,status:"active",disposal:"",proceeds:0,method:"straight",rate:0,
+  openingAccum:0}, o);
+const decl = mkA({method:"declining",rate:20});
+out.declCalc = assetCalc(decl,"2026-01-01");
+out.declSched = scheduleForAsset(decl);
+out.declSchedSum = out.declSched.reduce((s,r)=>s+r.charge,0);
+const declStr = mkA({method:"declining-straight",rate:20});
+out.declStrSched = scheduleForAsset(declStr);
+out.declStrSum = out.declStrSched.reduce((s,r)=>s+r.charge,0);
+const noneA = mkA({method:"none",cost:50000,salvage:5000,life:10});
+out.noneCalc = assetCalc(noneA,"2030-01-01");
+out.noneSchedSum = scheduleForAsset(noneA).reduce((s,r)=>s+r.charge,0);
+const availA = mkA({purchase:"2025-01-01",availableDate:"2025-07-01",
+  cost:120000,salvage:0,life:10});
+out.availCalc = assetCalc(availA,"2026-01-01");
+const openA = mkA({purchase:"2024-01-01",availableDate:"2025-01-01",openingAccum:30000});
+out.openCalc = assetCalc(openA,"2026-01-01");
+out.openSched = scheduleForAsset(openA);
+out.openSchedSum = out.openSched.reduce((s,r)=>s+r.charge,0);
+out.capDecl = assetCalc(mkA({method:"declining",rate:90}),"2040-01-01");
+out.accFor = accumulatedFor(decl,"2026-01-01");
+// migration v1/v2 backups + old state
+const oldAsset = {code:"OLD-1",name:"old",dept:"d",cat:"c",purchase:"2025-01-01",
+  cost:12000,salvage:0,life:5,status:"active",disposal:"",proceeds:0};
+out.backupV1 = validateBackup({app:"fixed-assets-budget-forecast",version:1,
+  assets:[oldAsset],budgetLines:[{dept:"d",month:"2026-01",budget:100,actual:90}]});
+out.backupV2 = validateBackup({app:"fixed-assets-budget-forecast",version:2,
+  assets:[oldAsset],budgetLines:[]});
+out.backupV4 = validateBackup({app:"fixed-assets-budget-forecast",version:4,
+  assets:[],budgetLines:[]}).ok;
+out.backupVersion = makeBackup(seed).version;
+const migOld = normalizeState({version:2,assets:[oldAsset],
+  budgetLines:[{dept:"d",month:"2026-01",budget:100,actual:90}]});
+out.migMethod = migOld.assets[0].method;
+out.migAvailable = migOld.assets[0].availableDate;
+out.migCommitted = migOld.budgetLines[0].committed;
+out.migVersion = migOld.version;
+// validation v3
+out.valDeclNoRate = validateAsset(mkA({method:"declining",rate:0}),[],null);
+out.valRate101 = validateAsset(mkA({method:"declining",rate:101}),[],null);
+out.valOpeningBig = validateAsset(mkA({openingAccum:90001}),[],null);
+out.valAvailEarly = validateAsset(mkA({availableDate:"2024-12-01"}),[],null);
+out.valInsBad = validateAsset(mkA({insuranceExpiry:"2026-13-01"}),[],null);
+out.valVerBad = validateAsset(mkA({lastVerified:"not-a-date"}),[],null);
+out.valWriteoffProceeds = validateAsset(mkA({status:"disposed",
+  disposal:"2026-01-01",disposalType:"writeoff",proceeds:500}),[],null);
+out.valCommittedNeg = validateBudgetLine({dept:"d",month:"2026-01",
+  budget:100,actual:0,committed:-1},[],null,[]);
+// movement / commitments / insurance / verification on seed
+out.mvSeed = registerMovement(seed.assets,"2026-01-01","2026-12-26");
+out.mvCustom = registerMovement([mkA({code:"NEW-1",purchase:"2026-06-01",
+  availableDate:"2026-06-01",cost:120000,salvage:0,life:10})],
+  "2026-01-01","2026-12-01");
+out.committed = st.committed; out.remaining = st.remaining;
+out.insAlerts = insuranceAlerts(seed.assets,"2026-12-26");
+out.verOver = verificationOverdue(seed.assets,"2026-12-26").map(x=>x.code);
+// import v3 headers
+const impV3 = importSheets([[["type","code","name","department","category",
+  "purchase_date","cost","salvage","life_years","status","method","rate",
+  "available_date","opening_accum","disposal_type","insurance_expiry",
+  "last_verified","month","budget","actual","committed"],
+  ["asset","FA-9","A","Ops","Mach","2025-01-01","100000","10000","5","active",
+   "declining","20","2025-02-01","5000","","2027-01-15","2026-06-01","","","",""],
+  ["budget","","","Ops","","","","","","","","","","","","","",
+   "2026-12","10000","8000","1500"]]],[]);
+out.impV3Assets = impV3.assets.length; out.impV3Lines = impV3.budgetLines.length;
+out.impV3Errors = impV3.errors;
+out.impV3Method = impV3.assets[0] && impV3.assets[0].method;
+out.impV3Rate = impV3.assets[0] && impV3.assets[0].rate;
+out.impV3Committed = impV3.budgetLines[0] && impV3.budgetLines[0].committed;
+out.csvRtMethod = rt.assets[0] && rt.assets[0].method;
+out.csvRtCommitted = rt.budgetLines.reduce((s,b)=>s+(b.committed||0),0);
+out.xmlV3 = xml.includes("حركة السجل") && xml.includes("تأمين وجرد")
+  && xml.includes("الملتزم به");
 console.log(JSON.stringify(out));
 """
     with tempfile.TemporaryDirectory() as td:
@@ -209,7 +297,7 @@ console.log(JSON.stringify(out));
             check("forecast base = 5,825,000", near(o["forecast"]["base"], 5825000), o["forecast"])
             check("forecast conservative > base > optimistic",
                   o["forecast"]["conservative"] > o["forecast"]["base"] > o["forecast"]["optimistic"])
-            check("6 zero checks all 0.00", len(o["checks"]) == 6 and all(abs(v) < 0.005 for v in o["checks"]), o["checks"])
+            check("8 zero checks all 0.00", len(o["checks"]) == 8 and all(abs(v) < 0.005 for v in o["checks"]), o["checks"])
             check("over-budget lines = 10", o["over"] == 10, o["over"])
             check("fully depreciated still in use = FA-004", o["fully"] == ["FA-004"], o["fully"])
             check("low NBV alert = FA-010", o["low"] == ["FA-010"], o["low"])
@@ -258,11 +346,87 @@ console.log(JSON.stringify(out));
                   and o["backupLines"] == 24)
             check("v2 backup tampered + wrong app rejected",
                   o["backupTamper"] is False and o["backupWrongApp"] is False)
-            check("v2 Excel XML export: 8 sheets incl replacement",
-                  o["xmlSheets"] == 8 and o["xmlHasDue"])
+            check("v3 Excel XML export: 10 sheets incl replacement/movement/insurance",
+                  o["xmlSheets"] == 10 and o["xmlHasDue"] and o["xmlV3"])
             check("v2 CSV export->import round-trip 12+24 no errors",
                   o["csvRtAssets"] == 12 and o["csvRtLines"] == 24
                   and o["csvRtErrors"] == [], o["csvRtErrors"])
+            # ---- v3 ----
+            check("v3 declining: year1 acc 20,000 NBV 80,000, current annual 16,000",
+                  near(o["declCalc"]["accumulated"], 20000)
+                  and near(o["declCalc"]["nbv"], 80000)
+                  and near(o["declCalc"]["annual"], 16000), o["declCalc"])
+            check("v3 declining schedule 20k/16k/12.8k/10.24k/plug, sum=depreciable, final NBV=salvage",
+                  [round(r["charge"], 2) for r in o["declSched"]]
+                  == [20000, 16000, 12800, 10240, 30960]
+                  and near(o["declSchedSum"], 90000)
+                  and near(o["declSched"][-1]["nbv"], 10000), o["declSched"])
+            check("v3 declining-then-straight switches (20k then 17.5k), sum + final NBV",
+                  near(o["declStrSched"][0]["charge"], 20000)
+                  and near(o["declStrSched"][1]["charge"], 17500)
+                  and near(o["declStrSum"], 90000)
+                  and near(o["declStrSched"][-1]["nbv"], 10000), o["declStrSched"])
+            check("v3 none: no depreciation, schedule sum 0",
+                  near(o["noneCalc"]["accumulated"], 0)
+                  and near(o["noneCalc"]["nbv"], 50000)
+                  and near(o["noneSchedSum"], 0))
+            check("v3 available date delays depreciation (6 months = 6,000)",
+                  o["availCalc"]["months"] == 6
+                  and near(o["availCalc"]["accumulated"], 6000), o["availCalc"])
+            check("v3 opening accum: acc 42,000 NBV 58,000, schedule incl opening = depreciable",
+                  near(o["openCalc"]["accumulated"], 42000)
+                  and near(o["openCalc"]["nbv"], 58000)
+                  and o["openSched"][0]["year"] == 0
+                  and near(o["openSchedSum"], 90000)
+                  and near(o["openSched"][-1]["nbv"], 10000), o["openCalc"])
+            check("v3 cap: declining 90% never below salvage",
+                  near(o["capDecl"]["accumulated"], 90000)
+                  and near(o["capDecl"]["nbv"], 10000))
+            check("v3 accumulatedFor matches assetCalc", near(o["accFor"], 20000))
+            check("v3 migration: v1/v2 backups accepted with defaults, v4 rejected, backup writes v3",
+                  o["backupV1"]["ok"] and o["backupV2"]["ok"]
+                  and o["backupV1"]["state"]["assets"][0]["method"] == "straight"
+                  and o["backupV4"] is False and o["backupVersion"] == 3)
+            check("v3 migration: old state defaults method/available/committed, version 3",
+                  o["migMethod"] == "straight"
+                  and o["migAvailable"] == "2025-01-01"
+                  and o["migCommitted"] == 0 and o["migVersion"] == 3)
+            check("v3 validation: declining rate required + <=100",
+                  len(o["valDeclNoRate"]) >= 1 and len(o["valRate101"]) >= 1)
+            check("v3 validation: opening > depreciable, available < purchase rejected",
+                  len(o["valOpeningBig"]) >= 1 and len(o["valAvailEarly"]) >= 1)
+            check("v3 validation: bad insurance/verification dates, writeoff proceeds, negative committed",
+                  len(o["valInsBad"]) >= 1 and len(o["valVerBad"]) >= 1
+                  and len(o["valWriteoffProceeds"]) >= 1
+                  and len(o["valCommittedNeg"]) >= 1)
+            check("v3 movement seed: closing = NBV, zero check total+dept+cat",
+                  near(o["mvSeed"]["closing"], 1739837.50)
+                  and abs(o["mvSeed"]["check"]) < 0.005
+                  and all(abs(t["check"]) < 0.005 for t in o["mvSeed"]["byDept"])
+                  and all(abs(t["check"]) < 0.005 for t in o["mvSeed"]["byCat"]),
+                  o["mvSeed"]["check"])
+            check("v3 movement custom addition: 120,000 - 6,000 = 114,000",
+                  near(o["mvCustom"]["additions"], 120000)
+                  and near(o["mvCustom"]["periodDepreciation"], 6000)
+                  and near(o["mvCustom"]["closing"], 114000)
+                  and abs(o["mvCustom"]["check"]) < 0.005, o["mvCustom"])
+            check("v3 commitments seed: committed 14,000 remaining -13,000",
+                  near(o["committed"], 14000) and near(o["remaining"], -13000))
+            check("v3 insurance alerts: FA-010 expired, FA-002 due <=60d",
+                  [x["code"] for x in o["insAlerts"]] == ["FA-010", "FA-002"]
+                  and o["insAlerts"][0]["status"] == "expired"
+                  and o["insAlerts"][1]["status"] == "due", o["insAlerts"])
+            check("v3 verification overdue: FA-004, FA-010, FA-002",
+                  o["verOver"] == ["FA-004", "FA-010", "FA-002"], o["verOver"])
+            check("v3 import: method/rate/committed parsed, no errors",
+                  o["impV3Assets"] == 1 and o["impV3Lines"] == 1
+                  and o["impV3Errors"] == []
+                  and o["impV3Method"] == "declining"
+                  and near(o["impV3Rate"], 20)
+                  and near(o["impV3Committed"], 1500), o["impV3Errors"])
+            check("v3 CSV round-trip preserves method + committed total",
+                  o["csvRtMethod"] == "straight"
+                  and near(o["csvRtCommitted"], 14000))
 
 # ---------- sample-data.csv matches seed ----------
 csv_path = ROOT / "sample-data.csv"
@@ -277,14 +441,37 @@ if csv_path.exists():
     check("CSV: budget/actual totals match seed",
           near(sum(float(r["budget"]) for r in lines), 2913000)
           and near(sum(float(r["actual"]) for r in lines), 2912000))
+    check("CSV v3: method/available/opening columns, committed total 14,000",
+          all(r["method"] == "straight" and r["available_date"] == r["purchase_date"]
+              and float(r["opening_accum"]) == 0 for r in assets)
+          and near(sum(float(r["committed"] or 0) for r in lines), 14000))
 
 # ---------- workbook structure / formulas ----------
 try:
     from openpyxl import load_workbook
     wb = load_workbook(ROOT / "fixed-assets-budget-forecast.xlsx")
-    expected = ["شرح", "سجل الأصول", "جداول الإهلاك", "موازنة مقابل فعلي",
-                "سيناريوهات توقع", "لوحة", "إحلال وحركة", "فحوصات"]
-    check("workbook: 8 sheets in order (v2)", wb.sheetnames == expected, wb.sheetnames)
+    expected = ["الرئيسية", "سجل الأصول", "جداول الإهلاك", "موازنة مقابل فعلي",
+                "سيناريوهات توقع", "لوحة", "إحلال وحركة", "حركة السجل",
+                "فحوصات", "شرح"]
+    check("workbook: 10 sheets, home first guide last (v3)",
+          wb.sheetnames == expected, wb.sheetnames)
+    check("workbook v3: register method/available/opening/insurance/verification cols",
+          (wb["سجل الأصول"]["U2"].value == "طريقة الإهلاك"
+          and wb["سجل الأصول"]["W2"].value == "تاريخ الإتاحة"
+          and wb["سجل الأصول"]["X2"].value == "مجمع افتتاحي"
+          and wb["سجل الأصول"]["Z2"].value == "انتهاء التأمين"
+          and wb["سجل الأصول"]["AC2"].value == "آخر جرد فعلي"))
+    check("workbook v3: budget committed + remaining cols/formula",
+          wb["موازنة مقابل فعلي"]["J2"].value == "الملتزم به"
+          and wb["موازنة مقابل فعلي"]["K2"].value == "المتبقي"
+          and "$C3-$D3-$J3" in str(wb["موازنة مقابل فعلي"]["K3"].value))
+    check("workbook v3: movement sheet period inputs + SUMIF groups + diff formula",
+          "حركة السجل" in wb.sheetnames
+          and "SUMIF" in str(wb["حركة السجل"]["B7"].value)
+          and wb["حركة السجل"]["G6"].value == "=B6+C6-D6-E6-F6")
+    check("workbook v3: home links + KPI links",
+          "HYPERLINK" in str(wb["الرئيسية"]["A10"].value)
+          and wb["الرئيسية"]["B4"].value == "=لوحة!B7")
     check("workbook v2: register location/custodian/maintenance cols",
           (wb["سجل الأصول"]["R2"].value == "الموقع"
           and wb["سجل الأصول"]["T2"].value == "الصيانة القادمة"))
@@ -296,7 +483,8 @@ try:
     check("workbook: all sheets RTL", all(wb[s].sheet_view.rightToLeft for s in expected))
     check("workbook: no external links", not getattr(wb, "_external_links", []))
     reg = wb["سجل الأصول"]
-    check("register: depreciation capped with MIN", "MIN(" in str(reg["K3"].value), reg["K3"].value)
+    check("register: depreciation capped with MIN + schedule interpolation",
+          "MIN(" in str(reg["K3"].value) and "جداول الإهلاك" in str(reg["K3"].value), reg["K3"].value)
     check("register: spare-row formulas present (row 32)", "MIN(" in str(reg["K32"].value))
     check("register: yellow input / blue formula fills",
           reg["F3"].fill.fgColor.rgb.endswith("FFF3B0") and reg["K3"].fill.fgColor.rgb.endswith("DCEBF7"))
@@ -312,7 +500,7 @@ try:
     bud = wb["موازنة مقابل فعلي"]
     check("budget: variance formula + spare rows", "$D3-$C3" in str(bud["E3"].value) and "$D38-$C38" in str(bud["E38"].value))
     chk = wb["فحوصات"]
-    check("checks sheet: 6 formulas", all(str(chk.cell(row=r, column=2).value).startswith("=") for r in range(3, 9)))
+    check("checks sheet: 8 formulas", all(str(chk.cell(row=r, column=2).value).startswith("=") for r in range(3, 11)))
 except Exception as e:  # noqa: BLE001
     check("workbook opens with openpyxl", False, repr(e))
 
@@ -329,11 +517,23 @@ if soffice:
             from openpyxl import load_workbook
             wb2 = load_workbook(converted, data_only=True)
             chk = wb2["فحوصات"]
-            vals = [chk.cell(row=r, column=2).value for r in range(3, 9)]
-            check("LibreOffice: 6 zero checks = 0", all(v is not None and abs(v) < 0.005 for v in vals), vals)
+            vals = [chk.cell(row=r, column=2).value for r in range(3, 11)]
+            check("LibreOffice: 8 zero checks = 0", all(v is not None and abs(v) < 0.005 for v in vals), vals)
             dash = wb2["لوحة"]
             check("LibreOffice: NBV KPI = 1,739,837.50", near(dash["B7"].value, 1739837.50, 1), dash["B7"].value)
             check("LibreOffice: forecast base = 5,825,000", near(dash["B18"].value, 5825000, 1), dash["B18"].value)
+            check("LibreOffice v3: committed 14,000 remaining -13,000",
+                  near(dash["B28"].value, 14000, 1) and near(dash["B29"].value, -13000, 1),
+                  (dash["B28"].value, dash["B29"].value))
+            check("LibreOffice v3: insurance due/expired + verification counts",
+                  dash["B30"].value == 1 and dash["B31"].value == 1
+                  and dash["B32"].value == 3,
+                  (dash["B30"].value, dash["B31"].value, dash["B32"].value))
+            mv = wb2["حركة السجل"]
+            check("LibreOffice v3: movement closing = NBV, all diffs 0",
+                  near(mv["F6"].value, 1739837.50, 1)
+                  and all(abs(mv.cell(row=r, column=7).value) < 0.005
+                          for r in range(6, 17)), mv["F6"].value)
             errors = []
             for ws in wb2.worksheets:
                 for row in ws.iter_rows():
@@ -362,10 +562,11 @@ for f in scan_files:
             hits.append(f"{f}: salary-figure {pat}")
 check("forbidden claims scan clean", not hits, hits)
 readme = (ROOT / "README.md").read_text(encoding="utf-8") if (ROOT / "README.md").exists() else ""
-check("README: live URL + v2 real-use features",
+check("README: live URL + v3 real-use features",
       "https://ahmedezzat72.github.io/fixed-assets-budget-forecast/" in readme
-      and "v2" in readme and "2026-12-27" in readme and "يبدأ فارغا" in readme
-      and "نسخة احتياطية JSON" in readme)
+      and "v3" in readme and "2026-12-28" in readme and "يبدأ فارغا" in readme
+      and "نسخة احتياطية JSON" in readme and "حركة السجل" in readme
+      and "الوضع الليلي" in readme)
 check("no shadda in README", "ّ" not in readme)
 check("README: portfolio + GitHub links",
       "https://ahmedezzat72.github.io/" in readme and "https://github.com/ahmedezzat72" in readme)
