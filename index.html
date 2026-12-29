@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AssetLedger — الأصول الثابتة والموازنة والتوقع | v3</title>
+<title>AssetLedger — الأصول الثابتة والموازنة وتوقع نهاية العام | v3</title>
 <meta name="description" content="نظام عربي للاستخدام الحقيقي: سجل أصول ثابتة بطرق إهلاك متعددة (قسط ثابت ومتناقص ومتناقص ثم ثابت وبدون إهلاك) واستبعادات بيع أو شطب وحركة سجل وتأمين وجرد فعلي ونقل بين الإدارات وموازنة مقابل فعلي وارتباطات وسيناريوهات توقع، مع استيراد Excel وCSV ونسخ احتياطي JSON ووضع ليلي. يبدأ فارغا وبيانات SAMPLE اختيارية معلنة.">
 <style>
 :root{--emerald:#06392c;--emerald2:#0a5c46;--emerald3:#0e7a5c;--brass:#b08a3e;--brass2:#d4af5f;--ivory:#f7f2e7;--paper:#fffdf7;--ink:#17251f;--muted:#5d6f66;--line:#e3d9c4;--red:#a83226;--green:#0e7a5c;--amber:#9a6a14;--shadow:0 10px 30px rgba(6,57,44,.13);--radius:16px}
@@ -103,94 +103,113 @@ html[data-theme="dark"] h2{color:#7fd8b8}
 html[data-theme="dark"] .kpi .v{color:#7fd8b8}
 .hero-actions button{display:inline-flex;align-items:center;min-height:44px;padding:.55rem 1rem;border-radius:10px;border:1px solid rgba(255,233,176,.55);background:transparent;color:#fff;font-weight:700}
 @media print{header.hero .hero-actions,.no-print{display:none!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}table{min-width:0;font-size:.82rem}}
+
+/* وضوح القراءة على الهاتف والتابلت وسطح المكتب */
+body{line-height:1.65}
+h1,h2,h3,label,button,.badge,.pill{overflow-wrap:break-word}
+button{white-space:normal;text-align:center;line-height:1.5}
+input,select,textarea{min-width:0;max-width:100%}
+th{white-space:normal;overflow-wrap:break-word;vertical-align:middle;line-height:1.45}
+td{overflow-wrap:break-word}
+td.num,th.num{white-space:nowrap}
+.note,.hint,.sub,.kpi .s{font-size:13.5px;line-height:1.6}
+.pill{font-size:13px;line-height:1.5}
+.alert,.guide li{line-height:1.7}
+.bar-label{overflow-wrap:anywhere}
+@media (max-width:560px){
+  .actions button,.toolbar button{flex:1 1 46%}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card{padding:12px}
+}
+@media (max-width:380px){ .actions button,.toolbar button{flex-basis:100%} }
 </style>
 </head>
 <body>
 <header class="hero"><div class="wrap">
-<div class="eyebrow">ASSETLEDGER · FIXED ASSETS · BUDGET · FORECAST</div>
-<h1>الأصول الثابتة والموازنة والتوقع <span class="latin">AssetLedger</span></h1>
-<p>سجل أصول بطرق إهلاك متعددة (قسط ثابت، متناقص، متناقص ثم ثابت، بدون إهلاك) مع تاريخ إتاحة ومجمع افتتاحي واستبعاد بيع أو شطب وحركة سجل وتنبيهات تأمين وجرد فعلي ونقل بين الإدارات، وموازنة مقابل فعلي وارتباطات حسب الإدارة والشهر مع قفل الشهور المعتمدة، وسيناريوهات توقع لنهاية العام — كل رقم يتحرك مع الفلاتر، وفحوصات صفرية بفرق <b>0.00</b>. بياناتك تحفظ في متصفحك فقط ولا ترسل لأي خادم.</p>
-<span class="badge">الإصدار v3 — 2026-12-28 · يبدأ فارغا لبياناتك الحقيقية، وبيانات SAMPLE اختيارية معلنة</span> <span class="badge" id="modeBadge">وضع فارغ</span>
+<div class="eyebrow">ASSETLEDGER</div>
+<h1>الأصول الثابتة والموازنة وتوقع نهاية العام <span class="latin">AssetLedger</span></h1>
+<p>سجل أصولك الثابتة واحسب إهلاكها بطرق متعددة: القسط الثابت، والمتناقص، والمتناقص ثم الثابت، وبدون إهلاك. تابع تاريخ الإتاحة للاستخدام ومجمع الإهلاك الافتتاحي واستبعاد الأصل بالبيع أو الشطب، وحركة الأصول بين الإدارات، وتنبيهات انتهاء التأمين وتأخر الجرد الفعلي. قارن الموازنة بالفعلي والمبالغ الملتزم بها لكل إدارة وشهر، واقفل الشهور المعتمدة، وتوقع مصروفات نهاية العام. كل الأرقام تتغير مع عوامل التصفية، وفحوصات المطابقة يجب أن تكون كلها 0.00. بياناتك محفوظة في متصفحك فقط ولا ترسل إلى أي خادم.</p>
+<span class="badge">الإصدار 3 — 29/12/2026 · يبدأ فارغا لتدخل بياناتك الحقيقية، وبيانات SAMPLE اختيارية للتجربة</span> <span class="badge" id="modeBadge">وضع فارغ</span>
 <div class="hero-actions">
 <a href="#assets">سجل الأصول</a><a href="#budget">الموازنة مقابل الفعلي</a><a href="#forecast">سيناريوهات التوقع</a>
-<a href="https://ahmedezzat72.github.io/" target="_blank" rel="noopener">محفظة أعمال أحمد عزت</a>
+<a href="https://ahmedezzat72.github.io/" target="_blank" rel="noopener">المحفظة</a>
 <a href="https://github.com/ahmedezzat72" target="_blank" rel="noopener">GitHub</a>
 <button id="btnTheme" type="button" aria-pressed="false">الوضع الليلي</button>
 </div></div></header>
 
 <main class="wrap">
-<section class="card no-print"><h2>الفلاتر الموحدة وأدوات البيانات</h2>
+<section class="card no-print"><h2>عوامل التصفية وأدوات البيانات</h2>
 <div class="filters">
-<div><label for="fSearch">بحث (اسم/كود أصل أو إدارة)</label><input id="fSearch" type="search" placeholder="ابحث…"></div>
+<div><label for="fSearch">بحث باسم الأصل أو كوده أو الإدارة</label><input id="fSearch" type="search" placeholder="ابحث…"></div>
 <div><label for="fDept">الإدارة</label><select id="fDept"><option value="">كل الإدارات</option></select></div>
 <div><label for="fCat">تصنيف الأصل</label><select id="fCat"><option value="">كل التصنيفات</option></select></div>
 <div><label for="fStatus">حالة الأصل</label><select id="fStatus"><option value="">الكل</option><option value="active">نشط</option><option value="disposed">مستبعد</option></select></div>
 <div><label for="fMonth">شهر الموازنة</label><select id="fMonth"><option value="">كل الشهور</option></select></div>
-<div><label for="fAsOf">كما في تاريخ</label><input id="fAsOf" type="date"></div>
+<div><label for="fAsOf">حساب الإهلاك حتى تاريخ</label><input id="fAsOf" type="date"></div>
 </div>
-<p class="note">الفلاتر تحدث المؤشرات والرسوم والجداول والتنبيهات معًا. فلتر الشهر يخص بنود الموازنة، وتصنيف/حالة الأصل يخصان الأصول.</p>
+<p class="note">عوامل التصفية تغير المؤشرات والرسوم والجداول والتنبيهات معا. عامل تصفية الشهر يخص بنود الموازنة، وتصنيف الأصل وحالته يخصان الأصول.</p>
 <div class="actions">
-<button class="brass" id="btnExportXls" type="button">تصدير تقرير Excel</button>
-<button id="btnExport" type="button">تصدير CSV</button>
+<button class="brass" id="btnExportXls" type="button">تنزيل تقرير Excel</button>
+<button id="btnExport" type="button">تنزيل CSV</button>
 <button id="btnImport" type="button">استيراد Excel / CSV</button><input type="file" id="fileImport" class="hidden" accept=".csv,.xls,.xlsx,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="اختيار ملف Excel أو CSV للاستيراد">
 <button id="btnBackup" type="button">نسخة احتياطية JSON</button>
-<button id="btnRestore" type="button">استعادة نسخة JSON</button><input type="file" id="fileRestore" class="hidden" accept=".json,application/json" aria-label="اختيار ملف نسخة احتياطية JSON">
+<button id="btnRestore" type="button">استعادة نسخة احتياطية</button><input type="file" id="fileRestore" class="hidden" accept=".json,application/json" aria-label="اختيار ملف نسخة احتياطية JSON">
 <button id="btnGuide" type="button" aria-expanded="false">دليل الاستخدام</button>
 <button id="btnPrint" type="button">طباعة</button>
-<button id="btnReset" type="button">تحميل بيانات SAMPLE التجريبية</button>
-<button class="danger" id="btnClear" type="button">إعادة تهيئة / مسح كل البيانات</button>
+<button id="btnReset" type="button">تجربة بيانات SAMPLE</button>
+<button class="danger" id="btnClear" type="button">مسح كل البيانات</button>
 </div>
 <p class="note" id="ioMsg" aria-live="polite"></p>
-<p class="note">الاستيراد يقبل Excel (.xlsx/.xls) وCSV بعناوين عربية أو إنجليزية للأصول وبنود الموازنة، مع معاينة وأخطاء مرقمة بالصف قبل التطبيق، ولا يطبق أي صف بصمت. تصدير Excel ملف .xls منسق محليا بلا أي مكتبات خارجية.</p>
+<p class="note">الاستيراد يقبل ملفات Excel بصيغة .xlsx وملفات CSV، بعناوين أعمدة عربية أو إنجليزية للأصول وبنود الموازنة، وتواريخ بصيغة يوم/شهر/سنة مثل 29/12/2026 أو سنة-شهر-يوم، وشهور موازنة بصيغة شهر/سنة مثل 12/2026. سترى معاينة قبل الاعتماد، وأي خطأ سيظهر برقم الصف، ولن يستورد أي صف خاطئ. تقرير Excel ينشأ على جهازك بدون مكتبات خارجية، وتواريخه خلايا تاريخ حقيقية بصيغة يوم/شهر/سنة.</p>
 </section>
 <div id="importPreview" aria-live="polite"></div>
 <section class="card guide no-print" id="guidePanel" hidden aria-labelledby="guideTitle">
-<h2 id="guideTitle">دليل الاستخدام — سير العمل الحقيقي خطوة بخطوة</h2>
+<h2 id="guideTitle">دليل الاستخدام — خطوة بخطوة</h2>
 <ol>
-<li><strong>ابدأ فارغا:</strong> التطبيق يفتح فارغا لبياناتك الفعلية. بياناتك المحفوظة سابقا في هذا المتصفح لا تمس وتهاجر كما هي. أو جرب زر «تحميل بيانات SAMPLE التجريبية» المعلنة أولا ثم امسحها قبل الشغل الحقيقي.</li>
-<li><strong>الأصول وطرق الإهلاك v3:</strong> أضف كل أصل بكود فريد وإدارة وتصنيف وموقع ومسؤول وتاريخ شراء وتكلفة وخردة أقل من التكلفة وعمر إنتاجي وتاريخ صيانة قادمة. اختر طريقة الإهلاك: قسط ثابت، أو متناقص بنسبة سنوية من القيمة الدفترية، أو متناقص ثم ثابت يتحول عندما يصبح القسط الثابت أكبر، أو بدون إهلاك (مثل الأرض). تاريخ الإتاحة للاستخدام يبدأ منه الإهلاك وقد يختلف عن تاريخ الشراء، والمجمع الافتتاحي للأصول القائمة عند بدء استخدام النظام حتى يهلك الباقي فقط. كل الطرق بسقف المبلغ القابل للإهلاك فلا تنزل NBV عن الخردة، والسنة الأخيرة تكمل حتى الخردة تماما.</li>
-<li><strong>الاستبعاد والتأمين والجرد:</strong> نوع الاستبعاد بيع بمتحصلات أو شطب بدون متحصلات. سجل شركة التأمين ورقم الوثيقة وتاريخ انتهاء التأمين ليظهر تنبيه قبل الانتهاء بـ60 يوما أو بعد الانتهاء، وسجل تاريخ آخر جرد فعلي والقائم به والحالة الفنية ليظهر المتأخر عن 12 شهرا أو غير المجرد أبدا.</li>
-<li><strong>حركة السجل:</strong> تقرير حركة الفترة: NBV افتتاحي + إضافات − NBV مستبعد − إهلاك الفترة = NBV ختامي بفرق صفري، مجمعا بالإدارة والتصنيف.</li>
-<li><strong>النقل والاستبعاد:</strong> انقل الأصل بين الإدارات من نموذج النقل فيسجل في سجل الحركة، واستبعد بتاريخ ومتحصلات ليظهر ربح أو خسارة الاستبعاد. تاريخ الاستبعاد لا يكون قبل الشراء.</li>
-<li><strong>الإحلال والصيانة:</strong> راجع قائمة الإحلال: مهلك بالكامل قيد الخدمة، أو NBV عند 10% أو أقل، أو تجاوز 80% من العمر، أو صيانة مستحقة خلال 3 شهور.</li>
-<li><strong>الموازنة والارتباطات:</strong> بند واحد لكل إدارة وشهر، واكتب سبب الانحراف عند التجاوز. المبلغ الملتزم به هو شراء معتمد لم يصبح فعليا بعد، والمتبقي = الموازنة − الفعلي − الملتزم به. بعد اعتماد شهر اقفله من زر القفل في الجدول فلا يعدل ولا يستورد إليه حتى تفك القفل.</li>
-<li><strong>التوقع:</strong> عدل نسب السيناريوهات والشهور المتبقية واكتب افتراضات التوقع نصا حتى يفهم الرقم لاحقا.</li>
-<li><strong>الاستيراد:</strong> Excel أو CSV بعناوين عربية أو إنجليزية، راجع المعاينة والأخطاء المرقمة بالصف، ثم طبق. الصفوف الخاطئة تتخطى معلنة ولا يوجد استيراد جزئي صامت.</li>
-<li><strong>التصدير والطباعة:</strong> تقرير Excel منسق (ملخص، أصول، إهلاك بالإدارة والتصنيف، موازنة، توقع، إحلال، سجل حركة، تنبيهات)، وCSV، وتقارير طباعة للإحلال والموازنة.</li>
-<li><strong>الوضع الليلي:</strong> زر «الوضع الليلي» في الأعلى يحفظ اختيارك في متصفحك منفصلا عن بياناتك ونسخك الاحتياطية.</li>
-<li><strong>النسخ والمسح:</strong> نزل نسخة JSON دوريا، والاستعادة تتحقق من كل صف قبل الاستبدال. «إعادة تهيئة / مسح كل البيانات» يطلب تأكيدا مزدوجا وكتابة «مسح».</li>
+<li><strong>البداية:</strong> يفتح التطبيق فارغا لتدخل بياناتك الحقيقية. بياناتك المحفوظة من قبل في هذا المتصفح تبقى كما هي ولا تتغير. يمكنك تجربة بيانات SAMPLE أولا، ثم مسحها قبل إدخال شغلك الحقيقي.</li>
+<li><strong>الأصول وطرق الإهلاك:</strong> أضف كل أصل بكود لا يتكرر، وإدارة، وتصنيف، وموقع، ومسؤول عن العهدة، وتاريخ شراء، وتكلفة، وقيمة خردة في نهاية العمر أقل من التكلفة، وعمر إنتاجي، وتاريخ صيانة قادمة. اختر طريقة الإهلاك: القسط الثابت، أو المتناقص بنسبة سنوية من القيمة الدفترية، أو المتناقص ثم الثابت الذي يتحول عندما يصبح قسط الثابت أكبر، أو بدون إهلاك مثل الأرض. يبدأ الإهلاك من تاريخ الإتاحة للاستخدام، وقد يختلف عن تاريخ الشراء. مجمع الإهلاك الافتتاحي يستخدم للأصول الموجودة عند بدء استخدام النظام، حتى يحسب إهلاك المبلغ الباقي فقط. في كل الطرق لا تزيد قيمة مجمع الإهلاك على المبلغ القابل للإهلاك، ولا تنزل القيمة الدفترية عن قيمة الخردة، وفي السنة الأخيرة يكمل القسط حتى تصل القيمة الدفترية إلى قيمة الخردة تماما.</li>
+<li><strong>الاستبعاد والتأمين والجرد:</strong> استبعاد الأصل إما بالبيع مع متحصلات، أو بالشطب بدون متحصلات. سجل شركة التأمين ورقم الوثيقة وتاريخ انتهاء التأمين ليظهر تنبيه قبل الانتهاء بستين يوما أو بعد الانتهاء. وسجل تاريخ آخر جرد فعلي والقائم بالجرد والحالة الفنية ليظهر تنبيه إذا تأخر الجرد أكثر من 12 شهرا أو لم يتم جرد الأصل أبدا.</li>
+<li><strong>مطابقة حركة الأصول:</strong> القيمة الدفترية في أول الفترة + إضافات الفترة − القيمة الدفترية للأصول المستبعدة − إهلاك الفترة = القيمة الدفترية في آخر الفترة، وفرق المطابقة يجب أن يكون صفرا. يعرض التقرير مجمعا حسب الإدارة والتصنيف.</li>
+<li><strong>نقل الأصل واستبعاده:</strong> انقل الأصل بين الإدارات من نموذج النقل، وسيظهر النقل في سجل نقل الأصول. عند الاستبعاد أدخل التاريخ والمتحصلات ليظهر ربح أو خسارة الاستبعاد. تاريخ الاستبعاد لا يكون قبل تاريخ الشراء.</li>
+<li><strong>الاستبدال والصيانة:</strong> راجع قائمة الأصول التي تحتاج إلى استبدال أو صيانة: أصل مستهلك بالكامل وما زال في الخدمة، أو قيمته الدفترية 10% أو أقل من تكلفته، أو تجاوز 80% من عمره الإنتاجي، أو صيانته مستحقة خلال ثلاثة شهور.</li>
+<li><strong>الموازنة والمبالغ الملتزم بها:</strong> يوجد بند واحد لكل إدارة وشهر. اكتب سبب الانحراف عند تجاوز الموازنة. المبلغ الملتزم به هو شراء معتمد لم يصبح مصروفا فعليا بعد، والمتبقي من الموازنة = الموازنة − الفعلي − المبلغ الملتزم به. بعد اعتماد الشهر اقفله من زر القفل في الجدول، فلن تستطيع تعديل بنوده أو الاستيراد إليه حتى تفك القفل.</li>
+<li><strong>توقع نهاية العام:</strong> عدل نسب السيناريوهات وعدد الشهور المتبقية، واكتب ملاحظة افتراضات التوقع حتى يكون الرقم مفهوما لاحقا.</li>
+<li><strong>الاستيراد:</strong> استورد ملف Excel بصيغة .xlsx أو ملف CSV بعناوين أعمدة عربية أو إنجليزية. اكتب التواريخ يوم/شهر/سنة مثل 29/12/2026، وستقبل أيضا صيغة سنة-شهر-يوم وتواريخ Excel الحقيقية، وشهور الموازنة بصيغة شهر/سنة مثل 12/2026. راجع المعاينة والأخطاء المرقمة برقم الصف ثم اعتمد الاستيراد. الصفوف الخاطئة لن تستورد وستظهر في قائمة الأخطاء.</li>
+<li><strong>تنزيل التقارير والطباعة:</strong> نزل تقرير Excel منسقا فيه ملخص وأصول وإهلاك حسب الإدارة والتصنيف وموازنة وتوقع نهاية العام واستبدال وصيانة وسجل نقل الأصول وتنبيهات. التواريخ في التقرير خلايا تاريخ حقيقية بصيغة يوم/شهر/سنة، وشهور الموازنة بصيغة شهر/سنة، والأرقام أرقام حقيقية. يمكنك إعادة استيراد تقرير Excel نفسه وستبقى الإجماليات كما هي. يمكنك أيضا تنزيل ملف CSV وطباعة تقريري الاستبدال والموازنة.</li>
+<li><strong>الوضع الليلي:</strong> زر «الوضع الليلي» في الأعلى يحفظ اختيارك في متصفحك، منفصلا عن بياناتك ونسخك الاحتياطية.</li>
+<li><strong>النسخة الاحتياطية ومسح البيانات:</strong> نزل نسخة احتياطية JSON بانتظام واحتفظ بها. يتحقق التطبيق من كل صف في النسخة قبل أن يستبدل بياناتك. زر «مسح كل البيانات» يطلب تأكيدين وكتابة كلمة «مسح».</li>
 </ol>
-<p class="note">تنبيه SAMPLE الوحيد: البيانات التجريبية الاختيارية خيالية بالكامل وليست بيانات أي شركة حقيقية، امسحها قبل إدخال بياناتك الفعلية.</p>
+<p class="note">بيانات SAMPLE اختيارية وتجريبية بالكامل، وليست بيانات شركة حقيقية. امسحها قبل إدخال بياناتك الحقيقية.</p>
 </section>
 
 <section><div class="kpis" id="kpis"></div></section>
 
-<section class="card"><h2>تنبيهات الانحراف والحالة</h2><div class="alerts" id="alerts"></div></section>
+<section class="card"><h2>التنبيهات</h2><div class="alerts" id="alerts"></div></section>
 
 <section class="grid2">
-<div class="card"><h2>صافي القيمة الدفترية NBV حسب الإدارة</h2><div id="chartNbv"></div></div>
-<div class="card"><h2>الموازنة مقابل الفعلي حسب الشهر</h2>
+<div class="card"><h2>القيمة الدفترية الصافية لكل إدارة</h2><div id="chartNbv"></div></div>
+<div class="card"><h2>الموازنة مقابل الفعلي لكل شهر</h2>
 <div class="legend"><span><span class="sw" style="background:#0e7a5c"></span>موازنة</span><span><span class="sw" style="background:#b08a3e"></span>فعلي</span></div>
 <div id="chartBudget"></div></div>
-<div class="card"><h2>عبء الإهلاك حسب السنة التقويمية (الأصول النشطة)</h2><div id="chartDepr"></div>
-<p class="note">مجموع سنوات الجدول = إجمالي المبلغ القابل للإهلاك للأصول النشطة المعروضة.</p></div>
-<div class="card" id="forecast"><h2>سيناريوهات توقع مصروفات نهاية العام</h2><div id="chartScenario"></div>
+<div class="card"><h2>قسط الإهلاك في كل سنة (الأصول النشطة)</h2><div id="chartDepr"></div>
+<p class="note">مجموع أقساط السنوات يساوي إجمالي المبلغ القابل للإهلاك للأصول النشطة المعروضة.</p></div>
+<div class="card" id="forecast"><h2>توقع مصروفات نهاية العام</h2><div id="chartScenario"></div>
 <div class="form-grid" style="grid-template-columns:repeat(2,1fr)">
-<div><label>تعديل المحافظ % (مصروف أعلى = حذر)</label><input id="scCons" type="number" step="0.5"></div>
-<div><label>تعديل الأساسي %</label><input id="scBase" type="number" step="0.5"></div>
-<div><label>تعديل المتفائل % (وفورات)</label><input id="scOpt" type="number" step="0.5"></div>
-<div><label>الشهور المتبقية للتوقع</label><input id="scMonths" type="number" min="0" max="24" step="1"></div>
+<div><label>نسبة تعديل السيناريو المحافظ % (مصروف أعلى)</label><input id="scCons" type="number" step="0.5"></div>
+<div><label>نسبة تعديل السيناريو الأساسي %</label><input id="scBase" type="number" step="0.5"></div>
+<div><label>نسبة تعديل السيناريو المتفائل % (وفورات)</label><input id="scOpt" type="number" step="0.5"></div>
+<div><label>عدد الشهور المتبقية في العام</label><input id="scMonths" type="number" min="0" max="24" step="1"></div>
 </div>
 <p class="note" id="forecastNote"></p>
-<div><label for="forecastNoteInput">افتراضات التوقع (نص حر يحفظ مع بياناتك)</label>
+<div><label for="forecastNoteInput">ملاحظة افتراضات التوقع (تحفظ مع بياناتك)</label>
 <textarea id="forecastNoteInput" rows="2" placeholder="مثال: زيادة أسعار الصيانة، مشروع جديد من الشهر القادم..."></textarea></div></div>
 </section>
 
 <section class="card" id="assets"><h2>سجل الأصول الثابتة</h2>
 <div class="table-wrap"><table id="assetTable"><thead><tr>
-<th>الكود</th><th>الأصل</th><th>الإدارة</th><th>التصنيف</th><th>الموقع</th><th>المسؤول</th><th>الصيانة القادمة</th><th>تاريخ الشراء</th><th>التكلفة</th><th>الخردة</th><th>العمر (سنة)</th><th>طريقة الإهلاك</th><th>إهلاك سنوي</th><th>مجمع الإهلاك</th><th>NBV</th><th>الحالة</th><th>ربح/خسارة استبعاد</th><th class="no-print">إجراءات</th>
+<th>الكود</th><th>اسم الأصل</th><th>الإدارة</th><th>التصنيف</th><th>الموقع</th><th>المسؤول عن العهدة</th><th>تاريخ الصيانة القادمة</th><th>تاريخ الشراء</th><th>التكلفة</th><th>قيمة الخردة في نهاية العمر</th><th>العمر الإنتاجي (سنوات)</th><th>طريقة الإهلاك</th><th>قسط الإهلاك السنوي</th><th>مجمع الإهلاك</th><th>القيمة الدفترية الصافية</th><th>الحالة</th><th>ربح أو خسارة الاستبعاد</th><th class="no-print">إجراءات</th>
 </tr></thead><tbody></tbody></table></div>
-<p class="note">طرق الإهلاك: قسط ثابت (التكلفة − الخردة − المجمع الافتتاحي) ÷ العمر، متناقص بنسبة سنوية من NBV أول السنة، متناقص ثم ثابت يأخذ الأكبر بينهما كل سنة، أو بدون إهلاك. يبدأ الإهلاك من تاريخ الإتاحة للاستخدام، والمجمع <b>محدود بسقف المبلغ القابل للإهلاك</b> فلا تنزل NBV عن الخردة والسنة الأخيرة تكمل حتى الخردة. هذا إهلاك محاسبي وليس إهلاكا لأغراض ضريبية.</p>
+<p class="note">طرق الإهلاك: القسط الثابت = (التكلفة − قيمة الخردة − مجمع الإهلاك الافتتاحي) ÷ العمر الإنتاجي. المتناقص = نسبة سنوية من القيمة الدفترية في أول السنة. المتناقص ثم الثابت يأخذ القسط الأكبر بين الطريقتين كل سنة. بدون إهلاك يعني قسطا صفريا. يبدأ الإهلاك من تاريخ الإتاحة للاستخدام، ومجمع الإهلاك <b>لا يزيد على المبلغ القابل للإهلاك</b>، فلا تنزل القيمة الدفترية عن قيمة الخردة، وفي السنة الأخيرة يكمل القسط حتى قيمة الخردة. هذا إهلاك محاسبي، وليس إهلاكا لأغراض ضريبية.</p>
 <form id="assetForm" class="no-print"><h2 style="font-size:1.1rem">إضافة / تعديل أصل</h2>
 <input type="hidden" id="aId">
 <div class="form-grid">
@@ -200,7 +219,7 @@ html[data-theme="dark"] .kpi .v{color:#7fd8b8}
 <div><label>التصنيف</label><input id="aCat" required list="catList"><datalist id="catList"></datalist></div>
 <div><label>تاريخ الشراء</label><input id="aPurchase" type="date" required></div>
 <div><label>التكلفة (ج)</label><input id="aCost" type="number" min="0" step="0.01" required></div>
-<div><label>قيمة الخردة (ج)</label><input id="aSalvage" type="number" min="0" step="0.01" required></div>
+<div><label>قيمة الخردة في نهاية العمر (جنيه)</label><input id="aSalvage" type="number" min="0" step="0.01" required></div>
 <div><label>العمر الإنتاجي (سنوات)</label><input id="aLife" type="number" min="1" step="0.5" required></div>
 <div><label>الحالة</label><select id="aStatus"><option value="active">نشط</option><option value="disposed">مستبعد</option></select></div>
 <div><label>تاريخ الاستبعاد</label><input id="aDisposal" type="date"></div>
@@ -208,7 +227,7 @@ html[data-theme="dark"] .kpi .v{color:#7fd8b8}
 <div><label>الموقع</label><input id="aLocation" placeholder="مبنى / فرع / مخزن"></div>
 <div><label>المسؤول (العهدة)</label><input id="aCustodian"></div>
 <div><label>تاريخ الصيانة القادمة</label><input id="aNextMaintenance" type="date"></div>
-<div><label>طريقة الإهلاك</label><select id="aMethod"><option value="straight">قسط ثابت</option><option value="declining">متناقص (نسبة من NBV)</option><option value="declining-straight">متناقص ثم ثابت</option><option value="none">بدون إهلاك</option></select></div>
+<div><label>طريقة الإهلاك</label><select id="aMethod"><option value="straight">قسط ثابت</option><option value="declining">متناقص (نسبة من القيمة الدفترية)</option><option value="declining-straight">متناقص ثم ثابت</option><option value="none">بدون إهلاك</option></select></div>
 <div><label>نسبة الإهلاك السنوية % (للمتناقص)</label><input id="aRate" type="number" min="0" max="100" step="0.01" placeholder="مثال 20"></div>
 <div><label>تاريخ الإتاحة للاستخدام (بدء الإهلاك)</label><input id="aAvailable" type="date"></div>
 <div><label>مجمع إهلاك افتتاحي (أصل قائم) (ج)</label><input id="aOpening" type="number" min="0" step="0.01" placeholder="0"></div>
@@ -222,16 +241,16 @@ html[data-theme="dark"] .kpi .v{color:#7fd8b8}
 <div><button class="primary" type="submit" style="width:100%">حفظ الأصل</button></div>
 </div></form></section>
 
-<section class="card"><h2>جدول إهلاك أصل مختار (سنوات العمر)</h2>
+<section class="card"><h2>جدول إهلاك الأصل المختار</h2>
 <div class="form-grid" style="grid-template-columns:minmax(220px,420px) 1fr">
 <div><label for="schedAsset">اختر الأصل</label><select id="schedAsset"></select></div>
 <p class="note" id="schedNote"></p></div>
-<div class="table-wrap" style="margin-top:.8rem"><table id="schedTable" style="min-width:560px"><thead><tr><th>سنة العمر</th><th>قسط الإهلاك</th><th>المجمع في نهاية السنة</th><th>NBV نهاية السنة</th></tr></thead><tbody></tbody></table></div>
+<div class="table-wrap" style="margin-top:.8rem"><table id="schedTable" style="min-width:560px"><thead><tr><th>السنة</th><th>قسط الإهلاك</th><th>مجمع الإهلاك في نهاية السنة</th><th>القيمة الدفترية في نهاية السنة</th></tr></thead><tbody></tbody></table></div>
 </section>
 
-<section class="card" id="budget"><h2>الموازنة مقابل الفعلي — حسب الإدارة والشهر</h2>
+<section class="card" id="budget"><h2>الموازنة مقابل الفعلي لكل إدارة وشهر</h2>
 <div class="table-wrap"><table id="budgetTable"><thead><tr>
-<th>الإدارة</th><th>الشهر</th><th>الموازنة</th><th>الفعلي</th><th>الملتزم به</th><th>المتبقي</th><th>الانحراف (فعلي − موازنة)</th><th>الانحراف %</th><th>الحالة</th><th>سبب الانحراف / ملاحظة</th><th>قفل الشهر</th><th class="no-print">إجراءات</th>
+<th>الإدارة</th><th>الشهر</th><th>الموازنة</th><th>الفعلي</th><th>المبالغ الملتزم بها</th><th>المتبقي</th><th>الانحراف (الفعلي − الموازنة)</th><th>نسبة الانحراف %</th><th>الحالة</th><th>سبب الانحراف / ملاحظة</th><th>قفل الشهر</th><th class="no-print">إجراءات</th>
 </tr></thead><tbody></tbody></table></div>
 <p class="note">المتبقي = الموازنة − الفعلي − الملتزم به (شراء معتمد لم يصبح فعليا بعد). انحراف موجب في المصروفات = تجاوز للموازنة (تنبيه)، واكتب سببه في عمود سبب الانحراف. اقفل الشهر بعد اعتماده فلا تعدل بنوده ولا يستورد إليها حتى تفك القفل.</p>
 <form id="budgetForm" class="no-print"><h2 style="font-size:1.1rem">إضافة / تعديل بند موازنة</h2>
@@ -246,48 +265,48 @@ html[data-theme="dark"] .kpi .v{color:#7fd8b8}
 <div><button class="primary" type="submit" style="width:100%">حفظ البند</button></div>
 </div></form></section>
 
-<section class="card" id="replacement"><h2>قائمة الإحلال والصيانة المستحقة</h2>
-<p class="note">أصول نشطة مهلكة بالكامل قيد الخدمة، أو NBV عند 10% أو أقل من التكلفة، أو تجاوزت 80% من عمرها الإنتاجي، أو صيانتها مستحقة خلال 3 شهور — مرتبة بالأقرب لنهاية العمر، وتتحرك مع الفلاتر.</p>
+<section class="card" id="replacement"><h2>الأصول التي تحتاج إلى استبدال أو صيانة</h2>
+<p class="note">أصول نشطة مستهلكة بالكامل وما زالت في الخدمة، أو قيمتها الدفترية 10% أو أقل من تكلفتها، أو تجاوزت 80% من عمرها الإنتاجي، أو صيانتها مستحقة خلال ثلاثة شهور. القائمة مرتبة من الأقرب إلى نهاية العمر، وتتغير مع عوامل التصفية.</p>
 <div class="table-wrap"><table id="replacementTable"><thead><tr>
-<th>الكود</th><th>الأصل</th><th>الإدارة</th><th>التكلفة</th><th>NBV</th><th>NBV %</th><th>العمر (شهر)</th><th>متبقي من العمر (شهر)</th><th>الصيانة القادمة</th><th>الأسباب</th>
+<th>الكود</th><th>اسم الأصل</th><th>الإدارة</th><th>التكلفة</th><th>القيمة الدفترية الصافية</th><th>القيمة الدفترية % من التكلفة</th><th>عمر الأصل بالشهور</th><th>المتبقي من العمر بالشهور</th><th>تاريخ الصيانة القادمة</th><th>أسباب الاستبدال أو الصيانة</th>
 </tr></thead><tbody></tbody></table></div>
-<div class="actions no-print"><button type="button" data-report="replacement">طباعة تقرير الإحلال</button>
+<div class="actions no-print"><button type="button" data-report="replacement">طباعة تقرير الاستبدال والصيانة</button>
 <button type="button" data-report="budget">طباعة تقرير الموازنة والتوقع</button></div></section>
 
 <section class="grid2">
-<div class="card"><h2>الإهلاك وNBV حسب الإدارة</h2>
+<div class="card"><h2>الإهلاك والقيمة الدفترية لكل إدارة</h2>
 <div class="table-wrap"><table id="deprDeptTable" style="min-width:560px"><thead><tr>
-<th>الإدارة</th><th>أصول</th><th>التكلفة</th><th>مجمع الإهلاك</th><th>NBV</th><th>قسط سنوي</th>
+<th>الإدارة</th><th>عدد الأصول</th><th>التكلفة</th><th>مجمع الإهلاك</th><th>القيمة الدفترية الصافية</th><th>قسط الإهلاك السنوي</th>
 </tr></thead><tbody></tbody></table></div></div>
-<div class="card"><h2>الإهلاك وNBV حسب التصنيف</h2>
+<div class="card"><h2>الإهلاك والقيمة الدفترية لكل تصنيف</h2>
 <div class="table-wrap"><table id="deprCatTable" style="min-width:560px"><thead><tr>
-<th>التصنيف</th><th>أصول</th><th>التكلفة</th><th>مجمع الإهلاك</th><th>NBV</th><th>قسط سنوي</th>
+<th>التصنيف</th><th>عدد الأصول</th><th>التكلفة</th><th>مجمع الإهلاك</th><th>القيمة الدفترية الصافية</th><th>قسط الإهلاك السنوي</th>
 </tr></thead><tbody></tbody></table></div></div>
 </section>
 
-<section class="card" id="movement"><h2>حركة السجل — مطابقة NBV للفترة</h2>
+<section class="card" id="movement"><h2>مطابقة حركة الأصول في الفترة</h2>
 <div class="form-grid" style="grid-template-columns:repeat(2,minmax(180px,300px)) 1fr">
 <div><label for="mvFrom">من تاريخ</label><input id="mvFrom" type="date"></div>
 <div><label for="mvTo">إلى تاريخ</label><input id="mvTo" type="date"></div>
-<p class="note">NBV افتتاحي + إضافات (تكلفة ناقص مجمع افتتاحي) − NBV الأصول المستبعدة − إهلاك الفترة = NBV ختامي. الفرق يجب أن يكون 0.00. التجميع بالإدارة والتصنيف الحاليين للأصل.</p></div>
+<p class="note">القيمة الدفترية في أول الفترة + إضافات الفترة − القيمة الدفترية للأصول المستبعدة − إهلاك الفترة = القيمة الدفترية في آخر الفترة. فرق المطابقة يجب أن يكون 0.00. التجميع حسب إدارة الأصل وتصنيفه الحاليين.</p></div>
 <div class="table-wrap" style="margin-top:.8rem"><table id="movementTable" style="min-width:760px"><thead><tr>
-<th>النطاق</th><th>NBV افتتاحي</th><th>إضافات</th><th>NBV مستبعد</th><th>إهلاك الفترة</th><th>NBV ختامي</th><th>الفرق</th>
+<th>التجميع حسب</th><th>القيمة الدفترية في أول الفترة</th><th>إضافات</th><th>القيمة الدفترية للأصول المستبعدة</th><th>إهلاك الفترة</th><th>القيمة الدفترية في آخر الفترة</th><th>فرق المطابقة</th>
 </tr></thead><tbody></tbody></table></div></section>
 
 <section class="grid2">
 <div class="card" id="insurance"><h2>تنبيهات انتهاء التأمين</h2>
 <p class="note">أصول نشطة ينتهي تأمينها خلال 60 يوما أو انتهى بالفعل، مرتبة بتاريخ الانتهاء.</p>
 <div class="table-wrap"><table id="insuranceTable" style="min-width:520px"><thead><tr>
-<th>الكود</th><th>الأصل</th><th>شركة التأمين</th><th>الوثيقة</th><th>الانتهاء</th><th>الحالة</th>
+<th>الكود</th><th>الأصل</th><th>شركة التأمين</th><th>رقم وثيقة التأمين</th><th>تاريخ انتهاء التأمين</th><th>الحالة</th>
 </tr></thead><tbody></tbody></table></div></div>
 <div class="card" id="verification"><h2>الجرد الفعلي المتأخر</h2>
 <p class="note">أصول نشطة لم تجرد منذ أكثر من 12 شهرا أو لم تجرد أبدا.</p>
 <div class="table-wrap"><table id="verificationTable" style="min-width:520px"><thead><tr>
-<th>الكود</th><th>الأصل</th><th>الإدارة</th><th>آخر جرد</th><th>القائم بالجرد</th><th>الحالة الفنية</th>
+<th>الكود</th><th>الأصل</th><th>الإدارة</th><th>تاريخ آخر جرد</th><th>القائم بالجرد</th><th>الحالة الفنية</th>
 </tr></thead><tbody></tbody></table></div></div>
 </section>
 
-<section class="card" id="transfer"><h2>نقل أصل بين الإدارات وسجل الحركة</h2>
+<section class="card" id="transfer"><h2>نقل أصل بين الإدارات</h2>
 <form id="transferForm" class="no-print"><div class="form-grid">
 <div><label for="tAsset">الأصل</label><select id="tAsset" required></select></div>
 <div><label>إلى إدارة</label><input id="tDept" required list="deptList"></div>
@@ -301,28 +320,22 @@ html[data-theme="dark"] .kpi .v{color:#7fd8b8}
 <th>التاريخ</th><th>الكود</th><th>الإجراء</th><th>من إدارة</th><th>إلى إدارة</th><th>ملاحظة</th>
 </tr></thead><tbody></tbody></table></div></section>
 
-<section class="card"><h2>الفحوصات الصفرية — يجب أن تكون 0.00</h2><div class="checks" id="checks"></div></section>
+<section class="card"><h2>فحوصات المطابقة — يجب أن تكون كلها 0.00</h2><div class="checks" id="checks"></div></section>
 
-<section class="card"><h2>منطق الحساب والافتراضات</h2>
+<section class="card"><h2>طريقة الحساب والافتراضات</h2>
 <ul>
-<li><b>طرق الإهلاك v3:</b> قسط ثابت = (التكلفة − الخردة − المجمع الافتتاحي) ÷ العمر. متناقص = نسبة سنوية × NBV أول السنة. متناقص ثم ثابت = الأكبر بين قسط المتناقص وقسط الثابت على الباقي كل سنة. بدون إهلاك = صفر. في كل الطرق المهلكة مجموع الجدول شاملا المجمع الافتتاحي = المبلغ القابل للإهلاك وNBV النهائية = الخردة تماما (السنة الأخيرة تكمل الباقي).</li>
-<li><b>تاريخ الإتاحة والمجمع الافتتاحي:</b> الإهلاك يبدأ من تاريخ الإتاحة للاستخدام لا تاريخ الشراء بالضرورة، والمجمع الافتتاحي هو إهلاك أصل قائم قبل بدء النظام فيحسب الباقي فقط من تاريخ الإتاحة.</li>
-<li><b>حركة السجل:</b> افتتاحي + إضافات − NBV مستبعد − إهلاك الفترة = ختامي، بفرق صفري دائما.</li>
-<li><b>الارتباطات:</b> المتبقي من الموازنة = الموازنة − الفعلي − الملتزم به.</li>
-<li><b>مجمع الإهلاك</b> = المجمع الافتتاحي + إهلاك الشهور المنقضية من شهر الإتاحة حتى شهر «كما في» حسب جدول الطريقة (داخل السنة يوزع قسطها على الشهور)، محدود بسقف المبلغ القابل للإهلاك. شهر الإتاحة لا يُحتسب؛ للأصل المستبعد تتوقف الشهور عند شهر الاستبعاد.</li>
-<li><b>NBV</b> = التكلفة − مجمع الإهلاك، ولا تنزل عن قيمة الخردة.</li>
-<li><b>ربح/خسارة الاستبعاد</b> = متحصلات الاستبعاد − NBV في تاريخ الاستبعاد.</li>
+<li><b>طرق الإهلاك:</b> القسط الثابت = (التكلفة − قيمة الخردة − مجمع الإهلاك الافتتاحي) ÷ العمر الإنتاجي. المتناقص = نسبة سنوية × القيمة الدفترية في أول السنة. المتناقص ثم الثابت = القسط الأكبر بين قسط المتناقص وقسط الثابت على المبلغ الباقي كل سنة. بدون إهلاك = صفر. في كل الطرق التي تحسب إهلاكا، مجموع أقساط الجدول مع مجمع الإهلاك الافتتاحي يساوي المبلغ القابل للإهلاك، والقيمة الدفترية في النهاية تساوي قيمة الخردة تماما، لأن قسط السنة الأخيرة يكمل المبلغ الباقي.</li>
+<li><b>تاريخ الإتاحة ومجمع الإهلاك الافتتاحي:</b> يبدأ الإهلاك من تاريخ الإتاحة للاستخدام، وليس من تاريخ الشراء بالضرورة. مجمع الإهلاك الافتتاحي هو إهلاك أصل موجود قبل بدء استخدام النظام، فيحسب إهلاك المبلغ الباقي فقط من تاريخ الإتاحة.</li>
+<li><b>مطابقة حركة الأصول:</b> القيمة الدفترية في أول الفترة + إضافات الفترة − القيمة الدفترية للأصول المستبعدة − إهلاك الفترة = القيمة الدفترية في آخر الفترة، وفرق المطابقة صفر دائما.</li>
+<li><b>المبالغ الملتزم بها:</b> المتبقي من الموازنة = الموازنة − الفعلي − الملتزم به.</li>
+<li><b>مجمع الإهلاك</b> = مجمع الإهلاك الافتتاحي + إهلاك الشهور المنقضية من شهر الإتاحة للاستخدام حتى الشهر المختار، حسب جدول طريقة الإهلاك. داخل كل سنة يوزع قسط السنة على شهورها، ولا يزيد المجمع على المبلغ القابل للإهلاك. لا يحسب شهر الإتاحة نفسه، وللأصل المستبعد تتوقف الشهور عند شهر الاستبعاد.</li>
+<li><b>القيمة الدفترية الصافية</b> = التكلفة − مجمع الإهلاك، ولا تنزل عن قيمة الخردة.</li>
+<li><b>ربح أو خسارة الاستبعاد</b> = متحصلات الاستبعاد − القيمة الدفترية في تاريخ الاستبعاد.</li>
 <li><b>الانحراف</b> = الفعلي − الموازنة، ونسبته = الانحراف ÷ الموازنة.</li>
-<li><b>التوقع</b> = الفعلي حتى تاريخه + موازنة الشهور المتبقية × (1 + تعديل السيناريو%). موازنة المتبقي = متوسط الموازنة الشهري للبنود المعروضة × عدد الشهور المتبقية (افتراض صريح قابل للتعديل).</li>
-<li>نظام للاستخدام الحقيقي صممه محاسب، والعرض على الويب بني بمساعدة الذكاء الاصطناعي — ليس ادعاء خبرة برمجية، ولا إهلاكا ضريبيا، ولا إقفالا شهريا كاملا. البيانات التجريبية الاختيارية وحدها خيالية وموسومة SAMPLE. الإصدار v3 — 2026-12-28.</li>
-</ul></section>
-</main>
-<div id="printArea" aria-hidden="true"></div>
-
-<footer><div class="wrap">
-<p><b>أحمد عزت أحمد</b> — محاسب: تقارير مالية، قوائم أرباح وخسائر ومطابقة إيرادات، وأنظمة Excel. القاهرة وعن بُعد (Cairo &amp; Remote).</p>
+<li><b>توقع نهاية العام</b> = الفعلي حتى تاريخه + موازنة الشهور المتبقية × (1 + نسبة تعديل السيناريو). موازنة الشهور المتبقية = متوسط الموازنة الشهري للبنود المعروضة × عدد الشهور المتبقية. هذا افتراض واضح يمكنك تعديله.</li>
+<li>أعد هذا التطبيق محاسب للاستخدام العملي. أنشئت نسخة الويب بمساعدة الذكاء الاصطناعي، وهذا ليس ادعاء خبرة في البرمجة. الإهلاك هنا محاسبي وليس لأغراض ضريبية، والتطبيق لا يقوم بإقفال شهري كامل. بيانات SAMPLE اختيارية وتجريبية ومكتوب عليها SAMPLE. الإصدار 3 — 29/12/2026.</p>
 <p><a href="https://ahmedezzat72.github.io/" target="_blank" rel="noopener">https://ahmedezzat72.github.io/</a> · <a href="https://github.com/ahmedezzat72" target="_blank" rel="noopener">https://github.com/ahmedezzat72</a></p>
-<p>الإصدار v3 — 2026-12-28. تحفظ بياناتك في متصفحك فقط (localStorage) ولا ترسل لأي خادم؛ نزل نسخة JSON دوريا للاحتفاظ بها.</p>
+<p>الإصدار 3 — 29/12/2026. بياناتك محفوظة في هذا المتصفح فقط ولا ترسل إلى أي خادم. نزل نسخة احتياطية JSON بانتظام واحتفظ بها.</p>
 </div></footer>
 
 <script>
@@ -540,13 +553,13 @@ function zeroChecks(assets,budgetLines,asOfStr,scenarios,remainingMonths){
   const schedTotal=st.deprByYear.reduce((s,y)=>s+y.charge,0);
   const baseFactor=1+((scenarios&&Number(scenarios.base))||0)/100;
   return[
-    {label:"التكلفة الإجمالية − المجمع − NBV",value:r2(st.gross-st.accumulated-st.nbv)},
-    {label:"مجموع NBV بالإدارات − إجمالي NBV",value:r2(sumObj(st.nbvByDept)-st.nbv)},
+    {label:"التكلفة الإجمالية − مجمع الإهلاك − القيمة الدفترية الصافية",value:r2(st.gross-st.accumulated-st.nbv)},
+    {label:"مجموع القيمة الدفترية لكل الإدارات − إجمالي القيمة الدفترية",value:r2(sumObj(st.nbvByDept)-st.nbv)},
     {label:"مجموع انحراف الإدارات − الانحراف الكلي",value:r2(deptVar-st.variance)},
-    {label:"متحصلات الاستبعاد − NBV عند الاستبعاد − الربح/الخسارة",value:r2(st.disposalProceeds-st.disposalNbv-st.disposalGainLoss)},
+    {label:"متحصلات الاستبعاد − القيمة الدفترية عند الاستبعاد − ربح أو خسارة الاستبعاد",value:r2(st.disposalProceeds-st.disposalNbv-st.disposalGainLoss)},
     {label:"مجموع جدول الإهلاك بالسنوات − إجمالي جداول الأصول النشطة",value:r2(schedTotal-st.scheduleTotalActive)},
     {label:"توقع الأساسي − (فعلي + موازنة متبقٍ × معامل الأساسي)",value:r2(st.forecast.base-(st.actual+st.remainingBudget*baseFactor))},
-    {label:"حركة السجل: افتتاحي + إضافات − مستبعد − إهلاك الفترة − ختامي",
+    {label:"مطابقة حركة الأصول: أول الفترة + الإضافات − المستبعد − إهلاك الفترة − آخر الفترة",
       value:r2(registerMovement(assets,asOfStr.slice(0,4)+"-01-01",asOfStr).check)},
     {label:"متبقي الموازنة − (موازنة − فعلي − ملتزم به)",
       value:r2(st.remaining-(st.budget-st.actual-st.committed))}
@@ -624,13 +637,16 @@ function isMonthLocked(lockedMonths,month){return (lockedMonths||[]).includes(mo
 function validateBudgetLine(b,lines,selfId,lockedMonths){
   const e=[];
   if(!String(b.dept||"").trim())e.push("الإدارة مطلوبة");
-  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(b.month||"")))e.push("شهر الموازنة يجب أن يكون بصيغة YYYY-MM");
-  if(!(Number(b.budget)>=0))e.push("الموازنة لا تكون سالبة");
-  if(!(Number(b.actual)>=0))e.push("الفعلي لا يكون سالبًا");
-  if(b.committed!=null&&!(Number(b.committed)>=0))e.push("الملتزم به لا يكون سالبا");
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(b.month||"")))
+    e.push("شهر الموازنة غير صالح. اكتبه شهرا وسنة مثل 12/2026");
+  if(!(Number(b.budget)>=0))e.push("مبلغ الموازنة لا يكون سالبا");
+  if(!(Number(b.actual)>=0))e.push("المبلغ الفعلي لا يكون سالبا");
+  if(b.committed!=null&&!(Number(b.committed)>=0))
+    e.push("المبلغ الملتزم به لا يكون سالبا");
   if((lines||[]).some(x=>x.id!==selfId&&x.dept===b.dept&&x.month===b.month))
-    e.push("يوجد بند لنفس الإدارة والشهر: "+b.dept+" "+b.month);
-  if(isMonthLocked(lockedMonths,b.month))e.push("شهر "+b.month+" مقفل بعد الاعتماد، فك القفل أولًا");
+    e.push("يوجد بند موازنة لنفس الإدارة والشهر: "+b.dept+" — شهر "+fmtMonthMY(b.month));
+  if(isMonthLocked(lockedMonths,b.month))
+    e.push("شهر "+fmtMonthMY(b.month)+" مقفل بعد الاعتماد. فك القفل أولا إذا كان التعديل مقصودا");
   return e;
 }
 function parseNumLoose(v){
@@ -643,23 +659,65 @@ function parseNumLoose(v){
   if(!/^[+-]?\d+(\.\d+)?$/.test(s))return null;
   const n=parseFloat(s);return neg?-Math.abs(n):n;
 }
+function validYmd(y,mo,d){
+  const dt=new Date(Date.UTC(y,mo-1,d));
+  if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return "";
+  return fmtDate(y,mo,d);
+}
+const AR_MONTHS={"يناير":1,"فبراير":2,"مارس":3,"ابريل":4,"أبريل":4,"مايو":5,"يونيو":6,
+  "يوليو":7,"اغسطس":8,"أغسطس":8,"سبتمبر":9,"اكتوبر":10,"أكتوبر":10,"نوفمبر":11,"ديسمبر":12};
+function arDigits(v){
+  return String(v==null?"":v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+}
 function parseDateLoose(v){
-  if(v==null||v==="")return "";
-  if(typeof v==="number"||/^\d+(\.\d+)?$/.test(String(v).trim())){
-    const n=Number(v);
-    if(n>2e4&&n<8e4){const d=new Date(Date.UTC(1899,11,30)+Math.round(n)*86400000);
-      return d.toISOString().slice(0,10);}
-    return "";
-  }
-  const s=String(v).trim();
-  let m=/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/.exec(s);
-  if(m)return fmtDate(+m[1],+m[2],+m[3]);
-  m=/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/.exec(s);
-  if(m)return fmtDate(+m[3],+m[2],+m[1]);
-  m=/^(\d{4})[-/](\d{1,2})$/.exec(s);
-  if(m)return m[1]+"-"+pad2(+m[2]);
+  if(v==null||String(v).trim()==="")return "";
+  if(v instanceof Date&&isFinite(v))
+    return validYmd(v.getFullYear(),v.getMonth()+1,v.getDate());
+  const t=arDigits(v).trim();
+  if(/^\d+(\.\d+)?$/.test(t)&&Number(t)>2e4&&Number(t)<8e4)
+    return new Date(Date.UTC(1899,11,30)+Math.round(Number(t))*86400000)
+      .toISOString().slice(0,10);
+  let m=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(t);
+  if(m)return validYmd(+m[1],+m[2],+m[3]);
+  m=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/.exec(t);
+  if(m)return validYmd(+m[3],+m[2],+m[1]);
+  m=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2})$/.exec(t);
+  if(m)return validYmd(2000+(+m[3]),+m[2],+m[1]);
+  m=/^(\d{1,2})\s+(\S+)\s+(\d{4})$/.exec(t);
+  if(m&&AR_MONTHS[m[2]])return validYmd(+m[3],AR_MONTHS[m[2]],+m[1]);
+  m=/^(\d{4})[-\/.](\d{1,2})$/.exec(t);
+  if(m&&+m[2]>=1&&+m[2]<=12)return m[1]+"-"+pad2(+m[2]);
   return "";
 }
+function normalizeMonth(v){
+  if(v==null||String(v).trim()==="")return "";
+  const t=arDigits(v).trim();
+  let m=/^(\d{1,2})[-\/.](\d{4})$/.exec(t);
+  if(m&&+m[1]>=1&&+m[1]<=12)return m[2]+"-"+pad2(+m[1]);
+  const iso=parseDateLoose(v);
+  if(/^\d{4}-\d{2}$/.test(iso))return iso;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(iso))return iso.slice(0,7);
+  return "";
+}
+function fmtDateDMY(v){
+  const iso=parseDateLoose(v);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return v==null?"":String(v);
+  const q=iso.split("-");return q[2]+"/"+q[1]+"/"+q[0];
+}
+function fmtMonthMY(v){
+  const m=String(v||"").match(/^(\d{4})-(\d{2})/);
+  return m?m[2]+"/"+m[1]:String(v||"");
+}
+function excelDate(v){
+  const iso=parseDateLoose(v);
+  return /^\d{4}-\d{2}-\d{2}$/.test(iso)?{__excelDate:iso}:"";
+}
+function excelMonth(v){
+  const mo=normalizeMonth(v);
+  return mo?{__excelDate:mo+"-01",__month:true}:"";
+}
+const DATE_HINT="اكتب التاريخ يوم/شهر/سنة مثل 29/12/2026";
 const HEADER_MAP={
   type:"type",النوع:"type",kind:"type",
   code:"code",assetcode:"code",الكود:"code",كودالأصل:"code",رقمالأصل:"code",
@@ -693,26 +751,46 @@ const HEADER_MAP={
   lastverified:"lastVerified",آخرجرد:"lastVerified",اخرجرد:"lastVerified",تاريخآخرجرد:"lastVerified",
   verifier:"verifier",القائمبالجرد:"verifier",
   condition:"condition",الحالةالفنية:"condition",
-  committed:"committed",الملتزم:"committed",الارتباطات:"committed",
-  الملتزمبه:"committed"
+  committed:"committed",الملتزم:"committed",المبالغالملتزمه:"committed",المبالغالملتزمبها:"committed",
+  الملتزمبه:"committed",المبالغالملتزمه:"committed",المبالغالملتزمبها:"committed",المبلغالملتزمه:"committed",
+  النسبة:"rate",قيمةالخردةفينهايةالعمر:"salvage",العمرالإنتاجيسنوات:"life",
+  العمرالانتاجيسنوات:"life",الوثيقة:"policy",رقموثيقةالتأمين:"policy",
+  مجمعالإهلاكالافتتاحي:"openingAccum",تاريخالصيانة:"nextMaintenance",
+  تاريخالشراءأوالتشغيل:"purchase",اسمإدارةالأصل:"dept",إدارةالأصل:"dept",
+  القيمةالدفتريةالصافية:"nbvIgnore",مجمعالإهلاك:"accumIgnore",
+  القسطالسنوي:"annualIgnore",إهلاكسنوي:"annualIgnore"
 };
 function normalizeHeader(h){
-  return String(h==null?"":h).replace(/^﻿/,"").trim().toLowerCase()
-    .replace(/[\s_\-()\/]+/g,"");
+  return arDigits(h).replace(/^\uFEFF/,"").trim().toLowerCase()
+    .replace(/[\u064b-\u0652\u0640]/g,"")
+    .replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
+    .replace(/[\s_\-()\[\]{}:؛،,.\/\\|%]+/g,"");
 }
+const NORMALIZED_HEADER_MAP={};
+Object.keys(HEADER_MAP).forEach(k=>{
+  const nk=normalizeHeader(k);
+  if(NORMALIZED_HEADER_MAP[nk]==null)NORMALIZED_HEADER_MAP[nk]=HEADER_MAP[k];
+});
 function mapHeaders(row){
   const map={};
-  (row||[]).forEach((h,i)=>{const k=HEADER_MAP[normalizeHeader(h)];if(k&&map[k]==null)map[k]=i;});
+  (row||[]).forEach((h,i)=>{
+    const k=NORMALIZED_HEADER_MAP[normalizeHeader(h)];
+    if(k&&map[k]==null)map[k]=i;});
   return map;
 }
 function parseCsvRows(text){
   const rows=[];let row=[],cur="",inq=false;
-  const s=String(text||"").replace(/^﻿/,"");
-  for(let i=0;i<s.length;i++){const ch=s[i];
-    if(inq){if(ch==='"'){if(s[i+1]==='"'){cur+='"';i++;}else inq=false;}else cur+=ch;}
-    else if(ch==='"')inq=true;
-    else if(ch===","){row.push(cur);cur="";}
-    else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&s[i+1]==="\n")i++;
+  const src=String(text||"").replace(/^\uFEFF/,"");
+  const firstLine=src.split(/\r?\n/)[0]||"";
+  let delim=",",best=-1;
+  [",",";","\t"].forEach(d=>{
+    const n=firstLine.split(d).length-1;
+    if(n>best){best=n;delim=d;}});
+  for(let i=0;i<src.length;i++){const ch=src[i];
+    if(inq){if(ch==='"'){if(src[i+1]==='"'){cur+='"';i++;}else inq=false;}else cur+=ch;}
+    else if(ch==='"'&&cur==="")inq=true;
+    else if(ch===delim){row.push(cur);cur="";}
+    else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&src[i+1]==="\n")i++;
       row.push(cur);cur="";if(row.some(c=>String(c).trim()!==""))rows.push(row);row=[];}
     else cur+=ch;
   }
@@ -742,15 +820,24 @@ function importSheets(sheets,lockedMonths){
   let foundAssets=false,foundBudget=false;
   (sheets||[]).forEach((rows,si)=>{
     if(!rows||!rows.length)return;
-    const map=mapHeaders(rows[0]);
-    const hasAsset=map.code!=null&&map.cost!=null;
-    const hasBudget=map.month!=null&&map.budget!=null;
-    if(!hasAsset&&!hasBudget){
-      if(rows.length>1)warnings.push("ورقة "+(si+1)+": لم يتم التعرف على عناوين أصول أو موازنة، تم تخطيها");
+    let map=null,headerRow=-1,bestScore=-1;
+    for(let hr=0;hr<Math.min(rows.length,8);hr++){
+      const m=mapHeaders(rows[hr]);
+      const assetOk=m.code!=null&&m.cost!=null&&(m.purchase!=null||m.life!=null);
+      const budgetOk=m.month!=null&&m.budget!=null;
+      if(!assetOk&&!budgetOk)continue;
+      const score=Object.keys(m).length;
+      if(score>bestScore){bestScore=score;map=m;headerRow=hr;}
+    }
+    if(!map){
+      if(rows.length>1)warnings.push("ورقة "+(si+1)+
+        ": لم نتعرف فيها على عناوين أصول أو موازنة، فتخطيناها. تأكد أن صف العناوين فيه كود الأصل وتاريخ الشراء والتكلفة والعمر الإنتاجي، أو الإدارة والشهر والموازنة والفعلي.");
       return;
     }
+    const hasAsset=map.code!=null&&map.cost!=null&&(map.purchase!=null||map.life!=null);
+    const hasBudget=map.month!=null&&map.budget!=null;
     const get=(row,k)=>map[k]==null?"":row[map[k]];
-    for(let r=1;r<rows.length;r++){
+    for(let r=headerRow+1;r<rows.length;r++){
       const row=rows[r],rowNo=r+1;
       if(!row.some(c=>String(c==null?"":c).trim()!==""))continue;
       const type=String(get(row,"type")||"").trim().toLowerCase();
@@ -759,15 +846,15 @@ function importSheets(sheets,lockedMonths){
       if(isBudget&&hasBudget){
         foundBudget=true;
         const b={id:"BL-IMP-"+si+"-"+rowNo,dept:String(get(row,"dept")||"").trim(),
-          month:parseDateLoose(get(row,"month"))||String(get(row,"month")||"").trim().slice(0,7),
+          month:normalizeMonth(get(row,"month")),
           budget:parseNumLoose(get(row,"budget")),actual:parseNumLoose(get(row,"actual")),
           committed:parseNumLoose(get(row,"committed")),
           note:String(get(row,"note")||"").trim()};
         if(b.committed==null){
           if(String(get(row,"committed")==null?"":get(row,"committed")).trim()!=="")
-            {errors.push("ورقة "+(si+1)+" صف "+rowNo+": الملتزم به يجب أن يكون رقما");continue;}
+            {errors.push("ورقة "+(si+1)+" صف "+rowNo+": المبلغ الملتزم به يجب أن يكون رقما");continue;}
           b.committed=0;}
-        if(b.budget==null||b.actual==null){errors.push("ورقة "+(si+1)+" صف "+rowNo+": الموازنة والفعلي يجب أن يكونا رقمين");continue;}
+        if(b.budget==null||b.actual==null){errors.push("ورقة "+(si+1)+" صف "+rowNo+": مبلغا الموازنة والفعلي يجب أن يكونا رقمين");continue;}
         const errs=validateBudgetLine(b,budgetLines,null,lockedMonths);
         if(errs.length)errors.push("ورقة "+(si+1)+" صف "+rowNo+": "+errs.join("؛ "));
         else budgetLines.push(b);
@@ -803,12 +890,18 @@ function importSheets(sheets,lockedMonths){
         if(!a.availableDate)a.availableDate=a.purchase;
         if(a.status==="disposed"&&!a.disposalType)
           a.disposalType=(a.proceeds||0)>0?"sell":"writeoff";
-        if(a.cost==null||a.life==null){errors.push("ورقة "+(si+1)+" صف "+rowNo+": التكلفة والعمر يجب أن يكونا رقمين");continue;}
+        const badDate=[["purchase","تاريخ الشراء"],["disposal","تاريخ الاستبعاد"],
+          ["nextMaintenance","تاريخ الصيانة القادمة"],["availableDate","تاريخ الإتاحة للاستخدام"],
+          ["insuranceExpiry","تاريخ انتهاء التأمين"],["lastVerified","تاريخ آخر جرد"]]
+          .find(([k])=>String(get(row,k)==null?"":get(row,k)).trim()!==""&&!a[k]);
+        if(badDate){errors.push("ورقة "+(si+1)+" صف "+rowNo+": "+badDate[1]+
+          " غير صالح: "+DATE_HINT);continue;}
+        if(a.cost==null||a.life==null){errors.push("ورقة "+(si+1)+" صف "+rowNo+": التكلفة والعمر الإنتاجي يجب أن يكونا رقمين");continue;}
         const errs=validateAsset(a,assets,null);
         if(errs.length)errors.push("ورقة "+(si+1)+" صف "+rowNo+": "+errs.join("؛ "));
         else assets.push(a);
       }else{
-        errors.push("ورقة "+(si+1)+" صف "+rowNo+": نوع صف غير معروف أو عناوين ناقصة");
+        errors.push("ورقة "+(si+1)+" صف "+rowNo+": نوع الصف غير معروف أو عناوين الأعمدة ناقصة");
       }
     }
   });
@@ -823,13 +916,14 @@ function combinedCsv(state){
     "condition","committed"];
   const rows=[head.join(",")];
   (state.assets||[]).forEach(raw=>{const a=normalizeAsset(raw);
-    rows.push(["asset",a.code,a.name,a.dept,a.cat,a.purchase,a.cost,
-    a.salvage,a.life,a.status,a.disposal||"",a.proceeds||0,a.location||"",a.custodian||"",
-    a.nextMaintenance||"","","","","",a.method,a.rate||0,a.availableDate||a.purchase,
-    a.openingAccum||0,a.disposalType||"",a.insuranceExpiry||"",a.insurer||"",a.policy||"",
-    a.lastVerified||"",a.verifier||"",a.condition||"",""].map(csvCell).join(","));});
+    rows.push(["asset",a.code,a.name,a.dept,a.cat,fmtDateDMY(a.purchase),a.cost,
+    a.salvage,a.life,a.status,fmtDateDMY(a.disposal||""),a.proceeds||0,a.location||"",a.custodian||"",
+    fmtDateDMY(a.nextMaintenance||""),"","","","",a.method,a.rate||0,
+    fmtDateDMY(a.availableDate||a.purchase),
+    a.openingAccum||0,a.disposalType||"",fmtDateDMY(a.insuranceExpiry||""),a.insurer||"",a.policy||"",
+    fmtDateDMY(a.lastVerified||""),a.verifier||"",a.condition||"",""].map(csvCell).join(","));});
   (state.budgetLines||[]).forEach(b=>rows.push(["budget","","",b.dept,"","","","","","","","","","","",
-    b.month,b.budget,b.actual,b.note||"","","","","","","","","","","","",
+    fmtMonthMY(b.month),b.budget,b.actual,b.note||"","","","","","","","","","","","",
     Number(b.committed)||0].map(csvCell).join(",")));
   return rows.join("\n");
 }
@@ -888,12 +982,12 @@ function replacementDue(assets,asOfStr){
     const lifeMonths=Math.round((Number(a.life)||0)*12);
     const monthsLeft=Math.max(0,lifeMonths-c.months);
     const reasons=[];
-    if(c.fullyDepreciated)reasons.push("مهلك بالكامل وما زال في الخدمة");
-    else if(c.lowNbv)reasons.push("NBV عند 10% أو أقل من التكلفة");
+    if(c.fullyDepreciated)reasons.push("مستهلك بالكامل وما زال في الخدمة");
+    else if(c.lowNbv)reasons.push("القيمة الدفترية 10% أو أقل من التكلفة");
     if(lifeMonths>0&&c.months>=lifeMonths*0.8&&!c.fullyDepreciated)
       reasons.push("تجاوز 80% من العمر الإنتاجي");
     if(a.nextMaintenance&&a.nextMaintenance<=addMonthsStr(asOfStr,3))
-      reasons.push("صيانة مستحقة قريبا: "+a.nextMaintenance);
+      reasons.push("صيانة مستحقة قريبا: "+fmtDateDMY(a.nextMaintenance));
     if(reasons.length)out.push({code:a.code,name:a.name,dept:a.dept,cat:a.cat,
       cost:Number(a.cost)||0,nbv:c.nbv,nbvPct:(Number(a.cost)||0)?c.nbv/Number(a.cost)*100:0,
       ageMonths:c.months,lifeMonths,monthsLeft,nextMaintenance:a.nextMaintenance||"",
@@ -943,77 +1037,78 @@ function buildExcelXml(state,asOfStr){
   const insAlerts=insuranceAlerts(assets,asOfStr);
   const verOver=verificationOverdue(assets,asOfStr);
   const alerts=[];
-  st.overBudget.forEach(b=>alerts.push(["تجاوز موازنة",b.dept,b.month,r2(b.actual-b.budget),b.note||""]));
-  st.fullyInUse.forEach(a=>alerts.push(["مهلك بالكامل قيد الخدمة",a.code,a.name,r2(a.nbv),"راجع العمر أو خطة الإحلال"]));
-  st.lowNbvAssets.forEach(a=>alerts.push(["NBV منخفض",a.code,a.name,r2(a.nbv),"10% أو أقل من التكلفة"]));
-  insAlerts.forEach(x=>alerts.push([x.status==="expired"?"تأمين منتهي":"تأمين ينتهي قريبا",
-    x.code,x.name,x.daysLeft,"الانتهاء "+x.insuranceExpiry+" وثيقة "+x.policy]));
+  st.overBudget.forEach(b=>alerts.push(["تجاوز الموازنة",b.dept+" — شهر "+fmtMonthMY(b.month),"",r2(b.actual-b.budget),b.note||""]));
+  st.fullyInUse.forEach(a=>alerts.push(["مستهلك بالكامل وما زال في الخدمة",a.code,a.name,r2(a.nbv),"راجع العمر الإنتاجي أو خطة استبدال الأصل"]));
+  st.lowNbvAssets.forEach(a=>alerts.push(["قيمة دفترية منخفضة",a.code,a.name,r2(a.nbv),"10% أو أقل من التكلفة"]));
+  insAlerts.forEach(x=>alerts.push([x.status==="expired"?"تأمين منته":"تأمين ينتهي قريبا",
+    x.code,x.name,x.daysLeft,"ينتهي في "+fmtDateDMY(x.insuranceExpiry)+"، رقم الوثيقة "+x.policy]));
   verOver.forEach(x=>alerts.push(["جرد فعلي متأخر",x.code,x.name,"",
-    x.neverVerified?"لم يجرد أبدا":"آخر جرد "+x.lastVerified]));
+    x.neverVerified?"لم يتم جرده أبدا":"آخر جرد في "+fmtDateDMY(x.lastVerified)]));
   const sheets=[
     {name:"ملخص",headers:["المؤشر","القيمة"],rows:[
-      ["حتى تاريخ",asOfStr],["أصول نشطة",st.active.length],["أصول مستبعدة",st.disposed.length],
-      ["التكلفة الإجمالية (نشط)",r2(st.gross)],["مجمع الإهلاك",r2(st.accumulated)],
-      ["NBV",r2(st.nbv)],["قسط سنوي حالي",r2(st.annualCharge)],
-      ["ربح/خسارة الاستبعادات",r2(st.disposalGainLoss)],
-      ["الموازنة",r2(st.budget)],["الفعلي",r2(st.actual)],["الملتزم به",r2(st.committed)],
-      ["المتبقي (موازنة - فعلي - ملتزم)",r2(st.remaining)],["الانحراف",r2(st.variance)],
-      ["انحراف %",r2(st.variancePct)],
-      ["توقع محافظ",r2(st.forecast.conservative)],["توقع أساسي",r2(st.forecast.base)],
-      ["توقع متفائل",r2(st.forecast.optimistic)],
-      ["تنبيهات تأمين",insAlerts.length],["جرد فعلي متأخر",verOver.length],
-      ["شهور مقفلة",(state.lockedMonths||[]).join("، ")],
-      ["افتراضات التوقع",state.forecastNote||""]]},
-    {name:"الأصول",headers:["الكود","الأصل","الإدارة","التصنيف","الموقع","المسؤول","تاريخ الشراء",
-      "التكلفة","الخردة","العمر","طريقة الإهلاك","النسبة %","تاريخ الإتاحة","مجمع افتتاحي",
-      "إهلاك سنوي","مجمع الإهلاك","NBV","الحالة","نوع الاستبعاد","تاريخ الاستبعاد",
-      "المتحصلات","ربح/خسارة","الصيانة القادمة","شركة التأمين","الوثيقة","انتهاء التأمين",
-      "آخر جرد","القائم بالجرد","الحالة الفنية"],
+      ["حتى تاريخ",excelDate(asOfStr)],["عدد الأصول النشطة",st.active.length],["عدد الأصول المستبعدة",st.disposed.length],
+      ["التكلفة الإجمالية للأصول النشطة",r2(st.gross)],["مجمع الإهلاك",r2(st.accumulated)],
+      ["القيمة الدفترية الصافية",r2(st.nbv)],["قسط الإهلاك السنوي الحالي",r2(st.annualCharge)],
+      ["ربح أو خسارة الاستبعادات",r2(st.disposalGainLoss)],
+      ["إجمالي الموازنة",r2(st.budget)],["إجمالي الفعلي",r2(st.actual)],["إجمالي المبالغ الملتزم بها",r2(st.committed)],
+      ["المتبقي من الموازنة",r2(st.remaining)],["انحراف الفعلي عن الموازنة",r2(st.variance)],
+      ["نسبة الانحراف %",r2(st.variancePct)],
+      ["التوقع المحافظ لنهاية العام",r2(st.forecast.conservative)],["التوقع الأساسي لنهاية العام",r2(st.forecast.base)],
+      ["التوقع المتفائل لنهاية العام",r2(st.forecast.optimistic)],
+      ["عدد تنبيهات التأمين",insAlerts.length],["عدد الأصول المتأخر جردها",verOver.length],
+      ["الشهور المقفلة",(state.lockedMonths||[]).map(fmtMonthMY).join("، ")],
+      ["ملاحظة افتراضات التوقع",state.forecastNote||""]]},
+    {name:"الأصول",headers:["الكود","اسم الأصل","الإدارة","التصنيف","الموقع","المسؤول عن العهدة","تاريخ الشراء",
+      "التكلفة","قيمة الخردة في نهاية العمر","العمر الإنتاجي (سنوات)","طريقة الإهلاك","نسبة الإهلاك %","تاريخ الإتاحة للاستخدام","مجمع الإهلاك الافتتاحي",
+      "القسط السنوي للإهلاك","مجمع الإهلاك","القيمة الدفترية الصافية","الحالة","نوع الاستبعاد","تاريخ الاستبعاد",
+      "متحصلات الاستبعاد","ربح أو خسارة الاستبعاد","تاريخ الصيانة القادمة","شركة التأمين","رقم وثيقة التأمين","تاريخ انتهاء التأمين",
+      "تاريخ آخر جرد","القائم بالجرد","الحالة الفنية"],
       rows:st.rows.map(raw=>{const a=normalizeAsset(raw);const c=assetCalc(a,asOfStr);
-        return[a.code,a.name,a.dept,a.cat,a.location||"",a.custodian||"",a.purchase,
+        return[a.code,a.name,a.dept,a.cat,a.location||"",a.custodian||"",excelDate(a.purchase),
         Number(a.cost)||0,Number(a.salvage)||0,Number(a.life)||0,methodLabel(a.method),
-        a.rate||0,a.availableDate||a.purchase,a.openingAccum||0,r2(c.annual),r2(c.accumulated),
+        a.rate||0,excelDate(a.availableDate||a.purchase),a.openingAccum||0,r2(c.annual),r2(c.accumulated),
         r2(c.nbv),a.status==="disposed"?"مستبعد":"نشط",
         a.disposalType==="sell"?"بيع":a.disposalType==="writeoff"?"شطب":"",
-        a.disposal||"",Number(a.proceeds)||0,
-        a.status==="disposed"?r2(c.gainLoss):"",a.nextMaintenance||"",
-        a.insurer||"",a.policy||"",a.insuranceExpiry||"",a.lastVerified||"",
+        excelDate(a.disposal||""),Number(a.proceeds)||0,
+        a.status==="disposed"?r2(c.gainLoss):"",excelDate(a.nextMaintenance||""),
+        a.insurer||"",a.policy||"",excelDate(a.insuranceExpiry||""),
+        excelDate(a.lastVerified||""),
         a.verifier||"",a.condition||""];})},
-    {name:"الإهلاك بالإدارة والتصنيف",headers:["النوع","الاسم","عدد الأصول","التكلفة","مجمع الإهلاك","NBV","قسط سنوي"],
+    {name:"الإهلاك حسب الإدارة والتصنيف",headers:["التجميع حسب","الاسم","عدد الأصول","التكلفة","مجمع الإهلاك","القيمة الدفترية الصافية","قسط الإهلاك السنوي"],
       rows:sum.byDept.map(r=>["إدارة",r.key,r.count,r2(r.cost),r2(r.accumulated),r2(r.nbv),r2(r.annual)])
         .concat(sum.byCat.map(r=>["تصنيف",r.key,r.count,r2(r.cost),r2(r.accumulated),r2(r.nbv),r2(r.annual)]))},
-    {name:"الموازنة",headers:["الإدارة","الشهر","الموازنة","الفعلي","الملتزم به","المتبقي","الانحراف","الانحراف %","الحالة","سبب الانحراف","مقفل"],
+    {name:"الموازنة",headers:["الإدارة","الشهر","الموازنة","الفعلي","المبالغ الملتزم بها","المتبقي","الانحراف","نسبة الانحراف %","الحالة","سبب الانحراف","الشهر مقفل"],
       rows:lines.slice().sort((x,y)=>x.month.localeCompare(y.month)).map(b=>{
         const v=(Number(b.actual)||0)-(Number(b.budget)||0);
         const com=Number(b.committed)||0;
-        return[b.dept,b.month,Number(b.budget)||0,Number(b.actual)||0,com,
+        return[b.dept,excelMonth(b.month),Number(b.budget)||0,Number(b.actual)||0,com,
           r2((Number(b.budget)||0)-(Number(b.actual)||0)-com),r2(v),
           b.budget?r2(v/b.budget*100):0,v>0?"تجاوز":"ضمن الموازنة",b.note||"",
           isMonthLocked(state.lockedMonths,b.month)?"نعم":"لا"];})},
-    {name:"التوقع",headers:["السيناريو","التعديل %","الفعلي حتى تاريخه","موازنة المتبقي","شهور متبقية","التوقع"],
+    {name:"توقع نهاية العام",headers:["السيناريو","نسبة التعديل %","الفعلي حتى تاريخه","موازنة الشهور المتبقية","عدد الشهور المتبقية","التوقع لنهاية العام"],
       rows:[["محافظ",state.scenarios.conservative],["أساسي",state.scenarios.base],
         ["متفائل",state.scenarios.optimistic]].map(([n,p])=>[n,p,r2(st.actual),
         r2(st.remainingBudget),st.remainingMonths,
         r2(st.forecast[n==="محافظ"?"conservative":n==="أساسي"?"base":"optimistic"])])},
-    {name:"الإحلال والصيانة",headers:["الكود","الأصل","الإدارة","التكلفة","NBV","NBV %","العمر بالشهور","متبقي من العمر","الصيانة القادمة","الأسباب"],
+    {name:"الاستبدال والصيانة",headers:["الكود","اسم الأصل","الإدارة","التكلفة","القيمة الدفترية الصافية","القيمة الدفترية % من التكلفة","عمر الأصل بالشهور","المتبقي من العمر بالشهور","تاريخ الصيانة القادمة","أسباب الاستبدال أو الصيانة"],
       rows:due.map(d=>[d.code,d.name,d.dept,r2(d.cost),r2(d.nbv),r2(d.nbvPct),d.ageMonths,
-        d.monthsLeft,d.nextMaintenance,d.reasons.join("؛ ")])},
-    {name:"سجل الحركة",headers:["التاريخ","الكود","الإجراء","من إدارة","إلى إدارة","ملاحظة"],
-      rows:(state.history||[]).map(h=>[h.date,h.code,h.action,h.fromDept||"",h.toDept||"",h.note||""])},
-    {name:"حركة السجل",headers:["النطاق","NBV افتتاحي","إضافات","NBV مستبعد","إهلاك الفترة","NBV ختامي","الفرق"],
+        d.monthsLeft,excelDate(d.nextMaintenance),d.reasons.join("؛ ")])},
+    {name:"سجل نقل الأصول",headers:["التاريخ","كود الأصل","الإجراء","من إدارة","إلى إدارة","ملاحظة"],
+      rows:(state.history||[]).map(h=>[excelDate(h.date),h.code,h.action,h.fromDept||"",h.toDept||"",h.note||""])},
+    {name:"مطابقة حركة الأصول",headers:["التجميع حسب","القيمة الدفترية في أول الفترة","إضافات الفترة","القيمة الدفترية للأصول المستبعدة","إهلاك الفترة","القيمة الدفترية في آخر الفترة","فرق المطابقة"],
       rows:[[mv.key,r2(mv.opening),r2(mv.additions),r2(mv.disposalNbv),
           r2(mv.periodDepreciation),r2(mv.closing),r2(mv.check)]]
         .concat(mv.byDept.map(t=>["إدارة: "+t.key,r2(t.opening),r2(t.additions),
           r2(t.disposalNbv),r2(t.periodDepreciation),r2(t.closing),r2(t.check)]))
         .concat(mv.byCat.map(t=>["تصنيف: "+t.key,r2(t.opening),r2(t.additions),
           r2(t.disposalNbv),r2(t.periodDepreciation),r2(t.closing),r2(t.check)]))},
-    {name:"تأمين وجرد",headers:["النوع","الكود","الأصل","الإدارة","التفاصيل","التاريخ","الحالة"],
-      rows:insAlerts.map(x=>[x.status==="expired"?"تأمين منتهي":"تأمين ينتهي خلال 60 يوما",
-          x.code,x.name,x.dept,(x.insurer+" وثيقة "+x.policy).trim(),x.insuranceExpiry,
-          x.status==="expired"?"منتهي منذ "+Math.abs(x.daysLeft)+" يوم":"متبقي "+x.daysLeft+" يوم"])
+    {name:"التأمين والجرد",headers:["النوع","كود الأصل","اسم الأصل","الإدارة","التفاصيل","التاريخ","الحالة"],
+      rows:insAlerts.map(x=>[x.status==="expired"?"تأمين منته":"تأمين ينتهي خلال 60 يوما",
+          x.code,x.name,x.dept,(x.insurer+" — رقم الوثيقة "+x.policy).trim(),excelDate(x.insuranceExpiry),
+          x.status==="expired"?"منته منذ "+Math.abs(x.daysLeft)+" يوم":"متبقي "+x.daysLeft+" يوم"])
         .concat(verOver.map(x=>["جرد فعلي متأخر",x.code,x.name,x.dept,
-          (x.verifier+" "+x.condition).trim(),x.lastVerified||"—",
-          x.neverVerified?"لم يجرد أبدا":"أكثر من 12 شهرا"]))},
+          (x.verifier+" "+x.condition).trim(),excelDate(x.lastVerified||""),
+          x.neverVerified?"لم يتم جرده أبدا":"أكثر من 12 شهرا"]))},
     {name:"التنبيهات",headers:["النوع","المرجع","التفاصيل","القيمة","ملاحظة"],rows:alerts}
   ];
   let out='<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n'
@@ -1027,23 +1122,29 @@ function buildExcelXml(state,asOfStr){
     +'<Interior ss:Color="#0E7A5C" ss:Pattern="Solid"/>'
     +'<Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/></Style>'
     +'<Style ss:ID="num"><NumberFormat ss:Format="#,##0.00"/></Style>'
+    +'<Style ss:ID="date"><NumberFormat ss:Format="dd/mm/yyyy"/></Style>'
+    +'<Style ss:ID="month"><NumberFormat ss:Format="mm/yyyy"/></Style>'
     +'<Style ss:ID="band"><Interior ss:Color="#F3EAD6" ss:Pattern="Solid"/></Style>'
     +'</Styles>';
   sheets.forEach(sh=>{
     out+='<Worksheet ss:Name="'+xmlEsc(sh.name)+'"><Table>';
     sh.headers.forEach((hd,ci)=>{
       let w=Math.max(String(hd).length,13);
-      sh.rows.forEach(r=>{w=Math.max(w,Math.min(String(r[ci]==null?"":r[ci]).length,40));});
+      sh.rows.forEach(r=>{const v=r[ci];
+        w=Math.max(w,Math.min(v&&v.__excelDate?11:String(v==null?"":v).length,40));});
       out+='<Column ss:Width="'+(w*7.5)+'"/>';});
     out+='<Row ss:Height="26"><Cell ss:MergeAcross="'+(sh.headers.length-1)
       +'" ss:StyleID="title"><Data ss:Type="String">'
-      +xmlEsc("AssetLedger — "+sh.name+" — حتى "+asOfStr)+'</Data></Cell></Row>';
+      +xmlEsc("AssetLedger — "+sh.name+" — حتى "+fmtDateDMY(asOfStr))+'</Data></Cell></Row>';
     out+='<Row>'+sh.headers.map(hd=>'<Cell ss:StyleID="head"><Data ss:Type="String">'
       +xmlEsc(hd)+'</Data></Cell>').join("")+'</Row>';
-    sh.rows.forEach((r,ri)=>{out+='<Row>'+r.map(v=>typeof v==="number"
-      ?'<Cell ss:StyleID="num"><Data ss:Type="Number">'+v+'</Data></Cell>'
-      :'<Cell'+(ri%2?' ss:StyleID="band"':"")+'><Data ss:Type="String">'
-        +xmlEsc(v)+'</Data></Cell>').join("")+'</Row>';});
+    sh.rows.forEach((r,ri)=>{out+='<Row>'+r.map(v=>{
+      if(v&&v.__excelDate)return '<Cell ss:StyleID="'+(v.__month?"month":"date")
+        +'"><Data ss:Type="DateTime">'+v.__excelDate+'T00:00:00.000</Data></Cell>';
+      return typeof v==="number"
+        ?'<Cell ss:StyleID="num"><Data ss:Type="Number">'+v+'</Data></Cell>'
+        :'<Cell'+(ri%2?' ss:StyleID="band"':"")+'><Data ss:Type="String">'
+          +xmlEsc(v)+'</Data></Cell>';}).join("")+'</Row>';});
     out+='</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">'
       +'<PageSetup><Layout ss:Orientation="Landscape" ss:FitToPage="1"/></PageSetup>'
       +'<Print><FitWidth>1</FitWidth><FitHeight>0</FitHeight></Print>'
@@ -1151,13 +1252,16 @@ function bars(el,items,colorFn){
 function render(){
   fillSelect($("fDept"),uniq(state.assets.map(a=>a.dept).concat(state.budgetLines.map(b=>b.dept))),true);
   fillSelect($("fCat"),uniq(state.assets.map(a=>a.cat)),true);
-  fillSelect($("fMonth"),uniq(state.budgetLines.map(b=>b.month)),true);
+  {const fM=$("fMonth"),curM=fM.value;
+    fM.innerHTML=fM.options[0].outerHTML+uniq(state.budgetLines.map(b=>b.month))
+      .map(m=>`<option value="${esc(m)}">${esc(fmtMonthMY(m))}</option>`).join("");
+    if(curM)fM.value=curM;}
   $("deptList").innerHTML=uniq(state.assets.map(a=>a.dept)).map(d=>`<option value="${esc(d)}">`).join("");
   $("catList").innerHTML=uniq(state.assets.map(a=>a.cat)).map(d=>`<option value="${esc(d)}">`).join("");
   if(!$("fAsOf").value)$("fAsOf").value=todayStr;
   $("modeBadge").textContent=state.mode==="sample"
-    ?"وضع التجربة: بيانات SAMPLE معلنة — امسحها قبل إدخال بياناتك الفعلية"
-    :state.mode==="empty"?"وضع فارغ: جاهز لبياناتك الفعلية":"وضع بياناتك الفعلية";
+    ?"أنت في وضع التجربة: هذه بيانات SAMPLE تجريبية. امسحها قبل إدخال بياناتك الحقيقية."
+    :state.mode==="empty"?"التطبيق فارغ الآن: جاهز لبياناتك الحقيقية":"هذه بياناتك الحقيقية المحفوظة في هذا المتصفح.";
   if(document.activeElement!==$("forecastNoteInput"))
     $("forecastNoteInput").value=state.forecastNote||"";
   $("scCons").value=state.scenarios.conservative;$("scBase").value=state.scenarios.base;
@@ -1166,42 +1270,42 @@ function render(){
   const asOf=$("fAsOf").value||todayStr;
   const st=computeState(assets,lines,asOf,state.scenarios,state.remainingMonths);
   const kpis=[
-    ["التكلفة الإجمالية (نشط)",st.gross,st.active.length+" أصل نشط"],
-    ["مجمع الإهلاك",st.accumulated,"بسقف المبلغ القابل للإهلاك"],
-    ["صافي القيمة الدفترية NBV",st.nbv,"لا ينزل عن الخردة"],
+    ["التكلفة الإجمالية للأصول النشطة",st.gross,st.active.length+" أصل نشط"],
+    ["مجمع الإهلاك",st.accumulated,"لا يزيد على المبلغ القابل للإهلاك"],
+    ["القيمة الدفترية الصافية",st.nbv,"لا تنزل عن قيمة الخردة"],
     ["قسط الإهلاك السنوي الحالي",st.annualCharge,"شهريًا "+fmt(st.monthlyCharge)],
-    ["ربح/خسارة الاستبعادات",st.disposalGainLoss,st.disposed.length+" أصل مستبعد"],
-    ["الموازنة (الفترة المعروضة)",st.budget,st.elapsedMonths+" شهر"],
+    ["ربح أو خسارة الاستبعادات",st.disposalGainLoss,st.disposed.length+" أصل مستبعد"],
+    ["الموازنة في الفترة المعروضة",st.budget,st.elapsedMonths+" شهر"],
     ["الفعلي",st.actual,""],
-    ["الملتزم به",st.committed,"معتمد لم يصبح فعليا"],
-    ["المتبقي من الموازنة",st.remaining,"موازنة − فعلي − ملتزم"],
+    ["المبالغ الملتزم بها",st.committed,"معتمدة ولم تصبح مصروفا فعليا بعد"],
+    ["المتبقي من الموازنة",st.remaining,"الموازنة − الفعلي − الملتزم به"],
     ["الانحراف",st.variance,st.variancePct.toFixed(2)+"% من الموازنة"],
-    ["توقع نهاية العام (أساسي)",st.forecast.base,"متبقٍ "+st.remainingMonths+" شهر"]
+    ["توقع نهاية العام (السيناريو الأساسي)",st.forecast.base,"متبقي "+st.remainingMonths+" شهر"]
   ];
   $("kpis").innerHTML=kpis.map((k,i)=>`<div class="kpi ${i%2?"brass":""}"><div class="t">${k[0]}</div>
     <div class="v ${i===9||i===4?(k[1]>0&&i===9?"neg":k[1]<0?"neg":"pos"):""}">${fmt(k[1])} ج</div><div class="s">${esc(k[2])}</div></div>`).join("");
   const alerts=[];
-  st.overBudget.forEach(b=>alerts.push({c:"red",t:`تجاوز موازنة: ${b.dept} — ${b.month} بفارق ${fmt(b.actual-b.budget)} ج (${((b.actual-b.budget)/b.budget*100).toFixed(1)}%).`}));
-  st.fullyInUse.forEach(a=>alerts.push({c:"",t:`أصل مهلك بالكامل وما زال في الخدمة: ${a.code} ${a.name} — NBV عند قيمة الخردة ${fmt(a.nbv)} ج. راجع العمر الإنتاجي أو خطة الإحلال.`}));
-  st.lowNbvAssets.forEach(a=>alerts.push({c:"",t:`NBV منخفض (≤10% من التكلفة): ${a.code} ${a.name} — ${fmt(a.nbv)} ج.`}));
+  st.overBudget.forEach(b=>alerts.push({c:"red",t:`تجاوز الموازنة: ${b.dept} — شهر ${fmtMonthMY(b.month)} بفارق ${fmt(b.actual-b.budget)} ج (${((b.actual-b.budget)/b.budget*100).toFixed(1)}%).`}));
+  st.fullyInUse.forEach(a=>alerts.push({c:"",t:`أصل مستهلك بالكامل وما زال في الخدمة: ${a.code} ${a.name} — قيمته الدفترية عند قيمة الخردة ${fmt(a.nbv)} ج. راجع العمر الإنتاجي أو خطة استبدال الأصل.`}));
+  st.lowNbvAssets.forEach(a=>alerts.push({c:"",t:`قيمة دفترية منخفضة (10% أو أقل من التكلفة): ${a.code} ${a.name} — ${fmt(a.nbv)} ج.`}));
   insuranceAlerts(assets,asOf).forEach(x=>alerts.push({c:x.status==="expired"?"red":"",
-    t:(x.status==="expired"?"تأمين منتهي: ":"تأمين ينتهي خلال 60 يوما: ")+x.code+" "+x.name+
-      " — الانتهاء "+x.insuranceExpiry+" وثيقة "+(x.policy||"—")+"."}));
+    t:(x.status==="expired"?"تأمين منته: ":"تأمين ينتهي خلال 60 يوما: ")+x.code+" "+x.name+
+      " — ينتهي في "+fmtDateDMY(x.insuranceExpiry)+"، رقم الوثيقة "+(x.policy||"—")+"."}));
   verificationOverdue(assets,asOf).forEach(x=>alerts.push({c:"",
     t:"جرد فعلي متأخر: "+x.code+" "+x.name+" — "+
-      (x.neverVerified?"لم يجرد أبدا.":"آخر جرد "+x.lastVerified+".")}));
-  if(!alerts.length)alerts.push({c:"green",t:"لا تنبيهات ضمن الفلاتر الحالية: لا تجاوز موازنة ولا أصول مهلكة بالكامل قيد الخدمة ولا تأمين أو جرد متأخر."});
+      (x.neverVerified?"لم يتم جرده أبدا.":"آخر جرد في "+fmtDateDMY(x.lastVerified)+".")}));
+  if(!alerts.length)alerts.push({c:"green",t:"لا توجد تنبيهات ضمن عوامل التصفية الحالية: لا تجاوز للموازنة، ولا أصول مستهلكة بالكامل ما زالت في الخدمة، ولا تأمين أو جرد متأخر."});
   $("alerts").innerHTML=alerts.map(a=>`<div class="alert ${a.c}">${esc(a.t)}</div>`).join("");
   bars($("chartNbv"),Object.keys(st.nbvByDept).sort().map(d=>({label:d,value:st.nbvByDept[d]})));
   // budget vs actual SVG grouped bars (fluid viewBox)
   const bm=st.byMonth,maxB=Math.max(1,...bm.map(m=>Math.max(m.budget,m.actual)));
   const W=640,H=260,bw=bm.length?Math.min(46,(W-60)/bm.length/2.4):40;
-  let svg=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="الموازنة مقابل الفعلي حسب الشهر">`;
+  let svg=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="الموازنة مقابل الفعلي لكل شهر">`;
   bm.forEach((m,i)=>{const x=40+i*((W-60)/Math.max(1,bm.length));
     const hb=m.budget/maxB*(H-60),ha=m.actual/maxB*(H-60);
-    svg+=`<rect x="${x}" y="${H-35-hb}" width="${bw}" height="${hb}" rx="4" fill="#0e7a5c"><title>${m.month} موازنة ${fmt(m.budget)}</title></rect>
-    <rect x="${x+bw+3}" y="${H-35-ha}" width="${bw}" height="${ha}" rx="4" fill="#b08a3e"><title>${m.month} فعلي ${fmt(m.actual)}</title></rect>
-    <text x="${x+bw}" y="${H-12}" font-size="13" text-anchor="middle" fill="#5d6f66">${m.month}</text>`;});
+    svg+=`<rect x="${x}" y="${H-35-hb}" width="${bw}" height="${hb}" rx="4" fill="#0e7a5c"><title>شهر ${fmtMonthMY(m.month)} — الموازنة ${fmt(m.budget)}</title></rect>
+    <rect x="${x+bw+3}" y="${H-35-ha}" width="${bw}" height="${ha}" rx="4" fill="#b08a3e"><title>شهر ${fmtMonthMY(m.month)} — الفعلي ${fmt(m.actual)}</title></rect>
+    <text x="${x+bw}" y="${H-12}" font-size="13" text-anchor="middle" fill="#5d6f66">${fmtMonthMY(m.month)}</text>`;});
   svg+=`<line x1="30" y1="${H-35}" x2="${W-10}" y2="${H-35}" stroke="#e3d9c4"/></svg>`;
   $("chartBudget").innerHTML=bm.length?svg:'<p class="note">لا بنود موازنة مطابقة.</p>';
   bars($("chartDepr"),st.deprByYear.map(y=>({label:String(y.year),value:y.charge})),()=>"brass");
@@ -1212,10 +1316,10 @@ function render(){
     i=>i.label.startsWith("محافظ")?"red":i.label.startsWith("متفائل")?"":"brass");
   $("forecastNote").textContent=`فعلي حتى تاريخه ${fmt(st.actual)} ج + موازنة متبقٍ ${fmt(st.remainingBudget)} ج (متوسط شهري ${fmt(st.budget/st.elapsedMonths)} ج × ${st.remainingMonths} شهر) × معامل السيناريو. في المصروفات: المحافظ أعلى تكلفة، والمتفائل يفترض وفورات.`;
   document.querySelector("#assetTable tbody").innerHTML=st.rows.map(a=>`<tr>
-    <td>${esc(a.code)}</td><td>${esc(a.name)}</td><td>${esc(a.dept)}</td><td>${esc(a.cat)}</td><td>${esc(a.location||"—")}</td><td>${esc(a.custodian||"—")}</td><td class="num">${esc(a.nextMaintenance||"—")}</td><td class="num">${esc(a.purchase)}</td>
+    <td>${esc(a.code)}</td><td>${esc(a.name)}</td><td>${esc(a.dept)}</td><td>${esc(a.cat)}</td><td>${esc(a.location||"—")}</td><td>${esc(a.custodian||"—")}</td><td class="num">${esc(fmtDateDMY(a.nextMaintenance||"")||"—")}</td><td class="num">${esc(fmtDateDMY(a.purchase))}</td>
     <td class="num">${fmt(a.cost)}</td><td class="num">${fmt(a.salvage)}</td><td class="num">${a.life}</td><td>${esc(methodLabel(a.method))}${a.method==="declining"||a.method==="declining-straight"?" "+(a.rate||0)+"%":""}</td>
     <td class="num">${fmt(a.annual)}</td><td class="num">${fmt(a.accumulated)}</td><td class="num"><b>${fmt(a.nbv)}</b></td>
-    <td><span class="pill ${a.status}">${a.status==="disposed"?(a.disposalType==="writeoff"?"مشطوب":"مباع"):"نشط"}</span>${a.fullyDepreciated&&a.status!=="disposed"?' <span class="pill over">مهلك بالكامل</span>':""}</td>
+    <td><span class="pill ${a.status}">${a.status==="disposed"?(a.disposalType==="writeoff"?"مشطوب":"مباع"):"نشط"}</span>${a.fullyDepreciated&&a.status!=="disposed"?' <span class="pill over">مستهلك بالكامل</span>':""}</td>
     <td class="num ${a.gainLoss<0?"neg":"pos"}">${a.status==="disposed"?fmt(a.gainLoss):"—"}</td>
     <td class="no-print"><button class="small" data-edit-asset="${esc(a.id)}">تعديل</button>
     <button class="small danger" data-del-asset="${esc(a.id)}">حذف</button></td></tr>`).join("")||'<tr><td colspan="18">لا أصول مطابقة. أضف أصلا من النموذج أسفل الجدول أو استورد Excel / CSV أو حمل بيانات SAMPLE التجريبية.</td></tr>';
@@ -1224,13 +1328,13 @@ function render(){
   if(cur&&assets.some(a=>a.id===cur))sel.value=cur;
   const chosen=assets.find(a=>a.id===sel.value);
   if(chosen){const rows=scheduleForAsset(chosen);
-    $("schedNote").textContent=`${chosen.code}: تكلفة ${fmt(chosen.cost)} ج، خردة ${fmt(chosen.salvage)} ج، عمر ${chosen.life} سنة — طريقة الإهلاك: ${methodLabel(chosen.method)}${chosen.rate?" بنسبة "+chosen.rate+"%":""}، تبدأ من ${depreciationStart(chosen)}، مجمع افتتاحي ${fmt(chosen.openingAccum||0)} ج، والسنة الأخيرة تكمل حتى قيمة الخردة تماما.`;
+    $("schedNote").textContent=`${chosen.code}: تكلفة ${fmt(chosen.cost)} ج، قيمة الخردة ${fmt(chosen.salvage)} ج، العمر الإنتاجي ${chosen.life} سنة — طريقة الإهلاك: ${methodLabel(chosen.method)}${chosen.rate?" بنسبة "+chosen.rate+"%":""}، يبدأ الإهلاك من ${fmtDateDMY(depreciationStart(chosen))}، مجمع الإهلاك الافتتاحي ${fmt(chosen.openingAccum||0)} ج، وقسط السنة الأخيرة يكمل حتى تصل القيمة الدفترية إلى قيمة الخردة تماما.`;
     document.querySelector("#schedTable tbody").innerHTML=rows.map(r=>`<tr><td>${r.year===0?"رصيد افتتاحي":"السنة "+r.year}</td>
       <td class="num">${fmt(r.charge)}</td><td class="num">${fmt(r.accumulated)}</td><td class="num">${fmt(r.nbv)}</td></tr>`).join("");
   }else{$("schedNote").textContent="لا أصل مختار.";document.querySelector("#schedTable tbody").innerHTML="";}
   document.querySelector("#budgetTable tbody").innerHTML=lines.slice().sort((x,y)=>x.month.localeCompare(y.month)||x.dept.localeCompare(y.dept)).map(b=>{
     const v=b.actual-b.budget,pct=b.budget?v/b.budget*100:0;
-    return`<tr><td>${esc(b.dept)}</td><td class="num">${esc(b.month)}</td><td class="num">${fmt(b.budget)}</td>
+    return`<tr><td>${esc(b.dept)}</td><td class="num">${esc(fmtMonthMY(b.month))}</td><td class="num">${fmt(b.budget)}</td>
     <td class="num">${fmt(b.actual)}</td><td class="num">${fmt(b.committed||0)}</td>
     <td class="num ${(b.budget-b.actual-(b.committed||0))<0?"neg":"pos"}">${fmt(b.budget-b.actual-(b.committed||0))}</td>
     <td class="num ${v>0?"neg":"pos"}">${fmt(v)}</td><td class="num">${pct.toFixed(2)}%</td>
@@ -1247,8 +1351,8 @@ function render(){
     <td>${esc(d.code)}</td><td>${esc(d.name)}</td><td>${esc(d.dept)}</td>
     <td class="num">${fmt(d.cost)}</td><td class="num">${fmt(d.nbv)}</td><td class="num">${d.nbvPct.toFixed(1)}%</td>
     <td class="num">${d.ageMonths}</td><td class="num">${d.monthsLeft}</td>
-    <td class="num">${esc(d.nextMaintenance||"—")}</td><td>${esc(d.reasons.join("؛ "))}</td></tr>`).join("")
-    ||'<tr><td colspan="10">لا أصول مستحقة للإحلال أو الصيانة ضمن الفلاتر الحالية.</td></tr>';
+    <td class="num">${esc(fmtDateDMY(d.nextMaintenance||"")||"—")}</td><td>${esc(d.reasons.join("؛ "))}</td></tr>`).join("")
+    ||'<tr><td colspan="10">لا توجد أصول تحتاج إلى استبدال أو صيانة ضمن عوامل التصفية الحالية.</td></tr>';
   const dsum=depreciationSummary(assets,asOf);
   const sumRows=rows=>rows.map(r=>`<tr><td>${esc(r.key)}</td><td class="num">${r.count}</td>
     <td class="num">${fmt(r.cost)}</td><td class="num">${fmt(r.accumulated)}</td>
@@ -1262,7 +1366,7 @@ function render(){
   if(tCur&&state.assets.some(a=>a.id===tCur))tSel.value=tCur;
   if(!$("tDate").value)$("tDate").value=todayStr;
   document.querySelector("#historyTable tbody").innerHTML=(state.history||[]).slice().reverse()
-    .map(x=>`<tr><td class="num">${esc(x.date)}</td><td>${esc(x.code)}</td><td>${esc(x.action)}</td>
+    .map(x=>`<tr><td class="num">${esc(fmtDateDMY(x.date))}</td><td>${esc(x.code)}</td><td>${esc(x.action)}</td>
     <td>${esc(x.fromDept||"—")}</td><td>${esc(x.toDept||"—")}</td><td>${esc(x.note||"—")}</td></tr>`).join("")
     ||'<tr><td colspan="6">لا حركات مسجلة بعد. انقل أصلا بين الإدارات لتظهر هنا.</td></tr>';
   if(!$("mvFrom").value)$("mvFrom").value=asOf.slice(0,4)+"-01-01";
@@ -1279,13 +1383,13 @@ function render(){
   const ins=insuranceAlerts(assets,asOf);
   document.querySelector("#insuranceTable tbody").innerHTML=ins.map(x=>`<tr>
     <td>${esc(x.code)}</td><td>${esc(x.name)}</td><td>${esc(x.insurer||"—")}</td>
-    <td>${esc(x.policy||"—")}</td><td class="num">${esc(x.insuranceExpiry)}</td>
-    <td><span class="pill ${x.status==="expired"?"over":"disposed"}">${x.status==="expired"?"منتهي منذ "+Math.abs(x.daysLeft)+" يوم":"متبقي "+x.daysLeft+" يوم"}</span></td></tr>`).join("")
+    <td>${esc(x.policy||"—")}</td><td class="num">${esc(fmtDateDMY(x.insuranceExpiry))}</td>
+    <td><span class="pill ${x.status==="expired"?"over":"disposed"}">${x.status==="expired"?"منته منذ "+Math.abs(x.daysLeft)+" يوم":"متبقي "+x.daysLeft+" يوم"}</span></td></tr>`).join("")
     ||'<tr><td colspan="6">لا تأمين ينتهي خلال 60 يوما ضمن الفلاتر الحالية.</td></tr>';
   const ver=verificationOverdue(assets,asOf);
   document.querySelector("#verificationTable tbody").innerHTML=ver.map(x=>`<tr>
     <td>${esc(x.code)}</td><td>${esc(x.name)}</td><td>${esc(x.dept)}</td>
-    <td class="num">${esc(x.lastVerified||"لم يجرد أبدا")}</td>
+    <td class="num">${esc(x.lastVerified?fmtDateDMY(x.lastVerified):"لم يتم جرده أبدا")}</td>
     <td>${esc(x.verifier||"—")}</td><td>${esc(x.condition||"—")}</td></tr>`).join("")
     ||'<tr><td colspan="6">كل الأصول النشطة مجردة خلال آخر 12 شهرا ضمن الفلاتر الحالية.</td></tr>';
   save();
@@ -1312,7 +1416,7 @@ $("assetForm").addEventListener("submit",e=>{e.preventDefault();
     lastVerified:$("aLastVerified").value,verifier:$("aVerifier").value.trim(),
     condition:$("aCondition").value.trim()};
   const errs=validateAsset(a,state.assets,$("aId").value||null);
-  if(errs.length){ioMsg("لم يحفظ الأصل: "+errs.join("؛ "),true);return;}
+  if(errs.length){ioMsg("لم يتم حفظ الأصل: "+errs.join("؛ "),true);return;}
   const i=state.assets.findIndex(x=>x.id===a.id);
   if(i>=0)state.assets[i]=a;else state.assets.push(a);
   if(state.mode==="empty")state.mode="real";
@@ -1323,11 +1427,11 @@ $("budgetForm").addEventListener("submit",e=>{e.preventDefault();
     committed:Number($("bCommitted").value)||0,
     note:$("bNote").value.trim()};
   const errs=validateBudgetLine(b,state.budgetLines,$("bId").value||null,state.lockedMonths);
-  if(errs.length){ioMsg("لم يحفظ البند: "+errs.join("؛ "),true);return;}
+  if(errs.length){ioMsg("لم يتم حفظ بند الموازنة: "+errs.join("؛ "),true);return;}
   const i=state.budgetLines.findIndex(x=>x.id===b.id);
   if(i>=0)state.budgetLines[i]=b;else state.budgetLines.push(b);
   if(state.mode==="empty")state.mode="real";
-  e.target.reset();$("bId").value="";render();ioMsg("تم حفظ بند "+b.dept+" "+b.month+" ✓");});
+  e.target.reset();$("bId").value="";render();ioMsg("تم حفظ بند موازنة "+b.dept+" لشهر "+fmtMonthMY(b.month)+" ✓");});
 document.addEventListener("click",e=>{
   const ea=e.target.closest("[data-edit-asset]"),da=e.target.closest("[data-del-asset]"),
         eb=e.target.closest("[data-edit-budget]"),db=e.target.closest("[data-del-budget]");
@@ -1336,37 +1440,37 @@ document.addEventListener("click",e=>{
     $("aPurchase").value=a.purchase;$("aCost").value=a.cost;$("aSalvage").value=a.salvage;$("aLife").value=a.life;
     $("aStatus").value=a.status;$("aDisposal").value=a.disposal||"";$("aProceeds").value=a.proceeds||"";$("aLocation").value=a.location||"";$("aCustodian").value=a.custodian||"";$("aNextMaintenance").value=a.nextMaintenance||"";$("aMethod").value=a.method||"straight";$("aRate").value=a.rate||"";$("aAvailable").value=a.availableDate||a.purchase||"";$("aOpening").value=a.openingAccum||"";$("aDisposalType").value=a.disposalType||"";$("aInsurer").value=a.insurer||"";$("aPolicy").value=a.policy||"";$("aInsuranceExpiry").value=a.insuranceExpiry||"";$("aLastVerified").value=a.lastVerified||"";$("aVerifier").value=a.verifier||"";$("aCondition").value=a.condition||"";
     $("assetForm").scrollIntoView({behavior:"smooth"});}
-  if(da&&confirm("حذف هذا الأصل؟")){state.assets=state.assets.filter(x=>x.id!==da.dataset.delAsset);render();}
+  if(da&&confirm("هل تريد حذف هذا الأصل؟ لا يمكن التراجع عن الحذف.")){state.assets=state.assets.filter(x=>x.id!==da.dataset.delAsset);render();}
   if(eb){const b=state.budgetLines.find(x=>x.id===eb.dataset.editBudget);if(!b)return;
     $("bId").value=b.id;$("bDept").value=b.dept;$("bMonth").value=b.month;$("bBudget").value=b.budget;$("bActual").value=b.actual;$("bCommitted").value=b.committed||"";$("bNote").value=b.note||"";
     $("budgetForm").scrollIntoView({behavior:"smooth"});}
   if(db){const b=state.budgetLines.find(x=>x.id===db.dataset.delBudget);
-    if(b&&isMonthLocked(state.lockedMonths,b.month)){ioMsg("شهر "+b.month+" مقفل، فك القفل أولا قبل الحذف.",true);return;}
-    if(confirm("حذف بند الموازنة؟")){state.budgetLines=state.budgetLines.filter(x=>x.id!==db.dataset.delBudget);render();}}
+    if(b&&isMonthLocked(state.lockedMonths,b.month)){ioMsg("شهر "+fmtMonthMY(b.month)+" مقفل. فك القفل أولا قبل الحذف.",true);return;}
+    if(confirm("هل تريد حذف بند الموازنة هذا؟ لا يمكن التراجع عن الحذف.")){state.budgetLines=state.budgetLines.filter(x=>x.id!==db.dataset.delBudget);render();}}
   const lk=e.target.closest("[data-lock-month]");
   if(lk){const month=lk.dataset.lockMonth;
     if(isMonthLocked(state.lockedMonths,month)){
-      if(confirm("فك قفل شهر "+month+"؟ سيصبح قابلا للتعديل والاستيراد."))
+      if(confirm("هل تريد فك قفل شهر "+fmtMonthMY(month)+"؟ سيصبح قابلا للتعديل والاستيراد."))
         state.lockedMonths=state.lockedMonths.filter(m=>m!==month);
-    }else if(confirm("قفل شهر "+month+" بعد اعتماده؟ لن تعدل بنوده ولن يستورد إليه حتى فك القفل."))
+    }else if(confirm("هل تريد قفل شهر "+fmtMonthMY(month)+" بعد اعتماده؟ لن تستطيع تعديل بنوده أو الاستيراد إليه حتى تفك القفل."))
       state.lockedMonths.push(month);
     render();}
 });
 $("btnExport").addEventListener("click",()=>{
   downloadBlob(new Blob(["\ufeff"+combinedCsv(state)],{type:"text/csv;charset=utf-8"}),
     "assetledger-"+todayStr+".csv");
-  ioMsg("تم تصدير CSV (أصول + بنود موازنة) ✓");});
+  ioMsg("تم تنزيل CSV (أصول + بنود موازنة) ✓");});
 $("btnImport").addEventListener("click",()=>$("fileImport").click());
 $("btnPrint").addEventListener("click",()=>window.print());
 $("btnReset").addEventListener("click",()=>{
   if(state.assets.length||state.budgetLines.length){
-    if(!confirm("تحميل بيانات SAMPLE التجريبية سيستبدل البيانات الحالية كلها. نزل نسخة JSON أولا إن احتجتها. متابعة؟"))return;
+    if(!confirm("تجربة بيانات SAMPLE سيستبدل البيانات الحالية كلها. نزل نسخة JSON أولا إن احتجتها. متابعة؟"))return;
   }
   state=seedData(todayStr);render();
-  ioMsg("تم تحميل بيانات SAMPLE التجريبية المعلنة. امسحها قبل إدخال بياناتك الفعلية.");});
+  ioMsg("تم تجربة بيانات SAMPLE المعلنة. امسحها قبل إدخال بياناتك الفعلية.");});
 $("btnClear").addEventListener("click",()=>{
-  if(!confirm("مسح كل البيانات نهائيا من هذا المتصفح؟ نزل نسخة JSON أولا إن احتجتها."))return;
-  const typed=prompt("للتأكيد النهائي اكتب: مسح");
+  if(!confirm("هل تريد مسح كل البيانات نهائيا من هذا المتصفح؟ لا يمكن التراجع عن المسح. نزل نسخة احتياطية JSON أولا إذا كنت تحتاج بياناتك."))return;
+  const typed=prompt("للتأكيد النهائي اكتب كلمة: مسح");
   if(typed===null||typed.trim()!=="مسح"){ioMsg("تم إلغاء المسح، لم يحذف شيء.");return;}
   state=emptyState();render();
   ioMsg("تم مسح كل البيانات. التطبيق فارغ وجاهز لبياناتك.");});
@@ -1380,7 +1484,7 @@ $("btnExportXls").addEventListener("click",()=>{
   downloadBlob(new Blob(["﻿"+buildExcelXml(state,asOf)],
     {type:"application/vnd.ms-excel;charset=utf-8"}),
     "assetledger-report-"+asOf+".xls");
-  ioMsg("تم تصدير تقرير Excel المنسق (10 أوراق) ✓");});
+  ioMsg("تم تنزيل تقرير Excel المنسق (10 أوراق) ✓");});
 $("btnBackup").addEventListener("click",()=>{
   downloadBlob(new Blob([JSON.stringify(makeBackup(state),null,2)],
     {type:"application/json;charset=utf-8"}),
@@ -1390,12 +1494,12 @@ $("btnRestore").addEventListener("click",()=>$("fileRestore").click());
 $("fileRestore").addEventListener("change",e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   f.text().then(t=>{
-    let data;try{data=JSON.parse(t);}catch(err){ioMsg("الملف ليس JSON صالحا.",true);return;}
+    let data;try{data=JSON.parse(t);}catch(err){ioMsg("ملف النسخة الاحتياطية غير صالح.",true);return;}
     const v=validateBackup(data);
-    if(!v.ok){ioMsg("رفض الاستعادة: "+v.errors.join("؛ "),true);return;}
-    if(!confirm("استعادة النسخة الاحتياطية ستستبدل البيانات الحالية كلها. متابعة؟"))return;
+    if(!v.ok){ioMsg("لم تتم الاستعادة: "+v.errors.join("؛ "),true);return;}
+    if(!confirm("هل تريد استعادة النسخة الاحتياطية؟ ستستبدل بياناتك الحالية كلها."))return;
     state=v.state;render();
-    ioMsg("تمت الاستعادة: "+state.assets.length+" أصل و"+state.budgetLines.length+" بند موازنة ✓");
+    ioMsg("تمت استعادة النسخة الاحتياطية: "+state.assets.length+" أصل و"+state.budgetLines.length+" بند موازنة ✓");
   }).catch(err=>ioMsg("فشل قراءة الملف: "+err.message,true));
 });
 $("btnGuide").addEventListener("click",()=>{
@@ -1403,22 +1507,29 @@ $("btnGuide").addEventListener("click",()=>{
   $("btnGuide").setAttribute("aria-expanded",String(open));
   if(open)p.scrollIntoView({behavior:"smooth"});});
 function rowsFromSpreadsheetML(text){
-  const doc=new DOMParser().parseFromString(text,"text/xml"),rows=[];
-  doc.querySelectorAll("Row").forEach(r=>{
-    const cells=[];
-    r.querySelectorAll("Cell").forEach(c=>{
-      const idx=c.getAttribute("ss:Index")||c.getAttribute("Index");
-      if(idx)while(cells.length<Number(idx)-1)cells.push("");
-      const d=c.querySelector("Data");cells.push(d?d.textContent:"");});
-    if(cells.some(c=>String(c).trim()!==""))rows.push(cells);});
-  return[rows];
+  const doc=new DOMParser().parseFromString(text,"text/xml");
+  const sheets=doc.querySelectorAll("Worksheet");
+  if(!sheets.length)
+    throw new Error("الملف لا يحتوي ورقة عمل. احفظه بصيغة .xlsx أو CSV ثم حاول مرة أخرى.");
+  return Array.prototype.map.call(sheets,ws=>{
+    const rows=[];
+    ws.querySelectorAll("Row").forEach(r=>{
+      const cells=[];
+      r.querySelectorAll("Cell").forEach(c=>{
+        const idx=c.getAttribute("ss:Index")||c.getAttribute("Index");
+        if(idx)while(cells.length<Number(idx)-1)cells.push("");
+        const d=c.querySelector("Data");cells.push(d?d.textContent:"");
+        const merge=Number(c.getAttribute("ss:MergeAcross")||c.getAttribute("MergeAcross")||0);
+        for(let k=0;k<merge;k++)cells.push("");});
+      if(cells.some(c=>String(c).trim()!==""))rows.push(cells);});
+    return rows;});
 }
 function unzipEntries(buf){
   const dv=new DataView(buf),u8=new Uint8Array(buf),entries={};
   let eocd=-1;
   for(let i=u8.length-22;i>=Math.max(0,u8.length-66000);i--)
     if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}
-  if(eocd<0)throw new Error("ملف xlsx غير صالح.");
+  if(eocd<0)throw new Error("هذا الملف ليس ملف Excel صالحا بصيغة .xlsx. تأكد من الملف أو احفظه من جديد بصيغة .xlsx أو CSV.");
   const count=dv.getUint16(eocd+10,true);let off=dv.getUint32(eocd+16,true);
   for(let n=0;n<count;n++){
     if(dv.getUint32(off,true)!==0x02014b50)break;
@@ -1435,7 +1546,7 @@ function unzipEntries(buf){
 function inflateEntry(entry){
   if(entry.method===0)return Promise.resolve(entry.data);
   if(entry.method!==8||typeof DecompressionStream==="undefined")
-    return Promise.reject(new Error("المتصفح لا يدعم فك ضغط xlsx، احفظ الملف CSV أو .xls."));
+    return Promise.reject(new Error("المتصفح لا يستطيع فتح ملف .xlsx. احفظ الملف بصيغة CSV من Excel ثم استورده."));
   return new Response(new Blob([entry.data]).stream()
     .pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()
     .then(b=>new Uint8Array(b));
@@ -1443,8 +1554,9 @@ function inflateEntry(entry){
 function sheetsFromXlsx(buf){
   const entries=unzipEntries(buf);
   const names=Object.keys(entries)
-    .filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort();
-  if(!names.length)throw new Error("ملف xlsx لا يحتوي ورقة عمل.");
+    .filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k))
+    .sort((a,b)=>Number(a.match(/sheet(\d+)/)[1])-Number(b.match(/sheet(\d+)/)[1]));
+  if(!names.length)throw new Error("ملف Excel لا يحتوي أي ورقة عمل.");
   const sharedP=entries["xl/sharedStrings.xml"]
     ?inflateEntry(entries["xl/sharedStrings.xml"]).then(b=>{
         const doc=new DOMParser().parseFromString(new TextDecoder().decode(b),"text/xml");
@@ -1461,10 +1573,11 @@ function sheetsFromXlsx(buf){
           const m=(c.getAttribute("r")||"").match(/^[A-Z]+/);let col=0;
           if(m){for(let i=0;i<m[0].length;i++)col=col*26+(m[0].charCodeAt(i)-64);col--;}
           while(cells.length<col)cells.push("");
-          const t=c.getAttribute("t"),v=c.querySelector("v"),is=c.querySelector("is t");
+          const t=c.getAttribute("t"),v=c.querySelector("v");
           let val="";
           if(t==="s"&&v)val=shared[Number(v.textContent)]||"";
-          else if(is)val=is.textContent;
+          else if(c.querySelector("is"))val=Array.prototype.map.call(
+            c.querySelectorAll("is t"),x=>x.textContent).join("");
           else if(v)val=v.textContent;
           cells[col]=val;});
         if(cells.some(c=>String(c).trim()!==""))rows.push(cells);});
@@ -1479,17 +1592,17 @@ function showImportPreview(result,fileName){
     +'<p>أصول صالحة: <strong>'+result.assets.length+'</strong> · بنود موازنة صالحة: <strong>'
     +result.budgetLines.length+'</strong> · أخطاء: <strong>'+errs.length
     +'</strong> · تحذيرات: <strong>'+warns.length+'</strong></p>'
-    +(errs.length?'<p><strong>الأخطاء المرقمة بالصف (هذه الصفوف ستتخطى، لا استيراد جزئي صامت):</strong></p><ol>'
+    +(errs.length?'<p><strong>الأخطاء (هذه الصفوف لن تستورد):</strong></p><ol>'
       +errs.map(e=>"<li>"+esc(e)+"</li>").join("")+"</ol>":"")
     +(warns.length?'<p><strong>تحذيرات:</strong></p><ol>'
       +warns.map(e=>"<li>"+esc(e)+"</li>").join("")+"</ol>":"")
     +(result.assets.length?'<div class="table-wrap"><table><tr><th>الكود</th><th>الأصل</th><th>الإدارة</th><th class="num">التكلفة</th></tr>'
       +result.assets.slice(0,10).map(a=>"<tr><td>"+esc(a.code)+"</td><td>"+esc(a.name)+"</td><td>"
         +esc(a.dept)+'</td><td class="num">'+fmt(a.cost)+"</td></tr>").join("")+"</table></div>":"")
-    +'<p class="note">التطبيق يستبدل فقط النوع الموجود في الملف (أصول و/أو بنود موازنة) ويبقي الباقي وسجل الحركة والأقفال كما هي. نزل نسخة JSON أولا إن احتجت الرجوع.</p>'
+    +'<p class="note">عند الاعتماد سيستبدل التطبيق النوع الموجود في الملف فقط، الأصول أو بنود الموازنة أو كليهما، وسيبقي الباقي وسجل نقل الأصول وأقفال الشهور كما هي. نزل نسخة احتياطية JSON أولا إذا أردت الرجوع.</p>'
     +'<div class="actions"><button type="button" class="primary" id="importApply"'
     +((result.assets.length||result.budgetLines.length)?"":" disabled")
-    +'>تطبيق الاستيراد</button><button type="button" id="importCancel">إلغاء</button></div></section>';
+    +'>اعتماد الاستيراد</button><button type="button" id="importCancel">إلغاء</button></div></section>';
   $("importPreview").scrollIntoView({behavior:"smooth"});
   $("importCancel").onclick=()=>{pendingImport=null;$("importPreview").innerHTML="";};
   const apply=$("importApply");
@@ -1498,19 +1611,21 @@ function showImportPreview(result,fileName){
     if(pendingImport.foundAssets)state.assets=pendingImport.assets;
     if(pendingImport.foundBudget)state.budgetLines=pendingImport.budgetLines;
     state.mode="real";pendingImport=null;$("importPreview").innerHTML="";
-    render();ioMsg("تم الاستيراد: "+state.assets.length+" أصل و"+state.budgetLines.length+" بند موازنة ✓");
+    render();ioMsg("تم الاستيراد بنجاح: "+state.assets.length+" أصل و"+state.budgetLines.length+" بند موازنة ✓");
   };
 }
 $("fileImport").addEventListener("change",e=>{
   const file=e.target.files[0];e.target.value="";if(!file)return;
   const name=file.name.toLowerCase();
-  const fail=err=>ioMsg("فشل قراءة الملف: "+err.message,true);
+  const fail=err=>ioMsg("لم تتم قراءة الملف: "+err.message,true);
   if(name.slice(-5)===".xlsx"){
     file.arrayBuffer().then(sheetsFromXlsx)
       .then(sheets=>showImportPreview(importSheets(sheets,state.lockedMonths),file.name))
       .catch(fail);
   }else{
     file.text().then(text=>{
+      if(name.slice(-4)===".xls"&&!/<Workbook|urn:schemas-microsoft-com:office:spreadsheet/.test(text))
+        throw new Error("هذا ملف Excel قديم بصيغة .xls لا يستطيع التطبيق قراءته. افتحه في Excel واحفظه بصيغة .xlsx أو CSV ثم استورده.");
       const sheets=/<Workbook|urn:schemas-microsoft-com:office:spreadsheet/.test(text)
         ?rowsFromSpreadsheetML(text):[parseCsvRows(text)];
       showImportPreview(importSheets(sheets,state.lockedMonths),file.name);
@@ -1526,7 +1641,7 @@ $("transferForm").addEventListener("submit",e=>{
   state.assets=r.assets;state.history=r.history;
   if(state.mode==="empty")state.mode="real";
   e.target.reset();$("tDate").value=todayStr;render();
-  ioMsg("تم نقل الأصل "+r.entry.code+" من "+r.entry.fromDept+" إلى "+r.entry.toDept+" وسجل في سجل الحركة ✓");
+  ioMsg("تم نقل الأصل "+r.entry.code+" من "+r.entry.fromDept+" إلى "+r.entry.toDept+" وسجل النقل في سجل نقل الأصول ✓");
 });
 function printReport(html){
   $("printArea").innerHTML=html;
@@ -1540,29 +1655,29 @@ document.querySelectorAll("[data-report]").forEach(btn=>{
     const{assets,lines}=filtered();
     if(btn.dataset.report==="replacement"){
       const due=replacementDue(assets,asOf);
-      printReport("<h2>قائمة الإحلال والصيانة المستحقة — حتى "+esc(asOf)+"</h2>"
+      printReport("<h2>الأصول التي تحتاج إلى استبدال أو صيانة — حتى "+esc(asOf)+"</h2>"
         +'<div class="table-wrap"><table><tr><th>الكود</th><th>الأصل</th><th>الإدارة</th>'
-        +'<th class="num">NBV</th><th class="num">متبقي من العمر (شهر)</th><th>الأسباب</th></tr>'
+        +'<th class="num">القيمة الدفترية الصافية</th><th class="num">المتبقي من العمر بالشهور</th><th>أسباب الاستبدال أو الصيانة</th></tr>'
         +(due.length?due.map(d=>"<tr><td>"+esc(d.code)+"</td><td>"+esc(d.name)+"</td><td>"
           +esc(d.dept)+'</td><td class="num">'+fmt(d.nbv)+'</td><td class="num">'+d.monthsLeft
           +"</td><td>"+esc(d.reasons.join("؛ "))+"</td></tr>").join("")
-          :'<tr><td colspan="6">لا أصول مستحقة للإحلال أو الصيانة.</td></tr>')
+          :'<tr><td colspan="6">لا توجد أصول تحتاج إلى استبدال أو صيانة.</td></tr>')
         +"</table></div>");
     }else{
       const st=computeState(assets,lines,asOf,state.scenarios,state.remainingMonths);
-      printReport("<h2>الموازنة مقابل الفعلي والتوقع — حتى "+esc(asOf)+"</h2>"
+      printReport("<h2>الموازنة مقابل الفعلي وتوقع نهاية العام — حتى "+esc(fmtDateDMY(asOf))+"</h2>"
         +'<div class="table-wrap"><table><tr><th>الإدارة</th><th>الشهر</th><th class="num">الموازنة</th>'
-        +'<th class="num">الفعلي</th><th class="num">الملتزم به</th><th class="num">المتبقي</th><th class="num">الانحراف</th><th>سبب الانحراف</th></tr>'
+        +'<th class="num">الفعلي</th><th class="num">المبالغ الملتزم بها</th><th class="num">المتبقي</th><th class="num">الانحراف</th><th>سبب الانحراف</th></tr>'
         +lines.slice().sort((x,y)=>x.month.localeCompare(y.month)).map(b=>{
           const v=b.actual-b.budget;
-          return"<tr><td>"+esc(b.dept)+"</td><td>"+esc(b.month)+'</td><td class="num">'
+          return"<tr><td>"+esc(b.dept)+"</td><td>"+esc(fmtMonthMY(b.month))+'</td><td class="num">'
             +fmt(b.budget)+'</td><td class="num">'+fmt(b.actual)+'</td><td class="num">'
             +fmt(b.committed||0)+'</td><td class="num">'
             +fmt(b.budget-b.actual-(b.committed||0))+'</td><td class="num">'
             +fmt(v)+"</td><td>"+esc(b.note||"")+"</td></tr>";}).join("")
         +"</table></div><p><strong>توقع نهاية العام: محافظ "+fmt(st.forecast.conservative)
         +" · أساسي "+fmt(st.forecast.base)+" · متفائل "+fmt(st.forecast.optimistic)
-        +" ج</strong></p><p>افتراضات التوقع: "+esc(state.forecastNote||"—")+"</p>");
+        +" ج</strong></p><p>ملاحظة افتراضات التوقع: "+esc(state.forecastNote||"—")+"</p>");
     }
   });
 });

@@ -58,7 +58,12 @@ check("SAMPLE marked in app", html.count("SAMPLE") >= 8)
 check("RTL Arabic app", 'lang="ar" dir="rtl"' in html)
 check("localStorage + CSV + print wired",
       "localStorage" in html and "combinedCsv" in html and "window.print" in html)
-check("v3 version/date marker", "v3" in html and "2026-12-28" in html)
+check("version/date marker", "الإصدار 3" in html and "29/12/2026" in html)
+readme = (ROOT / "README.md").read_text(encoding="utf-8")
+preview = (ROOT / "preview.svg").read_text(encoding="utf-8")
+check("no shadda in app/readme/workbook/preview",
+      "ّ" not in html + readme + preview
+      + (ROOT / "build_workbook.py").read_text(encoding="utf-8"))
 check("v3 dark mode toggle + separate storage key + dark theme CSS",
       "btnTheme" in html and "assetledger-theme-v1" in html
       and 'html[data-theme="dark"]' in html and "الوضع الليلي" in html)
@@ -68,13 +73,13 @@ check("v3 form fields: method/rate/available/opening/disposal-type/insurance/ver
           "aLastVerified", "aVerifier", "aCondition", "bCommitted"]))
 check("v3 panels: register movement + insurance + verification",
       all(k in html for k in ["movementTable", "insuranceTable",
-          "verificationTable", "mvFrom", "mvTo", "حركة السجل"]))
+          "verificationTable", "mvFrom", "mvTo", "مطابقة حركة الأصول"]))
 check("empty start + migrate existing (no silent seed)",
       "state=emptyState()" in html and "normalizeState" in html
       and "if(!state||!Array.isArray(state.assets))state=seedData" not in html)
 check("SAMPLE optional labelled + wipe double-confirm type مسح",
-      "تحميل بيانات SAMPLE التجريبية" in html
-      and "إعادة تهيئة / مسح كل البيانات" in html and 'typed.trim()!=="مسح"' in html)
+      "تجربة بيانات SAMPLE" in html
+      and "مسح كل البيانات" in html and 'typed.trim()!=="مسح"' in html)
 check("import Excel/CSV + preview + guide + backup wired",
       all(k in html for k in ["importPreview", "sheetsFromXlsx", "rowsFromSpreadsheetML",
           "guidePanel", "btnBackup", "btnRestore", "btnExportXls", "data-report"]))
@@ -191,7 +196,7 @@ out.backupTamper = validateBackup({app:"fixed-assets-budget-forecast",
 out.backupWrongApp = validateBackup({app:"other",assets:[],budgetLines:[]}).ok;
 const xml = buildExcelXml(seed,"2026-12-26");
 out.xmlSheets = (xml.match(/<Worksheet /g)||[]).length;
-out.xmlHasDue = xml.includes("الإحلال والصيانة") && xml.includes("FA-004");
+out.xmlHasDue = xml.includes("الاستبدال والصيانة") && xml.includes("FA-004");
 const rt = importSheets([parseCsvRows(combinedCsv(seed))],[]);
 out.csvRtAssets = rt.assets.length; out.csvRtLines = rt.budgetLines.length;
 out.csvRtErrors = rt.errors;
@@ -271,8 +276,56 @@ out.impV3Rate = impV3.assets[0] && impV3.assets[0].rate;
 out.impV3Committed = impV3.budgetLines[0] && impV3.budgetLines[0].committed;
 out.csvRtMethod = rt.assets[0] && rt.assets[0].method;
 out.csvRtCommitted = rt.budgetLines.reduce((s,b)=>s+(b.committed||0),0);
-out.xmlV3 = xml.includes("حركة السجل") && xml.includes("تأمين وجرد")
-  && xml.includes("الملتزم به");
+out.xmlV3 = xml.includes("مطابقة حركة الأصول") && xml.includes("التأمين والجرد")
+  && xml.includes("المبالغ الملتزم بها");
+
+// dates + months + numbers + semicolon CSV
+out.dateParse=[parseDateLoose("29/12/2026"),parseDateLoose("2026-12-29"),
+  parseDateLoose(46385),parseDateLoose("29 ديسمبر 2026"),parseDateLoose("31/02/2026"),
+  fmtDateDMY("2026-12-29")];
+out.monthParse=[normalizeMonth("12/2026"),normalizeMonth("2026-12"),
+  normalizeMonth("01/12/2026"),normalizeMonth(46385),normalizeMonth("13/2026"),
+  fmtMonthMY("2026-12")];
+const semi=importSheets([parseCsvRows(
+  "الكود;اسم الأصل;الإدارة;التصنيف;تاريخ الشراء;التكلفة;قيمة الخردة في نهاية العمر;العمر الإنتاجي (سنوات)\n"+
+  "SEMI-1;أصل;العمليات;آلات;29/12/2026;100000;10000;5")],[]);
+out.semi={n:semi.assets.length,date:semi.assets[0]&&semi.assets[0].purchase,
+  errs:semi.errors};
+// REAL round-trip: own Excel export -> parse -> re-import -> totals equal
+function sheetsFromXmlForTest(xmlText){
+  return xmlText.split("<Worksheet ").slice(1).map(function(part){
+    const rows=[];
+    part.split("<Row").slice(1).forEach(function(rp){
+      const cells=[];
+      rp.split("<Cell").slice(1).forEach(function(cp){
+        const mm=cp.match(/<Data[^>]*>([^<]*)<\/Data>/);
+        cells.push(mm?mm[1]:"");
+        const mg=cp.match(/MergeAcross="(\d+)"/);
+        if(mg) for(let k=0;k<Number(mg[1]);k++) cells.push("");
+      });
+      if(cells.some(c=>String(c).trim()!=="")) rows.push(cells);
+    });
+    return rows;
+  });
+}
+const rtImp=importSheets(sheetsFromXmlForTest(xml),[]);
+const rtSt=computeState(rtImp.assets||[],rtImp.budgetLines||[],"2026-12-26",
+  seed.scenarios,seed.remainingMonths);
+out.roundTrip={errs:rtImp.errors,a:(rtImp.assets||[]).length,
+  b:(rtImp.budgetLines||[]).length,nbv:rtSt.nbv,gross:rtSt.gross,
+  budget:rtSt.budget,actual:rtSt.actual,committed:rtSt.committed,
+  forecastBase:rtSt.forecast.base,
+  types:(rtImp.assets||[]).every(a=>typeof a.cost==="number"&&typeof a.life==="number")
+    &&(rtImp.budgetLines||[]).every(b=>typeof b.budget==="number")};
+out.xmlTyped={dateStyle:xml.includes('ss:Format="dd/mm/yyyy"'),
+  monthStyle:xml.includes('ss:Format="mm/yyyy"'),
+  dateTime:xml.includes('ss:Type="DateTime">2026-'),
+  number:xml.includes('ss:Type="Number">480000'),
+  noTextIsoDate:!/<Data ss:Type="String">\d{4}-\d{2}-\d{2}/.test(xml),
+  titleDmy:xml.includes("حتى 26/12/2026")};
+out.csvDmy=/\d{2}\/\d{2}\/\d{4}/.test(combinedCsv(seed))
+  &&/\d{2}\/\d{4}/.test(combinedCsv(seed))
+  &&!/\d{4}-\d{2}-\d{2}/.test(combinedCsv(seed));
 console.log(JSON.stringify(out));
 """
     with tempfile.TemporaryDirectory() as td:
@@ -326,7 +379,7 @@ console.log(JSON.stringify(out));
             check("v2 replacement due = FA-004, FA-010, FA-002",
                   o["due"] == ["FA-004", "FA-010", "FA-002"], o["due"])
             check("v2 due reasons mention fully/low/maintenance",
-                  "مهلك بالكامل" in o["dueReasons"][0] and "10%" in o["dueReasons"][1]
+                  "مستهلك بالكامل" in o["dueReasons"][0] and "10%" in o["dueReasons"][1]
                   and "صيانة" in o["dueReasons"][2], o["dueReasons"])
             check("v2 depreciation summary dept+cat NBV = total NBV",
                   near(o["sumDeptNbv"], 1739837.50) and near(o["sumCatNbv"], 1739837.50))
@@ -427,6 +480,28 @@ console.log(JSON.stringify(out));
             check("v3 CSV round-trip preserves method + committed total",
                   o["csvRtMethod"] == "straight"
                   and near(o["csvRtCommitted"], 14000))
+            check("date parsing DMY/ISO/serial/Arabic month + DMY display",
+                  o["dateParse"] == ["2026-12-29"] * 4 + ["", "29/12/2026"],
+                  str(o["dateParse"]))
+            check("month parsing MM/YYYY, YYYY-MM, full date, serial + display",
+                  o["monthParse"] == ["2026-12"] * 4 + ["", "12/2026"],
+                  str(o["monthParse"]))
+            check("semicolon CSV import with DMY date",
+                  o["semi"]["n"] == 1 and o["semi"]["date"] == "2026-12-29"
+                  and not o["semi"]["errs"], str(o["semi"]))
+            rt2 = o["roundTrip"]
+            check("Excel export re-imports cleanly (12 assets + 24 lines)",
+                  rt2["a"] == 12 and rt2["b"] == 24 and not rt2["errs"],
+                  str(rt2["errs"][:4]))
+            check("Excel round-trip totals preserved",
+                  near(rt2["nbv"], 1739837.50) and near(rt2["gross"], 2800000)
+                  and near(rt2["budget"], 2913000) and near(rt2["actual"], 2912000)
+                  and near(rt2["committed"], 14000)
+                  and near(rt2["forecastBase"], 5825000), str(rt2))
+            check("Excel round-trip numbers typed as numbers", rt2["types"])
+            check("Excel export typed date/month/number cells",
+                  all(o["xmlTyped"].values()), str(o["xmlTyped"]))
+            check("CSV export dates DD/MM/YYYY and months MM/YYYY", o["csvDmy"])
 
 # ---------- sample-data.csv matches seed ----------
 csv_path = ROOT / "sample-data.csv"
@@ -435,6 +510,10 @@ if csv_path.exists():
     assets = [r for r in rows if r["type"] == "asset"]
     lines = [r for r in rows if r["type"] == "budget"]
     check("CSV: 12 assets + 24 budget lines", len(assets) == 12 and len(lines) == 24)
+    check("sample-data.csv dates DD/MM/YYYY and months MM/YYYY",
+          all(re.fullmatch(r"\d{2}/\d{2}/\d{4}", r["purchase_date"])
+              for r in assets)
+          and all(re.fullmatch(r"\d{2}/\d{4}", r["month"]) for r in lines))
     check("CSV: SAMPLE marked", all("SAMPLE" in r["name"] for r in assets))
     check("CSV: active gross = 2,800,000",
           near(sum(float(r["cost"]) for r in assets if r["status"] == "active"), 2800000))
@@ -451,35 +530,46 @@ try:
     from openpyxl import load_workbook
     wb = load_workbook(ROOT / "fixed-assets-budget-forecast.xlsx")
     expected = ["الرئيسية", "سجل الأصول", "جداول الإهلاك", "موازنة مقابل فعلي",
-                "سيناريوهات توقع", "لوحة", "إحلال وحركة", "حركة السجل",
+                "سيناريوهات توقع", "لوحة", "الاستبدال ونقل الأصول", "مطابقة حركة الأصول",
                 "فحوصات", "شرح"]
     check("workbook: 10 sheets, home first guide last (v3)",
           wb.sheetnames == expected, wb.sheetnames)
+    import datetime as _dt
+    _date_cells = [c for wsx in wb.worksheets for row in wsx.iter_rows()
+                   for c in row
+                   if isinstance(c.value, (_dt.date, _dt.datetime))]
+    check("workbook date cells real dates dd/mm/yyyy, budget months mm/yyyy",
+          len(_date_cells) >= 50
+          and all(c.number_format in ("dd/mm/yyyy", "mm/yyyy")
+                  for c in _date_cells)
+          and any(c.number_format == "mm/yyyy" for c in _date_cells),
+          f"{len(_date_cells)} cells, formats "
+          f"{sorted(set(c.number_format for c in _date_cells))}")
     check("workbook v3: register method/available/opening/insurance/verification cols",
           (wb["سجل الأصول"]["U2"].value == "طريقة الإهلاك"
-          and wb["سجل الأصول"]["W2"].value == "تاريخ الإتاحة"
-          and wb["سجل الأصول"]["X2"].value == "مجمع افتتاحي"
-          and wb["سجل الأصول"]["Z2"].value == "انتهاء التأمين"
-          and wb["سجل الأصول"]["AC2"].value == "آخر جرد فعلي"))
+          and wb["سجل الأصول"]["W2"].value == "تاريخ الإتاحة للاستخدام"
+          and wb["سجل الأصول"]["X2"].value == "مجمع الإهلاك الافتتاحي"
+          and wb["سجل الأصول"]["Z2"].value == "تاريخ انتهاء التأمين"
+          and wb["سجل الأصول"]["AC2"].value == "تاريخ آخر جرد فعلي"))
     check("workbook v3: budget committed + remaining cols/formula",
-          wb["موازنة مقابل فعلي"]["J2"].value == "الملتزم به"
+          wb["موازنة مقابل فعلي"]["J2"].value == "المبالغ الملتزم بها"
           and wb["موازنة مقابل فعلي"]["K2"].value == "المتبقي"
           and "$C3-$D3-$J3" in str(wb["موازنة مقابل فعلي"]["K3"].value))
     check("workbook v3: movement sheet period inputs + SUMIF groups + diff formula",
-          "حركة السجل" in wb.sheetnames
-          and "SUMIF" in str(wb["حركة السجل"]["B7"].value)
-          and wb["حركة السجل"]["G6"].value == "=B6+C6-D6-E6-F6")
+          "مطابقة حركة الأصول" in wb.sheetnames
+          and "SUMIF" in str(wb["مطابقة حركة الأصول"]["B7"].value)
+          and wb["مطابقة حركة الأصول"]["G6"].value == "=B6+C6-D6-E6-F6")
     check("workbook v3: home links + KPI links",
           "HYPERLINK" in str(wb["الرئيسية"]["A10"].value)
           and wb["الرئيسية"]["B4"].value == "=لوحة!B7")
     check("workbook v2: register location/custodian/maintenance cols",
           (wb["سجل الأصول"]["R2"].value == "الموقع"
-          and wb["سجل الأصول"]["T2"].value == "الصيانة القادمة"))
+          and wb["سجل الأصول"]["T2"].value == "تاريخ الصيانة القادمة"))
     check("workbook v2: budget note + lock cols",
           wb["موازنة مقابل فعلي"]["H2"].value == "سبب الانحراف"
-          and wb["موازنة مقابل فعلي"]["I2"].value == "مقفل")
+          and wb["موازنة مقابل فعلي"]["I2"].value == "الشهر مقفل")
     check("workbook v2: replacement sheet formulas live",
-          "سجل الأصول" in str(wb["إحلال وحركة"]["H3"].value))
+          "سجل الأصول" in str(wb["الاستبدال ونقل الأصول"]["H3"].value))
     check("workbook: all sheets RTL", all(wb[s].sheet_view.rightToLeft for s in expected))
     check("workbook: no external links", not getattr(wb, "_external_links", []))
     reg = wb["سجل الأصول"]
@@ -529,7 +619,7 @@ if soffice:
                   dash["B30"].value == 1 and dash["B31"].value == 1
                   and dash["B32"].value == 3,
                   (dash["B30"].value, dash["B31"].value, dash["B32"].value))
-            mv = wb2["حركة السجل"]
+            mv = wb2["مطابقة حركة الأصول"]
             check("LibreOffice v3: movement closing = NBV, all diffs 0",
                   near(mv["F6"].value, 1739837.50, 1)
                   and all(abs(mv.cell(row=r, column=7).value) < 0.005
@@ -564,8 +654,9 @@ check("forbidden claims scan clean", not hits, hits)
 readme = (ROOT / "README.md").read_text(encoding="utf-8") if (ROOT / "README.md").exists() else ""
 check("README: live URL + v3 real-use features",
       "https://ahmedezzat72.github.io/fixed-assets-budget-forecast/" in readme
-      and "v3" in readme and "2026-12-28" in readme and "يبدأ فارغا" in readme
-      and "نسخة احتياطية JSON" in readme and "حركة السجل" in readme
+      and "الإصدار 3" in readme and "29/12/2026" in readme and "يبدأ فارغا" in readme
+      and "نسخة احتياطية JSON" in readme and "مطابقة حركة الأصول" in readme
+      and "يوم/شهر/سنة" in readme
       and "الوضع الليلي" in readme)
 check("no shadda in README", "ّ" not in readme)
 check("README: portfolio + GitHub links",
