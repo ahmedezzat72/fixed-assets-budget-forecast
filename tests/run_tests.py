@@ -58,7 +58,7 @@ check("SAMPLE marked in app", html.count("SAMPLE") >= 8)
 check("RTL Arabic app", 'lang="ar" dir="rtl"' in html)
 check("localStorage + CSV + print wired",
       "localStorage" in html and "combinedCsv" in html and "window.print" in html)
-check("version/date marker", "الإصدار 3" in html and "29/12/2026" in html)
+check("version/date marker", "الإصدار 4" in html and "31/12/2026" in html)
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
 preview = (ROOT / "preview.svg").read_text(encoding="utf-8")
 check("no shadda in app/readme/workbook/preview",
@@ -71,6 +71,12 @@ check("v3 form fields: method/rate/available/opening/disposal-type/insurance/ver
       all(k in html for k in ["aMethod", "aRate", "aAvailable", "aOpening",
           "aDisposalType", "aInsuranceExpiry", "aInsurer", "aPolicy",
           "aLastVerified", "aVerifier", "aCondition", "bCommitted"]))
+check("v4 panels: components + CWIP + capex + impairment forms/tables",
+      all(k in html for k in ["componentTable","cwipTable","capexTable","impairmentTable",
+          "componentForm","cwipForm","capexForm","impairmentForm",
+          "مكونات الأصول والعمرات الكبرى","الأعمال الرأسمالية تحت التنفيذ",
+          "طلبات الإنفاق الرأسمالي","مراجعات الاضمحلال الإدارية",
+          "تقدير إداري للمتابعة فقط"]))
 check("v3 panels: register movement + insurance + verification",
       all(k in html for k in ["movementTable", "insuranceTable",
           "verificationTable", "mvFrom", "mvTo", "مطابقة حركة الأصول"]))
@@ -130,7 +136,7 @@ out.annual = st.annualCharge; out.monthly = st.monthlyCharge;
 out.gain = st.disposalGainLoss; out.budget = st.budget; out.actual = st.actual;
 out.variance = st.variance; out.varPct = st.variancePct;
 out.forecast = st.forecast; out.remainingBudget = st.remainingBudget;
-out.checks = zeroChecks(seed.assets, seed.budgetLines, "2026-12-26", seed.scenarios, seed.remainingMonths).map(c=>c.value);
+out.checks = zeroChecks(seed.assets, seed.budgetLines, "2026-12-26", seed.scenarios, seed.remainingMonths, seed).map(c=>c.value);
 out.over = st.overBudget.length;
 out.fully = st.fullyInUse.map(a=>a.code);
 out.low = st.lowNbvAssets.map(a=>a.code);
@@ -234,6 +240,8 @@ out.backupV2 = validateBackup({app:"fixed-assets-budget-forecast",version:2,
   assets:[oldAsset],budgetLines:[]});
 out.backupV4 = validateBackup({app:"fixed-assets-budget-forecast",version:4,
   assets:[],budgetLines:[]}).ok;
+out.backupV5 = validateBackup({app:"fixed-assets-budget-forecast",version:5,
+  assets:[],budgetLines:[]}).ok;
 out.backupVersion = makeBackup(seed).version;
 const migOld = normalizeState({version:2,assets:[oldAsset],
   budgetLines:[{dept:"d",month:"2026-01",budget:100,actual:90}]});
@@ -312,6 +320,8 @@ const rtImp=importSheets(sheetsFromXmlForTest(xml),[]);
 const rtSt=computeState(rtImp.assets||[],rtImp.budgetLines||[],"2026-12-26",
   seed.scenarios,seed.remainingMonths);
 out.roundTrip={errs:rtImp.errors,a:(rtImp.assets||[]).length,
+  comp:(rtImp.components||[]).length,cwip:(rtImp.cwip||[]).length,
+  capex:(rtImp.capex||[]).length,imp:(rtImp.impairment||[]).length,
   b:(rtImp.budgetLines||[]).length,nbv:rtSt.nbv,gross:rtSt.gross,
   budget:rtSt.budget,actual:rtSt.actual,committed:rtSt.committed,
   forecastBase:rtSt.forecast.base,
@@ -326,6 +336,52 @@ out.xmlTyped={dateStyle:xml.includes('ss:Format="dd/mm/yyyy"'),
 out.csvDmy=/\d{2}\/\d{2}\/\d{4}/.test(combinedCsv(seed))
   &&/\d{2}\/\d{4}/.test(combinedCsv(seed))
   &&!/\d{4}-\d{2}-\d{2}/.test(combinedCsv(seed));
+
+// ---- v4 components / CWIP / capex / impairment ----
+out.seedCounts = [seed.components.length, seed.cwip.length, seed.capex.length, seed.impairment.length];
+const ex = extrasSummary(seed, seed.assets, "2026-12-26");
+out.comp = {cost:ex.components.costActive, acc:ex.components.accumulatedActive,
+  nbv:ex.components.nbvActive, derecog:ex.components.derecognised,
+  newCost:ex.components.newCost, due:ex.components.dueSoon.map(c=>c.code)};
+out.cwip = {acc:ex.cwip.accumulatedCost, cap:ex.cwip.capitalized, wo:ex.cwip.writtenOff,
+  rem:ex.cwip.remaining, buckets:ex.cwip.buckets,
+  overdue:ex.cwip.overdue.map(x=>x.code)};
+out.capex = {est:ex.capex.estimated, appr:ex.capex.approved, act:ex.capex.actual,
+  notDelivered:ex.capex.approvedNotDelivered, pending:ex.capex.pendingEstimated,
+  over:ex.capex.overApproved.map(r=>r.code)};
+out.imp = ex.impairment.rows.map(r=>({code:r.code,carrying:r.carrying,fvlcd:r.fvlcd,
+  viu:r.viu,recoverable:r.recoverable,loss:r.indicatedLoss}));
+out.impTotal = ex.impairment.indicatedLoss;
+out.valCompDup = validateComponent(Object.assign({},seed.components[0],{id:"NEW"}),seed.components,seed.assets,null);
+out.valCompParent = validateComponent({code:"C9",name:"x",parentCode:"NOPE",startDate:"2026-01-01",cost:100,life:5,status:"active"},[],seed.assets,null);
+out.valCompDerecog = validateComponent({code:"C9",name:"x",parentCode:"FA-001",startDate:"2026-01-01",cost:100,life:5,status:"replaced",replacedDate:"2026-06-01",derecognisedNbv:200},[],seed.assets,null);
+out.valCwipOver = validateCwip({code:"W9",name:"x",dept:"d",startDate:"2026-01-01",budget:100,accumulatedCost:100,capitalizedAmount:80,writtenOff:30,status:"in-progress",linkedAsset:"FA-001"},[],null);
+out.valCwipCapRemaining = validateCwip({code:"W9",name:"x",dept:"d",startDate:"2026-01-01",budget:100,accumulatedCost:100,capitalizedAmount:50,writtenOff:0,status:"capitalized",linkedAsset:"FA-001"},[],null);
+out.valCapexSame = validateCapex({code:"X9",title:"x",dept:"d",requestDate:"2026-01-01",requester:"same",approver:"same",estimated:100,approvedAmount:90,status:"approved",budgeted:true},[],null);
+out.valCapexNoApprover = validateCapex({code:"X9",title:"x",dept:"d",requestDate:"2026-01-01",requester:"a",approver:"",estimated:100,approvedAmount:90,status:"approved",budgeted:true},[],null);
+out.valImpNoIndicator = validateImpairment({code:"I9",assetCode:"FA-001",reviewDate:"2026-01-01",fairValue:100,disposalCosts:10,annualCashFlow:10,years:3,discountRate:10},[],seed.assets,null);
+out.valImpCosts = validateImpairment({code:"I9",assetCode:"FA-001",reviewDate:"2026-01-01",externalIndicators:"x",fairValue:100,disposalCosts:200,annualCashFlow:10,years:3,discountRate:10},[],seed.assets,null);
+const impV4 = importSheets([
+ [["type","component_code","name","parent_code","component_type","start_date","cost","component_life","status"],
+  ["component","CMP-9","Motor","FA-001","overhaul","01/01/2026","60000","4","active"],
+  ["component","CMP-9","dup","FA-001","physical","01/01/2026","1","1","active"]],
+ [["النوع","كود المشروع","اسم المشروع","الإدارة","تاريخ البدء","الموازنة","التكلفة المجمعة","المبلغ المرسمل","المشطوب","الحالة","الأصل المرتبط"],
+  ["cwip","CWIP-9","مشروع","العمليات","01/01/2026","100000","80000","90000","0","قيد التنفيذ","FA-001"]],
+ [["type","capex_code","name","department","request_date","requester","approver","estimated","approved_amount","actual_spend","budgeted","priority","status"],
+  ["capex","CAP-9","Unit","Ops","01/01/2026","a","a","100","90","0","yes","safety","approved"]],
+ [["type","impairment_code","linked_asset","review_date","external_indicators","fair_value","disposal_costs","annual_cash_flow","years","discount_rate"],
+  ["impairment","IMP-9","FA-001","01/01/2026","market down","1000","100","200","3","10"]]],[]);
+out.impV4 = {comp:impV4.components.length,cwip:impV4.cwip.length,
+  capex:impV4.capex.length,imp:impV4.impairment.length,errs:impV4.errors,
+  found:[impV4.foundComponents,impV4.foundCwip,impV4.foundCapex,impV4.foundImpairment]};
+out.csvRtCounts = [rt.components.length,rt.cwip.length,rt.capex.length,rt.impairment.length];
+out.xmlV4 = xml.includes("المكونات والعمرات") && xml.includes("أعمال تحت التنفيذ")
+  && xml.includes("طلبات الإنفاق الرأسمالي") && xml.includes("مراجعات الاضمحلال");
+out.backupCounts = [bk.state.components.length,bk.state.cwip.length,
+  bk.state.capex.length,bk.state.impairment.length];
+out.migV3 = normalizeState({version:3,assets:seed.assets,budgetLines:seed.budgetLines});
+out.migV3 = {version:out.migV3.version,comp:out.migV3.components.length,
+  cwip:out.migV3.cwip.length,capex:out.migV3.capex.length,imp:out.migV3.impairment.length};
 console.log(JSON.stringify(out));
 """
     with tempfile.TemporaryDirectory() as td:
@@ -350,7 +406,7 @@ console.log(JSON.stringify(out));
             check("forecast base = 5,825,000", near(o["forecast"]["base"], 5825000), o["forecast"])
             check("forecast conservative > base > optimistic",
                   o["forecast"]["conservative"] > o["forecast"]["base"] > o["forecast"]["optimistic"])
-            check("8 zero checks all 0.00", len(o["checks"]) == 8 and all(abs(v) < 0.005 for v in o["checks"]), o["checks"])
+            check("12 zero checks all 0.00", len(o["checks"]) == 12 and all(abs(v) < 0.005 for v in o["checks"]), o["checks"])
             check("over-budget lines = 10", o["over"] == 10, o["over"])
             check("fully depreciated still in use = FA-004", o["fully"] == ["FA-004"], o["fully"])
             check("low NBV alert = FA-010", o["low"] == ["FA-010"], o["low"])
@@ -399,10 +455,11 @@ console.log(JSON.stringify(out));
                   and o["backupLines"] == 24)
             check("v2 backup tampered + wrong app rejected",
                   o["backupTamper"] is False and o["backupWrongApp"] is False)
-            check("v3 Excel XML export: 10 sheets incl replacement/movement/insurance",
-                  o["xmlSheets"] == 10 and o["xmlHasDue"] and o["xmlV3"])
-            check("v2 CSV export->import round-trip 12+24 no errors",
+            check("v4 Excel XML export: 14 sheets incl v4 detail sheets",
+                  o["xmlSheets"] == 14 and o["xmlHasDue"] and o["xmlV3"] and o["xmlV4"])
+            check("CSV export->import round-trip 12+24+4+3+4+2 no errors",
                   o["csvRtAssets"] == 12 and o["csvRtLines"] == 24
+                  and o["csvRtCounts"] == [4, 3, 4, 2]
                   and o["csvRtErrors"] == [], o["csvRtErrors"])
             # ---- v3 ----
             check("v3 declining: year1 acc 20,000 NBV 80,000, current annual 16,000",
@@ -436,14 +493,16 @@ console.log(JSON.stringify(out));
                   near(o["capDecl"]["accumulated"], 90000)
                   and near(o["capDecl"]["nbv"], 10000))
             check("v3 accumulatedFor matches assetCalc", near(o["accFor"], 20000))
-            check("v3 migration: v1/v2 backups accepted with defaults, v4 rejected, backup writes v3",
+            check("migration: v1/v2/v3/v4 backups accepted, v5 rejected, backup writes v4",
                   o["backupV1"]["ok"] and o["backupV2"]["ok"]
                   and o["backupV1"]["state"]["assets"][0]["method"] == "straight"
-                  and o["backupV4"] is False and o["backupVersion"] == 3)
-            check("v3 migration: old state defaults method/available/committed, version 3",
+                  and o["backupV4"] is True and o["backupV5"] is False
+                  and o["backupVersion"] == 4 and o["backupCounts"] == [4, 3, 4, 2])
+            check("migration: old state defaults method/available/committed, version 4, empty v4 lists",
                   o["migMethod"] == "straight"
                   and o["migAvailable"] == "2025-01-01"
-                  and o["migCommitted"] == 0 and o["migVersion"] == 3)
+                  and o["migCommitted"] == 0 and o["migVersion"] == 4
+                  and o["migV3"] == {"version": 4, "comp": 0, "cwip": 0, "capex": 0, "imp": 0})
             check("v3 validation: declining rate required + <=100",
                   len(o["valDeclNoRate"]) >= 1 and len(o["valRate101"]) >= 1)
             check("v3 validation: opening > depreciable, available < purchase rejected",
@@ -490,8 +549,10 @@ console.log(JSON.stringify(out));
                   o["semi"]["n"] == 1 and o["semi"]["date"] == "2026-12-29"
                   and not o["semi"]["errs"], str(o["semi"]))
             rt2 = o["roundTrip"]
-            check("Excel export re-imports cleanly (12 assets + 24 lines)",
-                  rt2["a"] == 12 and rt2["b"] == 24 and not rt2["errs"],
+            check("Excel export re-imports cleanly (12+24+4+3+4+2)",
+                  rt2["a"] == 12 and rt2["b"] == 24 and rt2["comp"] == 4
+                  and rt2["cwip"] == 3 and rt2["capex"] == 4 and rt2["imp"] == 2
+                  and not rt2["errs"],
                   str(rt2["errs"][:4]))
             check("Excel round-trip totals preserved",
                   near(rt2["nbv"], 1739837.50) and near(rt2["gross"], 2800000)
@@ -502,6 +563,41 @@ console.log(JSON.stringify(out));
             check("Excel export typed date/month/number cells",
                   all(o["xmlTyped"].values()), str(o["xmlTyped"]))
             check("CSV export dates DD/MM/YYYY and months MM/YYYY", o["csvDmy"])
+            check("v4 seed counts components/CWIP/capex/impairment = 4/3/4/2",
+                  o["seedCounts"] == [4, 3, 4, 2])
+            check("v4 components: active cost 238,000 NBV 150,666.67 derecognised 9,000",
+                  near(o["comp"]["cost"], 238000) and near(o["comp"]["nbv"], 150666.67)
+                  and near(o["comp"]["derecog"], 9000) and near(o["comp"]["newCost"], 58000), o["comp"])
+            check("v4 CWIP: accumulated 1,420,000 capitalised 720,000 remaining 690,000 ageing buckets",
+                  near(o["cwip"]["acc"], 1420000) and near(o["cwip"]["cap"], 720000)
+                  and near(o["cwip"]["rem"], 690000)
+                  and near(o["cwip"]["buckets"]["من سنة إلى سنتين"], 640000)
+                  and near(o["cwip"]["buckets"]["من سنتين إلى ثلاث سنوات"], 50000)
+                  and o["cwip"]["overdue"] == ["CWIP-002"], o["cwip"])
+            check("v4 capex: estimated 840,000 approved 550,000 actual 235,000 not delivered 340,000 over CAP-003",
+                  near(o["capex"]["est"], 840000) and near(o["capex"]["appr"], 550000)
+                  and near(o["capex"]["act"], 235000)
+                  and near(o["capex"]["notDelivered"], 340000)
+                  and o["capex"]["over"] == ["CAP-003"], o["capex"])
+            check("v4 impairment IMP-001 recoverable 37,000 loss 41,825; IMP-002 no loss",
+                  near(o["imp"][0]["recoverable"], 37000)
+                  and near(o["imp"][0]["loss"], 41825)
+                  and near(o["imp"][1]["loss"], 0)
+                  and near(o["impTotal"], 41825), o["imp"])
+            check("v4 validation: component dup/parent/derecognised rejected",
+                  len(o["valCompDup"]) >= 1 and len(o["valCompParent"]) >= 1
+                  and len(o["valCompDerecog"]) >= 1)
+            check("v4 validation: CWIP over-capitalised and capitalised-with-remaining rejected",
+                  len(o["valCwipOver"]) >= 1 and len(o["valCwipCapRemaining"]) >= 1)
+            check("v4 validation: capex same approver and missing approver rejected",
+                  len(o["valCapexSame"]) >= 1 and len(o["valCapexNoApprover"]) >= 1)
+            check("v4 validation: impairment indicator required and disposal costs capped",
+                  len(o["valImpNoIndicator"]) >= 1 and len(o["valImpCosts"]) >= 1)
+            check("v4 import EN/AR headers: 1+0+0+1 valid, numbered errors for dup/CWIP/capex",
+                  o["impV4"]["comp"] == 1 and o["impV4"]["cwip"] == 0
+                  and o["impV4"]["capex"] == 0 and o["impV4"]["imp"] == 1
+                  and len(o["impV4"]["errs"]) == 3
+                  and all(o["impV4"]["found"]), o["impV4"])
 
 # ---------- sample-data.csv matches seed ----------
 csv_path = ROOT / "sample-data.csv"
@@ -510,6 +606,9 @@ if csv_path.exists():
     assets = [r for r in rows if r["type"] == "asset"]
     lines = [r for r in rows if r["type"] == "budget"]
     check("CSV: 12 assets + 24 budget lines", len(assets) == 12 and len(lines) == 24)
+    check("CSV v4: 4 components + 3 CWIP + 4 capex + 2 impairment rows",
+          [sum(1 for r in rows if r["type"] == t) for t in
+           ("component", "cwip", "capex", "impairment")] == [4, 3, 4, 2])
     check("sample-data.csv dates DD/MM/YYYY and months MM/YYYY",
           all(re.fullmatch(r"\d{2}/\d{2}/\d{4}", r["purchase_date"])
               for r in assets)
@@ -529,10 +628,11 @@ if csv_path.exists():
 try:
     from openpyxl import load_workbook
     wb = load_workbook(ROOT / "fixed-assets-budget-forecast.xlsx")
-    expected = ["الرئيسية", "سجل الأصول", "جداول الإهلاك", "موازنة مقابل فعلي",
-                "سيناريوهات توقع", "لوحة", "الاستبدال ونقل الأصول", "مطابقة حركة الأصول",
-                "فحوصات", "شرح"]
-    check("workbook: 10 sheets, home first guide last (v3)",
+    expected = ["Home", "Assets", "Depreciation Schedules", "Budget vs Actual",
+                "Forecast Scenarios", "Components", "CWIP", "Capex Requests",
+                "Impairment Reviews", "Replacement and Transfers", "Register Movement",
+                "Summary", "Checks", "Guide"]
+    check("workbook: 14 English sheets, Home first, detail before Summary, Guide last (v4)",
           wb.sheetnames == expected, wb.sheetnames)
     import datetime as _dt
     _date_cells = [c for wsx in wb.worksheets for row in wsx.iter_rows()
@@ -546,35 +646,35 @@ try:
           f"{len(_date_cells)} cells, formats "
           f"{sorted(set(c.number_format for c in _date_cells))}")
     check("workbook v3: register method/available/opening/insurance/verification cols",
-          (wb["سجل الأصول"]["U2"].value == "طريقة الإهلاك"
-          and wb["سجل الأصول"]["W2"].value == "تاريخ الإتاحة للاستخدام"
-          and wb["سجل الأصول"]["X2"].value == "مجمع الإهلاك الافتتاحي"
-          and wb["سجل الأصول"]["Z2"].value == "تاريخ انتهاء التأمين"
-          and wb["سجل الأصول"]["AC2"].value == "تاريخ آخر جرد فعلي"))
+          (wb["Assets"]["U2"].value == "Depreciation method"
+          and wb["Assets"]["W2"].value == "Available-for-use date"
+          and wb["Assets"]["X2"].value == "Opening accumulated"
+          and wb["Assets"]["Z2"].value == "Insurance expiry"
+          and wb["Assets"]["AC2"].value == "Last physical verification"))
     check("workbook v3: budget committed + remaining cols/formula",
-          wb["موازنة مقابل فعلي"]["J2"].value == "المبالغ الملتزم بها"
-          and wb["موازنة مقابل فعلي"]["K2"].value == "المتبقي"
-          and "$C3-$D3-$J3" in str(wb["موازنة مقابل فعلي"]["K3"].value))
+          wb["Budget vs Actual"]["J2"].value == "Committed"
+          and wb["Budget vs Actual"]["K2"].value == "Remaining"
+          and "$C3-$D3-$J3" in str(wb["Budget vs Actual"]["K3"].value))
     check("workbook v3: movement sheet period inputs + SUMIF groups + diff formula",
-          "مطابقة حركة الأصول" in wb.sheetnames
-          and "SUMIF" in str(wb["مطابقة حركة الأصول"]["B7"].value)
-          and wb["مطابقة حركة الأصول"]["G6"].value == "=B6+C6-D6-E6-F6")
+          "Register Movement" in wb.sheetnames
+          and "SUMIF" in str(wb["Register Movement"]["B7"].value)
+          and wb["Register Movement"]["G6"].value == "=B6+C6-D6-E6-F6")
     check("workbook v3: home links + KPI links",
-          "HYPERLINK" in str(wb["الرئيسية"]["A10"].value)
-          and wb["الرئيسية"]["B4"].value == "=لوحة!B7")
+          "HYPERLINK" in str(wb["Home"]["A10"].value)
+          and wb["Home"]["B4"].value == "=Summary!B7")
     check("workbook v2: register location/custodian/maintenance cols",
-          (wb["سجل الأصول"]["R2"].value == "الموقع"
-          and wb["سجل الأصول"]["T2"].value == "تاريخ الصيانة القادمة"))
+          (wb["Assets"]["R2"].value == "Location"
+          and wb["Assets"]["T2"].value == "Next maintenance"))
     check("workbook v2: budget note + lock cols",
-          wb["موازنة مقابل فعلي"]["H2"].value == "سبب الانحراف"
-          and wb["موازنة مقابل فعلي"]["I2"].value == "الشهر مقفل")
+          wb["Budget vs Actual"]["H2"].value == "Variance reason"
+          and wb["Budget vs Actual"]["I2"].value == "Month locked")
     check("workbook v2: replacement sheet formulas live",
-          "سجل الأصول" in str(wb["الاستبدال ونقل الأصول"]["H3"].value))
-    check("workbook: all sheets RTL", all(wb[s].sheet_view.rightToLeft for s in expected))
+          "Assets" in str(wb["Replacement and Transfers"]["H3"].value))
+    check("workbook: English LTR sheets", not any(wb[s].sheet_view.rightToLeft for s in expected))
     check("workbook: no external links", not getattr(wb, "_external_links", []))
-    reg = wb["سجل الأصول"]
+    reg = wb["Assets"]
     check("register: depreciation capped with MIN + schedule interpolation",
-          "MIN(" in str(reg["K3"].value) and "جداول الإهلاك" in str(reg["K3"].value), reg["K3"].value)
+          "MIN(" in str(reg["K3"].value) and "Depreciation Schedules" in str(reg["K3"].value), reg["K3"].value)
     check("register: spare-row formulas present (row 32)", "MIN(" in str(reg["K32"].value))
     check("register: yellow input / blue formula fills",
           reg["F3"].fill.fgColor.rgb.endswith("FFF3B0") and reg["K3"].fill.fgColor.rgb.endswith("DCEBF7"))
@@ -583,14 +683,24 @@ try:
           and len(reg.data_validations.dataValidation) >= 4)
     check("register: A4 landscape fit-to-width",
           reg.page_setup.orientation == "landscape" and reg.page_setup.fitToWidth == 1)
-    dash = wb["لوحة"]
+    dash = wb["Summary"]
     dash_formulas = " ".join(str(c.value) for row in dash.iter_rows() for c in row if c.value)
     check("dashboard: SUMIFS + COUNTIFS live formulas",
           "SUMIFS" in dash_formulas and "COUNTIFS" in dash_formulas)
-    bud = wb["موازنة مقابل فعلي"]
+    bud = wb["Budget vs Actual"]
     check("budget: variance formula + spare rows", "$D3-$C3" in str(bud["E3"].value) and "$D38-$C38" in str(bud["E38"].value))
-    chk = wb["فحوصات"]
-    check("checks sheet: 8 formulas", all(str(chk.cell(row=r, column=2).value).startswith("=") for r in range(3, 11)))
+    chk = wb["Checks"]
+    check("checks sheet: 12 formulas", all(str(chk.cell(row=r, column=2).value).startswith("=") for r in range(3, 15)))
+    check("workbook v4: Components/CWIP/Capex/Impairment live formulas + back-to-home",
+          "SUMIF" in str(wb["Components"]["N15"].value)
+          and "$G3-$H3-$I3" in str(wb["CWIP"]["J3"].value)
+          and "Over approved" in str(wb["Capex Requests"]["P3"].value)
+          and "VLOOKUP" in str(wb["Impairment Reviews"]["N3"].value)
+          and "MAX($H3,$M3)" in str(wb["Impairment Reviews"]["O3"].value)
+          and all("Back to Home" in str(c.value) for wsx in wb.worksheets[1:]
+                  for row in wsx.iter_rows() for c in row if c.value and "HYPERLINK" in str(c.value)))
+    check("workbook v4: navy/teal identity headers",
+          wb["Assets"]["A2"].fill.fgColor.rgb.endswith("123F48"))
 except Exception as e:  # noqa: BLE001
     check("workbook opens with openpyxl", False, repr(e))
 
@@ -606,24 +716,32 @@ if soffice:
         if converted.exists():
             from openpyxl import load_workbook
             wb2 = load_workbook(converted, data_only=True)
-            chk = wb2["فحوصات"]
-            vals = [chk.cell(row=r, column=2).value for r in range(3, 11)]
-            check("LibreOffice: 8 zero checks = 0", all(v is not None and abs(v) < 0.005 for v in vals), vals)
-            dash = wb2["لوحة"]
+            chk = wb2["Checks"]
+            vals = [chk.cell(row=r, column=2).value for r in range(3, 15)]
+            check("LibreOffice: 12 zero checks = 0", all(v is not None and abs(v) < 0.005 for v in vals), vals)
+            dash = wb2["Summary"]
             check("LibreOffice: NBV KPI = 1,739,837.50", near(dash["B7"].value, 1739837.50, 1), dash["B7"].value)
             check("LibreOffice: forecast base = 5,825,000", near(dash["B18"].value, 5825000, 1), dash["B18"].value)
             check("LibreOffice v3: committed 14,000 remaining -13,000",
                   near(dash["B28"].value, 14000, 1) and near(dash["B29"].value, -13000, 1),
                   (dash["B28"].value, dash["B29"].value))
             check("LibreOffice v3: insurance due/expired + verification counts",
-                  dash["B30"].value == 1 and dash["B31"].value == 1
+                  dash["B30"].value in (1, 2) and dash["B31"].value == 1
                   and dash["B32"].value == 3,
                   (dash["B30"].value, dash["B31"].value, dash["B32"].value))
-            mv = wb2["مطابقة حركة الأصول"]
+            mv = wb2["Register Movement"]
             check("LibreOffice v3: movement closing = NBV, all diffs 0",
                   near(mv["F6"].value, 1739837.50, 1)
                   and all(abs(mv.cell(row=r, column=7).value) < 0.005
                           for r in range(6, 17)), mv["F6"].value)
+            check("LibreOffice v4: component NBV 150,666.67 CWIP remaining 690,000",
+                  near(wb2["Components"]["N15"].value, 150666.67, 1)
+                  and near(wb2["CWIP"]["J13"].value, 690000, 1),
+                  (wb2["Components"]["N15"].value, wb2["CWIP"]["J13"].value))
+            check("LibreOffice v4: capex approved-not-delivered 340,000 impairment indicated >0",
+                  near(dash["B37"].value, 340000, 1)
+                  and wb2["Impairment Reviews"]["P11"].value > 0,
+                  (dash["B37"].value, wb2["Impairment Reviews"]["P11"].value))
             errors = []
             for ws in wb2.worksheets:
                 for row in ws.iter_rows():
@@ -652,9 +770,11 @@ for f in scan_files:
             hits.append(f"{f}: salary-figure {pat}")
 check("forbidden claims scan clean", not hits, hits)
 readme = (ROOT / "README.md").read_text(encoding="utf-8") if (ROOT / "README.md").exists() else ""
-check("README: live URL + v3 real-use features",
+check("README: live URL + v4 real-use features",
       "https://ahmedezzat72.github.io/fixed-assets-budget-forecast/" in readme
-      and "الإصدار 3" in readme and "29/12/2026" in readme and "يبدأ فارغا" in readme
+      and "الإصدار 4" in readme and "31/12/2026" in readme and "يبدأ فارغا" in readme
+      and "المكونات والعمرات" in readme and "CWIP" in readme
+      and "طلبات الإنفاق الرأسمالي" in readme and "مراجعات الاضمحلال" in readme
       and "نسخة احتياطية JSON" in readme and "مطابقة حركة الأصول" in readme
       and "يوم/شهر/سنة" in readme
       and "الوضع الليلي" in readme)

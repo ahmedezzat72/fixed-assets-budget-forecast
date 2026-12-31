@@ -128,10 +128,10 @@ td.num,th.num{white-space:nowrap}
 <header class="hero"><div class="wrap">
 <div class="eyebrow">ASSETLEDGER</div>
 <h1>الأصول الثابتة والموازنة وتوقع نهاية العام <span class="latin">AssetLedger</span></h1>
-<p>سجل أصولك الثابتة واحسب إهلاكها بطرق متعددة: القسط الثابت، والمتناقص، والمتناقص ثم الثابت، وبدون إهلاك. تابع تاريخ الإتاحة للاستخدام ومجمع الإهلاك الافتتاحي واستبعاد الأصل بالبيع أو الشطب، وحركة الأصول بين الإدارات، وتنبيهات انتهاء التأمين وتأخر الجرد الفعلي. قارن الموازنة بالفعلي والمبالغ الملتزم بها لكل إدارة وشهر، واقفل الشهور المعتمدة، وتوقع مصروفات نهاية العام. كل الأرقام تتغير مع عوامل التصفية، وفحوصات المطابقة يجب أن تكون كلها 0.00. بياناتك محفوظة في متصفحك فقط ولا ترسل إلى أي خادم.</p>
-<span class="badge">الإصدار 3 — 29/12/2026 · يبدأ فارغا لتدخل بياناتك الحقيقية، وبيانات SAMPLE اختيارية للتجربة</span> <span class="badge" id="modeBadge">وضع فارغ</span>
+<p>سجل أصولك الثابتة واحسب إهلاكها بطرق متعددة: القسط الثابت، والمتناقص، والمتناقص ثم الثابت، وبدون إهلاك. تابع تاريخ الإتاحة للاستخدام ومجمع الإهلاك الافتتاحي واستبعاد الأصل بالبيع أو الشطب، وحركة الأصول بين الإدارات، وتنبيهات انتهاء التأمين وتأخر الجرد الفعلي، ومكونات الأصول والعمرات الكبرى، والأعمال الرأسمالية تحت التنفيذ وأعمارها ورسملتها، وطلبات الإنفاق الرأسمالي باعتماد شخص مختلف عن الطالب، ومراجعات اضمحلال إدارية بالمبلغ القابل للاسترداد كتقدير إداري فقط لا يرحل ولا يغير القيمة الدفترية. قارن الموازنة بالفعلي والمبالغ الملتزم بها لكل إدارة وشهر، واقفل الشهور المعتمدة، وتوقع مصروفات نهاية العام. كل الأرقام تتغير مع عوامل التصفية، وفحوصات المطابقة يجب أن تكون كلها 0.00. بياناتك محفوظة في متصفحك فقط ولا ترسل إلى أي خادم.</p>
+<span class="badge">الإصدار 4 — 31/12/2026 · يبدأ فارغا لتدخل بياناتك الحقيقية، وبيانات SAMPLE اختيارية للتجربة</span> <span class="badge" id="modeBadge">وضع فارغ</span>
 <div class="hero-actions">
-<a href="#assets">سجل الأصول</a><a href="#budget">الموازنة مقابل الفعلي</a><a href="#forecast">سيناريوهات التوقع</a>
+<a href="#assets">سجل الأصول</a><a href="#components">المكونات</a><a href="#cwip">تحت التنفيذ</a><a href="#capex">طلبات الإنفاق</a><a href="#impairment">الاضمحلال</a><a href="#budget">الموازنة مقابل الفعلي</a><a href="#forecast">سيناريوهات التوقع</a>
 <a href="https://ahmedezzat72.github.io/" target="_blank" rel="noopener">المحفظة</a>
 <a href="https://github.com/ahmedezzat72" target="_blank" rel="noopener">GitHub</a>
 <button id="btnTheme" type="button" aria-pressed="false">الوضع الليلي</button>
@@ -160,7 +160,7 @@ td.num,th.num{white-space:nowrap}
 <button class="danger" id="btnClear" type="button">مسح كل البيانات</button>
 </div>
 <p class="note" id="ioMsg" aria-live="polite"></p>
-<p class="note">الاستيراد يقبل ملفات Excel بصيغة .xlsx وملفات CSV، بعناوين أعمدة عربية أو إنجليزية للأصول وبنود الموازنة، وتواريخ بصيغة يوم/شهر/سنة مثل 29/12/2026 أو سنة-شهر-يوم، وشهور موازنة بصيغة شهر/سنة مثل 12/2026. سترى معاينة قبل الاعتماد، وأي خطأ سيظهر برقم الصف، ولن يستورد أي صف خاطئ. تقرير Excel ينشأ على جهازك بدون مكتبات خارجية، وتواريخه خلايا تاريخ حقيقية بصيغة يوم/شهر/سنة.</p>
+<p class="note">الاستيراد يقبل ملفات Excel بصيغة .xlsx وملفات CSV، بعناوين أعمدة عربية أو إنجليزية للأصول وبنود الموازنة، وتواريخ بصيغة يوم/شهر/سنة مثل 29/12/2026 أو سنة-شهر-يوم، وشهور موازنة بصيغة شهر/سنة مثل 12/2026. سترى معاينة قبل الاعتماد، وأي خطأ سيظهر برقم الصف، ولن يستورد أي صف خاطئ. الاستيراد يشمل أيضا المكونات والمشاريع تحت التنفيذ وطلبات الإنفاق ومراجعات الاضمحلال بعناوين عربية أو إنجليزية مع معاينة وأخطاء مرقمة. تقرير Excel ينشأ على جهازك بدون مكتبات خارجية، وتواريخه خلايا تاريخ حقيقية بصيغة يوم/شهر/سنة.</p>
 </section>
 <div id="importPreview" aria-live="polite"></div>
 <section class="card guide no-print" id="guidePanel" hidden aria-labelledby="guideTitle">
@@ -174,6 +174,10 @@ td.num,th.num{white-space:nowrap}
 <li><strong>الاستبدال والصيانة:</strong> راجع قائمة الأصول التي تحتاج إلى استبدال أو صيانة: أصل مستهلك بالكامل وما زال في الخدمة، أو قيمته الدفترية 10% أو أقل من تكلفته، أو تجاوز 80% من عمره الإنتاجي، أو صيانته مستحقة خلال ثلاثة شهور.</li>
 <li><strong>الموازنة والمبالغ الملتزم بها:</strong> يوجد بند واحد لكل إدارة وشهر. اكتب سبب الانحراف عند تجاوز الموازنة. المبلغ الملتزم به هو شراء معتمد لم يصبح مصروفا فعليا بعد، والمتبقي من الموازنة = الموازنة − الفعلي − المبلغ الملتزم به. بعد اعتماد الشهر اقفله من زر القفل في الجدول، فلن تستطيع تعديل بنوده أو الاستيراد إليه حتى تفك القفل.</li>
 <li><strong>توقع نهاية العام:</strong> عدل نسب السيناريوهات وعدد الشهور المتبقية، واكتب ملاحظة افتراضات التوقع حتى يكون الرقم مفهوما لاحقا.</li>
+<li><strong>المكونات والعمرات الكبرى:</strong> سجل كل مكون مهم أو عمرة أو فحص رئيسي مرتبطا بأصله الأب، بتكلفته وعمره، ليظهر تاريخ استحقاق استبداله القادم وتنبيه قبل الاستحقاق بستة شهور. عند الاستبدال سجل القيمة الدفترية المستبعدة للمكون القديم والتكلفة الجديدة، وأضف المكون الجديد سطرا مستقلا. هذا سجل متابعة ولا يغير قيمة الأصل الأب الدفترية.</li>
+<li><strong>الأعمال الرأسمالية تحت التنفيذ:</strong> اجمع تكلفة كل مشروع لم يجهز بعد، وسجل ما رسمل إلى أصل وما شطب، فيظهر المتبقي وفئة عمر المشروع. حدث تاريخ الإتاحة المتوقع والمسؤول وسبب التأخير، ورسمل المشروع الجاهز حتى لا يبقى تحت التنفيذ وهو يعمل.</li>
+<li><strong>طلبات الإنفاق الرأسمالي:</strong> اكتب الطالب والمعتمد المختلف عنه، وهل الطلب مدرج في الموازنة، والأولوية، والتقديري والمعتمد والفعلي. إذا تجاوز الفعلي المعتمد فالطلب يحتاج اعتمادا إضافيا قبل صرف الزيادة.</li>
+<li><strong>مراجعات الاضمحلال الإدارية:</strong> اكتب المؤشرات الخارجية والداخلية، وقدر القيمة العادلة وتكاليف الاستبعاد والتدفق السنوي والسنوات ومعدل الخصم. المبلغ القابل للاسترداد هو الأكبر بين القيمة العادلة ناقص تكاليف الاستبعاد والقيمة في الاستخدام. النتيجة تقدير إداري للمتابعة فقط، لا ترحل ولا تغير القيمة الدفترية.</li>
 <li><strong>الاستيراد:</strong> استورد ملف Excel بصيغة .xlsx أو ملف CSV بعناوين أعمدة عربية أو إنجليزية. اكتب التواريخ يوم/شهر/سنة مثل 29/12/2026، وستقبل أيضا صيغة سنة-شهر-يوم وتواريخ Excel الحقيقية، وشهور الموازنة بصيغة شهر/سنة مثل 12/2026. راجع المعاينة والأخطاء المرقمة برقم الصف ثم اعتمد الاستيراد. الصفوف الخاطئة لن تستورد وستظهر في قائمة الأخطاء.</li>
 <li><strong>تنزيل التقارير والطباعة:</strong> نزل تقرير Excel منسقا فيه ملخص وأصول وإهلاك حسب الإدارة والتصنيف وموازنة وتوقع نهاية العام واستبدال وصيانة وسجل نقل الأصول وتنبيهات. التواريخ في التقرير خلايا تاريخ حقيقية بصيغة يوم/شهر/سنة، وشهور الموازنة بصيغة شهر/سنة، والأرقام أرقام حقيقية. يمكنك إعادة استيراد تقرير Excel نفسه وستبقى الإجماليات كما هي. يمكنك أيضا تنزيل ملف CSV وطباعة تقريري الاستبدال والموازنة.</li>
 <li><strong>الوضع الليلي:</strong> زر «الوضع الليلي» في الأعلى يحفظ اختيارك في متصفحك، منفصلا عن بياناتك ونسخك الاحتياطية.</li>
@@ -320,6 +324,106 @@ td.num,th.num{white-space:nowrap}
 <th>التاريخ</th><th>الكود</th><th>الإجراء</th><th>من إدارة</th><th>إلى إدارة</th><th>ملاحظة</th>
 </tr></thead><tbody></tbody></table></div></section>
 
+<section class="card" id="components"><h2>مكونات الأصول والعمرات الكبرى</h2>
+<p class="note">سجل تفصيلي للمكونات المهمة والعمرات والفحوص الرئيسية المرتبطة بأصل أب، لكل مكون تكلفته وعمره وتاريخ استحقاق استبداله أو عمرته القادمة. عند الاستبدال سجل القيمة الدفترية المستبعدة للمكون القديم والتكلفة الجديدة. هذا سجل متابعة إدارية ولا يغير تكلفة الأصل الأب أو قيمته الدفترية في سجل الأصول.</p>
+<div class="table-wrap"><table id="componentTable" style="min-width:980px"><thead><tr>
+<th>الكود</th><th>المكون</th><th>الأصل الأب</th><th>النوع</th><th>تاريخ البدء</th><th>التكلفة</th><th>العمر</th><th>مجمع إهلاك المكون</th><th>القيمة الدفترية للمكون</th><th>الاستحقاق القادم</th><th>الحالة</th><th>مستبعد عند الاستبدال</th><th>التكلفة الجديدة</th><th class="no-print">إجراءات</th>
+</tr></thead><tbody></tbody></table></div>
+<p class="note" id="compSummary"></p>
+<form id="componentForm" class="no-print"><h2 style="font-size:1.1rem">إضافة / تعديل مكون</h2>
+<input type="hidden" id="cpId"><div class="form-grid">
+<div><label>كود المكون</label><input id="cpCode" required placeholder="CMP-005"></div>
+<div><label>اسم المكون</label><input id="cpName" required></div>
+<div><label>الأصل الأب</label><select id="cpParent" required></select></div>
+<div><label>النوع</label><select id="cpType"><option value="physical">مكون مادي</option><option value="overhaul">عمرة كبرى</option><option value="inspection">فحص رئيسي</option></select></div>
+<div><label>تاريخ البدء</label><input id="cpStart" type="date" required></div>
+<div><label>التكلفة (ج)</label><input id="cpCost" type="number" min="0" step="0.01" required></div>
+<div><label>عمر المكون (سنوات)</label><input id="cpLife" type="number" min="0.5" step="0.5" required></div>
+<div><label>الحالة</label><select id="cpStatus"><option value="active">نشط</option><option value="replaced">تم استبداله</option></select></div>
+<div><label>تاريخ الاستبدال</label><input id="cpReplaced" type="date"></div>
+<div><label>القيمة الدفترية المستبعدة (ج)</label><input id="cpDerecog" type="number" min="0" step="0.01"></div>
+<div><label>التكلفة الجديدة (ج)</label><input id="cpNewCost" type="number" min="0" step="0.01"></div>
+<div><label>ملاحظة</label><input id="cpNote"></div>
+<div><button class="primary" type="submit" style="width:100%">حفظ المكون</button></div>
+</div></form></section>
+
+<section class="card" id="cwip"><h2>الأعمال الرأسمالية تحت التنفيذ CWIP</h2>
+<p class="note">مشاريع أصول لم تجهز للاستخدام بعد: التكلفة المجمعة لكل مشروع، وما رسمل منها إلى أصل، وما شطب، والمتبقي تحت التنفيذ، وفئة عمر المشروع، وتاريخ الإتاحة المتوقع. المشروع الجاهز الذي لم يرسمل والمتأخر عن تاريخه المتوقع يظهران في التنبيهات. المتبقي = المجمعة − المرسملة − المشطوبة.</p>
+<div class="table-wrap"><table id="cwipTable" style="min-width:1080px"><thead><tr>
+<th>الكود</th><th>المشروع</th><th>الإدارة</th><th>تاريخ البدء</th><th>الإتاحة المتوقعة</th><th>الموازنة</th><th>المجمعة</th><th>المرسملة</th><th>المشطوبة</th><th>المتبقي</th><th>فئة العمر</th><th>الحالة</th><th>الأصل المرتبط</th><th>المسؤول</th><th>سبب التأخير</th><th class="no-print">إجراءات</th>
+</tr></thead><tbody></tbody></table></div>
+<p class="note" id="cwipSummary"></p>
+<form id="cwipForm" class="no-print"><h2 style="font-size:1.1rem">إضافة / تعديل مشروع تحت التنفيذ</h2>
+<input type="hidden" id="cwId"><div class="form-grid">
+<div><label>كود المشروع</label><input id="cwCode" required placeholder="CWIP-004"></div>
+<div><label>اسم المشروع</label><input id="cwName" required></div>
+<div><label>الإدارة</label><input id="cwDept" required list="deptList"></div>
+<div><label>تاريخ البدء</label><input id="cwStart" type="date" required></div>
+<div><label>تاريخ الإتاحة المتوقع</label><input id="cwExpected" type="date"></div>
+<div><label>موازنة المشروع (ج)</label><input id="cwBudget" type="number" min="0" step="0.01"></div>
+<div><label>التكلفة المجمعة (ج)</label><input id="cwAccum" type="number" min="0" step="0.01" required></div>
+<div><label>المبلغ المرسمل (ج)</label><input id="cwCap" type="number" min="0" step="0.01"></div>
+<div><label>المبلغ المشطوب (ج)</label><input id="cwWo" type="number" min="0" step="0.01"></div>
+<div><label>الحالة</label><select id="cwStatus"><option value="in-progress">قيد التنفيذ</option><option value="ready">جاهز لم يرسمل</option><option value="partially-capitalized">مرسمل جزئيا</option><option value="capitalized">مرسمل</option><option value="suspended">متوقف</option></select></div>
+<div><label>كود الأصل المرتبط</label><input id="cwAsset" placeholder="FA-013"></div>
+<div><label>المسؤول عن المشروع</label><input id="cwOwner"></div>
+<div><label>سبب التأخير</label><input id="cwReason"></div>
+<div><label>ملاحظة</label><input id="cwNote"></div>
+<div><button class="primary" type="submit" style="width:100%">حفظ المشروع</button></div>
+</div></form></section>
+
+<section class="card" id="capex"><h2>طلبات الإنفاق الرأسمالي Capex واعتمادها</h2>
+<p class="note">كل طلب بعنوانه وإدارته وطالبه وأولويته، وهل هو مدرج في الموازنة، والمبلغ التقديري والمعتمد والفعلي. المعتمد يجب أن يكون شخصا مختلفا عن الطالب. الإنفاق الذي يتجاوز المبلغ المعتمد، والطلب غير المدرج في الموازنة الذي اعتمد، يظهران في التنبيهات.</p>
+<div class="table-wrap"><table id="capexTable" style="min-width:1080px"><thead><tr>
+<th>الكود</th><th>الطلب</th><th>الإدارة</th><th>تاريخ الطلب</th><th>تاريخ الحاجة</th><th>الطالب</th><th>المعتمد</th><th>التقديري</th><th>المعتمد مبلغا</th><th>الفعلي</th><th>فرق المعتمد</th><th>في الموازنة</th><th>الأولوية</th><th>الحالة</th><th class="no-print">إجراءات</th>
+</tr></thead><tbody></tbody></table></div>
+<p class="note" id="capexSummary"></p>
+<form id="capexForm" class="no-print"><h2 style="font-size:1.1rem">إضافة / تعديل طلب إنفاق رأسمالي</h2>
+<input type="hidden" id="cxId"><div class="form-grid">
+<div><label>كود الطلب</label><input id="cxCode" required placeholder="CAP-005"></div>
+<div><label>عنوان الطلب</label><input id="cxTitle" required></div>
+<div><label>الإدارة</label><input id="cxDept" required list="deptList"></div>
+<div><label>تاريخ الطلب</label><input id="cxRequestDate" type="date" required></div>
+<div><label>تاريخ الحاجة</label><input id="cxNeeded" type="date"></div>
+<div><label>طالب الإنفاق</label><input id="cxRequester" required></div>
+<div><label>المعتمد (شخص مختلف)</label><input id="cxApprover"></div>
+<div><label>المبلغ التقديري (ج)</label><input id="cxEst" type="number" min="0" step="0.01" required></div>
+<div><label>المبلغ المعتمد (ج)</label><input id="cxApproved" type="number" min="0" step="0.01"></div>
+<div><label>الإنفاق الفعلي (ج)</label><input id="cxActual" type="number" min="0" step="0.01"></div>
+<div><label>مدرج في الموازنة</label><select id="cxBudgeted"><option value="yes">نعم</option><option value="no">لا</option></select></div>
+<div><label>الأولوية</label><select id="cxPriority"><option value="safety">سلامة وامتثال</option><option value="revenue-protection">حماية الإيراد</option><option value="growth">نمو وخفض تكلفة</option><option value="experience">تحسين تجربة</option></select></div>
+<div><label>الحالة</label><select id="cxStatus"><option value="pending">قيد المراجعة</option><option value="approved">معتمد</option><option value="delivered">تم التسليم</option><option value="capitalized">مرسمل</option><option value="rejected">مرفوض</option></select></div>
+<div><label>كود الأصل المرتبط</label><input id="cxAsset"></div>
+<div><label>ملاحظة</label><input id="cxNote"></div>
+<div><button class="primary" type="submit" style="width:100%">حفظ الطلب</button></div>
+</div></form></section>
+
+<section class="card" id="impairment"><h2>مراجعات الاضمحلال الإدارية</h2>
+<p class="note">قائمة مؤشرات خارجية وداخلية لكل أصل، وتقدير إداري للمبلغ القابل للاسترداد: الأكبر بين القيمة العادلة ناقص تكاليف الاستبعاد، والقيمة في الاستخدام وهي القيمة الحالية لتدفقات نقدية سنوية متوقعة ومبلغ استبعاد نهائي بمعدل خصم تختاره. الخسارة المؤشرة تقدير إداري للمتابعة فقط، لا ترحل ولا تغير القيمة الدفترية، وليست معالجة محاسبية أو ضريبية أو تدقيقا.</p>
+<div class="table-wrap"><table id="impairmentTable" style="min-width:1120px"><thead><tr>
+<th>الكود</th><th>الأصل</th><th>تاريخ المراجعة</th><th>المؤشرات</th><th>القيمة الدفترية</th><th>عادلة ناقص استبعاد</th><th>القيمة في الاستخدام</th><th>القابل للاسترداد</th><th>خسارة مؤشرة إداريا</th><th>الأساس</th><th>المراجع</th><th>القرار</th><th>الحالة</th><th class="no-print">إجراءات</th>
+</tr></thead><tbody></tbody></table></div>
+<p class="note" id="impSummary"></p>
+<form id="impairmentForm" class="no-print"><h2 style="font-size:1.1rem">إضافة / تعديل مراجعة اضمحلال إدارية</h2>
+<input type="hidden" id="imId"><div class="form-grid">
+<div><label>كود المراجعة</label><input id="imCode" required placeholder="IMP-003"></div>
+<div><label>الأصل</label><select id="imAsset" required></select></div>
+<div><label>تاريخ المراجعة</label><input id="imDate" type="date" required></div>
+<div><label>مؤشرات خارجية</label><input id="imExternal" placeholder="انخفاض سوق، تغير تقنية..."></div>
+<div><label>مؤشرات داخلية</label><input id="imInternal" placeholder="تلف، توقف، أداء أقل..."></div>
+<div><label>القيمة العادلة (ج)</label><input id="imFair" type="number" min="0" step="0.01"></div>
+<div><label>تكاليف الاستبعاد (ج)</label><input id="imDispCosts" type="number" min="0" step="0.01"></div>
+<div><label>التدفق النقدي السنوي المتوقع (ج)</label><input id="imCf" type="number" min="0" step="0.01"></div>
+<div><label>عدد السنوات</label><input id="imYears" type="number" min="1" max="30" step="1" value="3"></div>
+<div><label>معدل الخصم %</label><input id="imDiscount" type="number" min="0" max="100" step="0.01" value="10"></div>
+<div><label>مبلغ الاستبعاد النهائي (ج)</label><input id="imTerminal" type="number" min="0" step="0.01"></div>
+<div><label>المراجع</label><input id="imReviewer"></div>
+<div><label>القرار الإداري</label><input id="imDecision"></div>
+<div><label>الحالة</label><select id="imStatus"><option value="open">مفتوحة</option><option value="reviewed">تمت مراجعتها</option><option value="closed">مغلقة</option></select></div>
+<div><label>ملاحظة</label><input id="imNote"></div>
+<div><button class="primary" type="submit" style="width:100%">حفظ المراجعة</button></div>
+</div></form></section>
+
 <section class="card"><h2>فحوصات المطابقة — يجب أن تكون كلها 0.00</h2><div class="checks" id="checks"></div></section>
 
 <section class="card"><h2>طريقة الحساب والافتراضات</h2>
@@ -333,9 +437,13 @@ td.num,th.num{white-space:nowrap}
 <li><b>ربح أو خسارة الاستبعاد</b> = متحصلات الاستبعاد − القيمة الدفترية في تاريخ الاستبعاد.</li>
 <li><b>الانحراف</b> = الفعلي − الموازنة، ونسبته = الانحراف ÷ الموازنة.</li>
 <li><b>توقع نهاية العام</b> = الفعلي حتى تاريخه + موازنة الشهور المتبقية × (1 + نسبة تعديل السيناريو). موازنة الشهور المتبقية = متوسط الموازنة الشهري للبنود المعروضة × عدد الشهور المتبقية. هذا افتراض واضح يمكنك تعديله.</li>
-<li>أعد هذا التطبيق محاسب للاستخدام العملي. أنشئت نسخة الويب بمساعدة الذكاء الاصطناعي، وهذا ليس ادعاء خبرة في البرمجة. الإهلاك هنا محاسبي وليس لأغراض ضريبية، والتطبيق لا يقوم بإقفال شهري كامل. بيانات SAMPLE اختيارية وتجريبية ومكتوب عليها SAMPLE. الإصدار 3 — 29/12/2026.</p>
+<li><b>المكونات:</b> إهلاك متابعة خطي لكل مكون = تكلفته ÷ عمره، والمتبقي حتى الاستحقاق القادم. القيمة الدفترية المستبعدة عند الاستبدال معلومة متابعة، ولا تعدل سجل الأصل الأب.</li>
+<li><b>تحت التنفيذ:</b> المتبقي = التكلفة المجمعة − المرسملة − المشطوبة. فئات العمر: أقل من سنة، ومن سنة إلى سنتين، ومن سنتين إلى ثلاث، وأكثر من ثلاث سنوات من تاريخ البدء.</li>
+<li><b>طلبات الإنفاق:</b> فرق المعتمد = الفعلي − المعتمد، والموجب تجاوز يحتاج اعتمادا إضافيا. المعتمد شخص مختلف عن الطالب.</li>
+<li><b>الاضمحلال الإداري:</b> القابل للاسترداد = الأكبر بين القيمة العادلة ناقص تكاليف الاستبعاد والقيمة في الاستخدام المخصومة، والخسارة المؤشرة = الأكبر بين صفر والقيمة الدفترية ناقص القابل للاسترداد. تقدير إداري فقط لا يرحل.</li>
+<li>أعد هذا التطبيق محاسب للاستخدام العملي. أنشئت نسخة الويب بمساعدة الذكاء الاصطناعي، وهذا ليس ادعاء خبرة في البرمجة. الإهلاك هنا محاسبي وليس لأغراض ضريبية، والتطبيق لا يقوم بإقفال شهري كامل. بيانات SAMPLE اختيارية وتجريبية ومكتوب عليها SAMPLE. الإصدار 4 — 31/12/2026.</p>
 <p><a href="https://ahmedezzat72.github.io/" target="_blank" rel="noopener">https://ahmedezzat72.github.io/</a> · <a href="https://github.com/ahmedezzat72" target="_blank" rel="noopener">https://github.com/ahmedezzat72</a></p>
-<p>الإصدار 3 — 29/12/2026. بياناتك محفوظة في هذا المتصفح فقط ولا ترسل إلى أي خادم. نزل نسخة احتياطية JSON بانتظام واحتفظ بها.</p>
+<p>الإصدار 4 — 31/12/2026. بياناتك محفوظة في هذا المتصفح فقط ولا ترسل إلى أي خادم. نزل نسخة احتياطية JSON بانتظام واحتفظ بها.</p>
 </div></footer>
 
 <script>
@@ -391,7 +499,65 @@ function seedData(todayStr){
     if(verM!=null){a.lastVerified=addMonthsStr(todayStr,-verM);a.verifier="مسؤول جرد (SAMPLE)";}
     a.condition=["جيدة","جيدة","جيدة","متوسطة","جيدة","جيدة","جيدة","متوسطة","جيدة","تحتاج صيانة","جيدة","متوسطة"][i];});
   budgetLines.forEach(b=>{b.note=b.actual>b.budget?"سبب تجاوز تجريبي SAMPLE":"";});
-  return{version:3,mode:"sample",assets,budgetLines,
+  const components=[
+    {id:"CMP-001",code:"CMP-001",name:"محرك خط التعبئة (SAMPLE)",parentCode:"FA-001",type:"physical",
+     startDate:addMonthsStr(todayStr,-30),cost:120000,life:5,status:"active",replacedDate:"",
+     derecognisedNbv:0,newCost:0,note:"مكون تجريبي SAMPLE"},
+    {id:"CMP-002",code:"CMP-002",name:"عمرة مولد الكهرباء الكبرى (SAMPLE)",parentCode:"FA-009",type:"overhaul",
+     startDate:addMonthsStr(todayStr,-18),cost:60000,life:4,status:"active",replacedDate:"",
+     derecognisedNbv:0,newCost:0,note:"عمرة تجريبية SAMPLE"},
+    {id:"CMP-003",code:"CMP-003",name:"ضاغط التكييف القديم (SAMPLE)",parentCode:"FA-003",type:"physical",
+     startDate:addMonthsStr(todayStr,-60),cost:45000,life:6,status:"replaced",
+     replacedDate:addMonthsStr(todayStr,-6),derecognisedNbv:9000,newCost:58000,note:"استبدال تجريبي SAMPLE"},
+    {id:"CMP-004",code:"CMP-004",name:"ضاغط التكييف الجديد (SAMPLE)",parentCode:"FA-003",type:"physical",
+     startDate:addMonthsStr(todayStr,-6),cost:58000,life:6,status:"active",replacedDate:"",
+     derecognisedNbv:0,newCost:0,note:"مكون تجريبي SAMPLE"}];
+  const cwip=[
+    {id:"CWIP-001",code:"CWIP-001",name:"خط تعبئة جديد تحت التركيب (SAMPLE)",dept:"العمليات",
+     startDate:addMonthsStr(todayStr,-14),expectedDate:addMonthsStr(todayStr,2),budget:900000,
+     accumulatedCost:640000,capitalizedAmount:0,writtenOff:0,status:"in-progress",linkedAsset:"",
+     owner:"مسؤول مشروع (SAMPLE)",reason:"بانتظار تشغيل تجريبي",note:"مشروع تجريبي SAMPLE"},
+    {id:"CWIP-002",code:"CWIP-002",name:"تجهيز فرع جديد (SAMPLE)",dept:"المبيعات",
+     startDate:addMonthsStr(todayStr,-26),expectedDate:addMonthsStr(todayStr,-1),budget:500000,
+     accumulatedCost:480000,capitalizedAmount:420000,writtenOff:10000,status:"partially-capitalized",
+     linkedAsset:"FA-011",owner:"مسؤول مشروع (SAMPLE)",reason:"أعمال تشطيب متأخرة",note:"مشروع تجريبي SAMPLE"},
+    {id:"CWIP-003",code:"CWIP-003",name:"تركيب مولد الكهرباء (SAMPLE)",dept:"العمليات",
+     startDate:addMonthsStr(todayStr,-20),expectedDate:addMonthsStr(todayStr,-18),budget:300000,
+     accumulatedCost:300000,capitalizedAmount:300000,writtenOff:0,status:"capitalized",
+     linkedAsset:"FA-009",owner:"مسؤول مشروع (SAMPLE)",reason:"",note:"مشروع تجريبي SAMPLE"}];
+  const capex=[
+    {id:"CAP-001",code:"CAP-001",title:"استبدال وحدة تبريد (SAMPLE)",dept:"العمليات",
+     requestDate:addMonthsStr(todayStr,-3),neededDate:addMonthsStr(todayStr,1),
+     requester:"مدير العمليات (SAMPLE)",approver:"المدير المالي (SAMPLE)",estimated:350000,
+     approvedAmount:340000,actualSpend:0,budgeted:true,priority:"revenue-protection",
+     status:"approved",linkedAsset:"",note:"طلب تجريبي SAMPLE"},
+    {id:"CAP-002",code:"CAP-002",title:"نظام حضور إضافي (SAMPLE)",dept:"الإدارة",
+     requestDate:addMonthsStr(todayStr,-1),neededDate:addMonthsStr(todayStr,3),
+     requester:"مدير الإدارة (SAMPLE)",approver:"",estimated:180000,approvedAmount:0,
+     actualSpend:0,budgeted:false,priority:"experience",status:"pending",linkedAsset:"",
+     note:"طلب تجريبي SAMPLE غير مدرج في الموازنة"},
+    {id:"CAP-003",code:"CAP-003",title:"طابعة صناعية إضافية (SAMPLE)",dept:"المبيعات",
+     requestDate:addMonthsStr(todayStr,-8),neededDate:addMonthsStr(todayStr,-6),
+     requester:"مدير المبيعات (SAMPLE)",approver:"المدير المالي (SAMPLE)",estimated:220000,
+     approvedAmount:210000,actualSpend:235000,budgeted:true,priority:"growth",
+     status:"delivered",linkedAsset:"FA-011",note:"طلب تجريبي SAMPLE تجاوز المعتمد"},
+    {id:"CAP-004",code:"CAP-004",title:"أثاث إضافي (SAMPLE)",dept:"الإدارة",
+     requestDate:addMonthsStr(todayStr,-5),neededDate:addMonthsStr(todayStr,-4),
+     requester:"مدير الإدارة (SAMPLE)",approver:"المدير المالي (SAMPLE)",estimated:90000,
+     approvedAmount:0,actualSpend:0,budgeted:true,priority:"experience",status:"rejected",
+     linkedAsset:"",note:"طلب تجريبي SAMPLE مرفوض"}];
+  const impairment=[
+    {id:"IMP-001",code:"IMP-001",assetCode:"FA-003",reviewDate:addMonthsStr(todayStr,-1),
+     externalIndicators:"انخفاض أسعار وحدات مماثلة (SAMPLE)",internalIndicators:"أعطال متكررة (SAMPLE)",
+     fairValue:40000,disposalCosts:3000,annualCashFlow:12000,years:3,discountRate:10,
+     terminalAmount:5000,reviewer:"مراجع (SAMPLE)",decision:"متابعة إدارية (SAMPLE)",
+     status:"reviewed",note:"تقدير إداري تجريبي SAMPLE لا يرحل"},
+    {id:"IMP-002",code:"IMP-002",assetCode:"FA-009",reviewDate:addMonthsStr(todayStr,-1),
+     externalIndicators:"لا مؤشر خارجي واضح (SAMPLE)",internalIndicators:"فحص دوري (SAMPLE)",
+     fairValue:360000,disposalCosts:5000,annualCashFlow:60000,years:5,discountRate:10,
+     terminalAmount:25000,reviewer:"مراجع (SAMPLE)",decision:"لا خسارة مؤشرة (SAMPLE)",
+     status:"reviewed",note:"تقدير إداري تجريبي SAMPLE لا يرحل"}];
+  return{version:4,mode:"sample",assets,budgetLines,components,cwip,capex,impairment,
     scenarios:{conservative:6,base:0,optimistic:-4},remainingMonths:6,
     history:[{id:"H-SAMPLE-1",date:addMonthsStr(todayStr,-2),code:"FA-011",action:"نقل",
       fromDept:"الإدارة",toDept:"المبيعات",note:"نقل تجريبي SAMPLE"}],
@@ -546,7 +712,7 @@ function computeState(assets,budgetLines,asOfStr,scenarios,remainingMonths){
     scheduleTotalActive:sum(active,a=>a.method==="none"?a.openingAccum:a.depreciable),
     overBudget,fullyInUse:active.filter(a=>a.fullyDepreciated),lowNbvAssets:active.filter(a=>a.lowNbv)};
 }
-function zeroChecks(assets,budgetLines,asOfStr,scenarios,remainingMonths){
+function zeroChecks(assets,budgetLines,asOfStr,scenarios,remainingMonths,extras){
   const st=computeState(assets,budgetLines,asOfStr,scenarios,remainingMonths);
   const sumObj=o=>Object.values(o).reduce((s,v)=>s+v,0);
   const deptVar=st.byDeptBudget.reduce((s,d)=>s+(d.actual-d.budget),0);
@@ -562,12 +728,27 @@ function zeroChecks(assets,budgetLines,asOfStr,scenarios,remainingMonths){
     {label:"مطابقة حركة الأصول: أول الفترة + الإضافات − المستبعد − إهلاك الفترة − آخر الفترة",
       value:r2(registerMovement(assets,asOfStr.slice(0,4)+"-01-01",asOfStr).check)},
     {label:"متبقي الموازنة − (موازنة − فعلي − ملتزم به)",
-      value:r2(st.remaining-(st.budget-st.actual-st.committed))}
+      value:r2(st.remaining-(st.budget-st.actual-st.committed))},
+    {label:"مكونات نشطة: التكلفة − مجمع إهلاك المكونات − القيمة الدفترية للمكونات",
+      value:r2(extrasSummary(extras,assets,asOfStr).components.costActive
+        -extrasSummary(extras,assets,asOfStr).components.accumulatedActive
+        -extrasSummary(extras,assets,asOfStr).components.nbvActive)},
+    {label:"أعمال تحت التنفيذ: مجمعة − مرسملة − مشطوبة − متبقية",
+      value:r2(extrasSummary(extras,assets,asOfStr).cwip.accumulatedCost
+        -extrasSummary(extras,assets,asOfStr).cwip.capitalized
+        -extrasSummary(extras,assets,asOfStr).cwip.writtenOff
+        -extrasSummary(extras,assets,asOfStr).cwip.remaining)},
+    {label:"طلبات إنفاق: فعلي − معتمد − مجموع فروق الطلبات المعتمدة",
+      value:r2(extrasSummary(extras,assets,asOfStr).capex.rows
+          .filter(r=>r.approvedAmount>0).reduce((s2,r)=>s2+r.actualSpend-r.approvedAmount-r.variance,0))},
+    {label:"مراجعات اضمحلال: مؤشرة − أكبر صفر أو دفترية ناقص قابلة للاسترداد",
+      value:r2(extrasSummary(extras,assets,asOfStr).impairment.rows
+          .reduce((s2,r)=>s2+r.indicatedLoss-Math.max(0,r.carrying-r.recoverable),0))}
   ];
 }
 
 /* ===== v2 real-use: validation, import, backup, reports (pure) ===== */
-function emptyState(){return{version:3,mode:"empty",assets:[],budgetLines:[],
+function emptyState(){return{version:4,mode:"empty",assets:[],budgetLines:[],components:[],cwip:[],capex:[],impairment:[],
   scenarios:{conservative:6,base:0,optimistic:-4},remainingMonths:6,
   history:[],lockedMonths:[],forecastNote:""};}
 function normalizeState(saved){
@@ -577,6 +758,10 @@ function normalizeState(saved){
   st.budgetLines=saved.budgetLines.map(b=>Object.assign({note:"",committed:0},b,{committed:Number(b.committed)||0}));
   if(saved.scenarios)st.scenarios=Object.assign(st.scenarios,saved.scenarios);
   if(saved.remainingMonths!=null)st.remainingMonths=Number(saved.remainingMonths)||0;
+  st.components=(Array.isArray(saved.components)?saved.components:[]).map(normalizeComponent);
+  st.cwip=(Array.isArray(saved.cwip)?saved.cwip:[]).map(normalizeCwip);
+  st.capex=(Array.isArray(saved.capex)?saved.capex:[]).map(normalizeCapex);
+  st.impairment=(Array.isArray(saved.impairment)?saved.impairment:[]).map(normalizeImpairment);
   st.history=Array.isArray(saved.history)?saved.history:[];
   st.lockedMonths=Array.isArray(saved.lockedMonths)?saved.lockedMonths.filter(m=>/^\d{4}-\d{2}$/.test(m)):[];
   st.forecastNote=String(saved.forecastNote||"");
@@ -758,7 +943,53 @@ const HEADER_MAP={
   مجمعالإهلاكالافتتاحي:"openingAccum",تاريخالصيانة:"nextMaintenance",
   تاريخالشراءأوالتشغيل:"purchase",اسمإدارةالأصل:"dept",إدارةالأصل:"dept",
   القيمةالدفتريةالصافية:"nbvIgnore",مجمعالإهلاك:"accumIgnore",
-  القسطالسنوي:"annualIgnore",إهلاكسنوي:"annualIgnore"
+  القسطالسنوي:"annualIgnore",إهلاكسنوي:"annualIgnore",
+  componentcode:"compCode","كود المكون":"compCode",parentasset:"parentCode",parentcode:"parentCode",
+  "كود الأصل الأب":"parentCode","الأصل الأب":"parentCode",
+  componenttype:"compType","نوع المكون":"compType",
+  startdate:"startDate","تاريخ بدء المكون":"startDate","تاريخ البدء":"startDate","تاريخ بدء المشروع":"startDate",
+  componentlife:"compLife","عمر المكون":"compLife","عمر المكون سنوات":"compLife",
+  replaceddate:"replacedDate","تاريخ الاستبدال":"replacedDate",
+  derecognisednbv:"derecogNbv",derecognizednbv:"derecogNbv","القيمة الدفترية المستبعدة للمكون":"derecogNbv",
+  newcost:"newCost","التكلفة الجديدة":"newCost",
+  cwipcode:"cwipCode",projectcode:"cwipCode","كود المشروع":"cwipCode",
+  projectname:"projectName","اسم المشروع":"projectName",
+  accumulatedcost:"accumulatedCost","التكلفة المجمعة":"accumulatedCost",
+  capitalizedamount:"capitalizedAmount","المبلغ المرسمل":"capitalizedAmount",
+  writtenoff:"writtenOff","المشطوب":"writtenOff","المبلغ المشطوب":"writtenOff",
+  expectedreadydate:"expectedDate",expecteddate:"expectedDate","تاريخ الإتاحة المتوقع":"expectedDate",
+  owner:"owner","مالك المشروع":"owner","المسؤول عن المشروع":"owner",
+  reason:"reason","سبب التأخير":"reason",
+  linkedasset:"assetRef",assetref:"assetRef","الأصل المرتبط":"assetRef",
+  capexcode:"capexCode",requestcode:"capexCode","كود الطلب":"capexCode","كود طلب الإنفاق":"capexCode",
+  requesttitle:"title","عنوان الطلب":"title",title:"title",
+  requester:"requester","طالب الإنفاق":"requester","الطالب":"requester",
+  approver:"approver","المعتمد":"approver",
+  estimatedamount:"estimated",estimated:"estimated","المبلغ التقديري":"estimated",
+  approvedamount:"approvedAmount","المبلغ المعتمد":"approvedAmount",
+  actualspend:"actualSpend","الإنفاق الفعلي":"actualSpend",
+  budgeted:"budgeted","مدرج في الموازنة":"budgeted",
+  priority:"priority","الأولوية":"priority",
+  neededdate:"neededDate","تاريخ الحاجة":"neededDate",
+  requestdate:"requestDate","تاريخ الطلب":"requestDate",
+  impairmentcode:"impCode",reviewcode:"impCode","كود المراجعة":"impCode",
+  reviewdate:"reviewDate","تاريخ المراجعة":"reviewDate",
+  fairvalue:"fairValue","القيمة العادلة":"fairValue",
+  disposalcosts:"disposalCosts","تكاليف الاستبعاد":"disposalCosts",
+  annualcashflow:"annualCashFlow","التدفق النقدي السنوي":"annualCashFlow",
+  years:"years","عدد السنوات":"years",
+  discountrate:"discountRate","معدل الخصم":"discountRate",
+  terminalamount:"terminalAmount","مبلغ الاستبعاد النهائي":"terminalAmount",
+  externalindicators:"externalIndicators","مؤشرات خارجية":"externalIndicators",
+  internalindicators:"internalIndicators","مؤشرات داخلية":"internalIndicators",
+  reviewer:"reviewer","المراجع":"reviewer",
+  decision:"decision","القرار":"decision",
+  "مجمع إهلاك المكون":"ignore1","القيمة الدفترية للمكون":"ignore2",
+  "تاريخ الاستحقاق القادم":"ignore3","المتبقي تحت التنفيذ":"ignore4",
+  "فئة العمر":"ignore5","فرق المعتمد":"ignore6",
+  "القيمة الدفترية عند المراجعة":"ignore7","المبلغ القابل للاسترداد":"ignore8",
+  "الخسارة المؤشرة":"ignore9","القيمة في الاستخدام":"ignore10",
+  "القيمة العادلة ناقص تكاليف الاستبعاد":"ignore11"
 };
 function normalizeHeader(h){
   return arDigits(h).replace(/^\uFEFF/,"").trim().toLowerCase()
@@ -815,9 +1046,32 @@ function parseDisposalType(v){
   if(["writeoff","write-off","scrap","شطب","إعدام","تخريد"].includes(t))return"writeoff";
   return t;
 }
+function parseYesNo(v){const t=String(v==null?"":v).trim().toLowerCase();
+  return ["yes","true","1","نعم","مدرج"].includes(t);}
+function parseCompType(v){const t=String(v==null?"":v).trim().toLowerCase();
+  if(t.includes("عمرة")||t==="overhaul")return"overhaul";
+  if(t.includes("فحص")||t==="inspection")return"inspection";return"physical";}
+function parseCwipStatus(v){const t=String(v==null?"":v).trim().toLowerCase();
+  if(t.includes("جاهز")||t==="ready")return"ready";
+  if(t.includes("جزئيا")||t==="partially-capitalized")return"partially-capitalized";
+  if(t==="مرسمل"||t==="capitalized")return"capitalized";
+  if(t.includes("متوقف")||t==="suspended")return"suspended";return"in-progress";}
+function parseCapexStatus(v){const t=String(v==null?"":v).trim().toLowerCase();
+  if(t==="معتمد"||t==="approved")return"approved";
+  if(t.includes("تسليم")||t==="delivered")return"delivered";
+  if(t==="مرسمل"||t==="capitalized")return"capitalized";
+  if(t.includes("مرفوض")||t==="rejected")return"rejected";return"pending";}
+function parsePriority(v){const t=String(v==null?"":v).trim().toLowerCase();
+  if(t.includes("سلامة")||t==="safety")return"safety";
+  if(t.includes("نمو")||t==="growth")return"growth";
+  if(t.includes("تجربة")||t==="experience")return"experience";return"revenue-protection";}
+function parseImpStatus(v){const t=String(v==null?"":v).trim().toLowerCase();
+  if(t.includes("مراجعتها")||t==="reviewed")return"reviewed";
+  if(t.includes("مغلقة")||t==="closed")return"closed";return"open";}
 function importSheets(sheets,lockedMonths){
-  const assets=[],budgetLines=[],errors=[],warnings=[];
-  let foundAssets=false,foundBudget=false;
+  const assets=[],budgetLines=[],components=[],cwip=[],capex=[],impairment=[],errors=[],warnings=[];
+  let foundAssets=false,foundBudget=false,foundComponents=false,foundCwip=false,
+      foundCapex=false,foundImpairment=false;
   (sheets||[]).forEach((rows,si)=>{
     if(!rows||!rows.length)return;
     let map=null,headerRow=-1,bestScore=-1;
@@ -825,25 +1079,121 @@ function importSheets(sheets,lockedMonths){
       const m=mapHeaders(rows[hr]);
       const assetOk=m.code!=null&&m.cost!=null&&(m.purchase!=null||m.life!=null);
       const budgetOk=m.month!=null&&m.budget!=null;
-      if(!assetOk&&!budgetOk)continue;
+      const extraOk=m.compCode!=null||m.parentCode!=null||m.cwipCode!=null||
+        m.accumulatedCost!=null||m.capexCode!=null||m.requester!=null||
+        m.impCode!=null||m.fairValue!=null;
+      if(!assetOk&&!budgetOk&&!extraOk)continue;
       const score=Object.keys(m).length;
       if(score>bestScore){bestScore=score;map=m;headerRow=hr;}
     }
     if(!map){
       if(rows.length>1)warnings.push("ورقة "+(si+1)+
-        ": لم نتعرف فيها على عناوين أصول أو موازنة، فتخطيناها. تأكد أن صف العناوين فيه كود الأصل وتاريخ الشراء والتكلفة والعمر الإنتاجي، أو الإدارة والشهر والموازنة والفعلي.");
+        ": لم نتعرف فيها على عناوين أصول أو موازنة أو مكونات أو مشاريع أو طلبات إنفاق أو مراجعات اضمحلال، فتخطيناها.");
       return;
     }
     const hasAsset=map.code!=null&&map.cost!=null&&(map.purchase!=null||map.life!=null);
     const hasBudget=map.month!=null&&map.budget!=null;
+    const hasComp=map.compCode!=null||map.parentCode!=null;
+    const hasCwip=map.cwipCode!=null||map.accumulatedCost!=null;
+    const hasCapex=map.capexCode!=null||map.requester!=null;
+    const hasImp=map.impCode!=null||map.fairValue!=null;
     const get=(row,k)=>map[k]==null?"":row[map[k]];
     for(let r=headerRow+1;r<rows.length;r++){
       const row=rows[r],rowNo=r+1;
       if(!row.some(c=>String(c==null?"":c).trim()!==""))continue;
       const type=String(get(row,"type")||"").trim().toLowerCase();
-      const isBudget=type==="budget"||type==="موازنة"||(!type&&hasBudget&&!hasAsset);
-      const isAsset=type==="asset"||type==="أصل"||(!type&&hasAsset);
-      if(isBudget&&hasBudget){
+      const isComp=type==="component"||type.includes("مكون")||(!type&&hasComp&&!hasAsset);
+      const isCwip=type==="cwip"||type.includes("تحت التنفيذ")||type==="مشروع"||(!type&&hasCwip&&!hasAsset&&!hasComp);
+      const isCapex=type==="capex"||type.includes("طلب إنفاق")||type.includes("طلب انفاق")||(!type&&hasCapex&&!hasAsset&&!hasComp&&!hasCwip);
+      const isImp=type==="impairment"||type.includes("اضمحلال")||(!type&&hasImp&&!hasAsset&&!hasComp&&!hasCwip&&!hasCapex);
+      const isBudget=type==="budget"||type==="موازنة"||(!type&&hasBudget&&!hasAsset&&!hasComp&&!hasCwip&&!hasCapex&&!hasImp);
+      const isAsset=type==="asset"||type==="أصل"||(!type&&hasAsset&&!hasComp&&!hasCwip&&!hasCapex&&!hasImp);
+      const numOrErr=(k,label)=>{const raw=get(row,k);
+        if(String(raw==null?"":raw).trim()==="")return 0;
+        const n=parseNumLoose(raw);
+        if(n==null)throw new Error(label+" يجب أن يكون رقما");return n;};
+      try{
+      if(isComp){
+        foundComponents=true;
+        const c=normalizeComponent({id:String(get(row,"compCode")||get(row,"code")||"").trim(),
+          code:String(get(row,"compCode")||get(row,"code")||"").trim(),
+          name:String(get(row,"name")||"").trim(),
+          parentCode:String(get(row,"parentCode")||get(row,"assetRef")||"").trim(),
+          type:parseCompType(get(row,"compType")),
+          startDate:parseDateLoose(get(row,"startDate")),
+          cost:parseNumLoose(get(row,"cost")),life:parseNumLoose(get(row,"compLife"))||parseNumLoose(get(row,"life")),
+          status:(String(get(row,"status")||"").includes("استبدال")||String(get(row,"status")||"").toLowerCase()==="replaced")?"replaced":"active",
+          replacedDate:parseDateLoose(get(row,"replacedDate")),
+          derecognisedNbv:numOrErr("derecogNbv","القيمة الدفترية المستبعدة للمكون"),
+          newCost:numOrErr("newCost","التكلفة الجديدة"),
+          note:String(get(row,"note")||"").trim()});
+        if(c.cost==null||c.life==null){errors.push("ورقة "+(si+1)+" صف "+rowNo+": تكلفة المكون وعمره يجب أن يكونا رقمين");continue;}
+        const errs=validateComponent(c,components,null,null);
+        if(errs.length)errors.push("ورقة "+(si+1)+" صف "+rowNo+": "+errs.join("؛ "));
+        else components.push(c);
+      }else if(isCwip){
+        foundCwip=true;
+        const proj=normalizeCwip({id:String(get(row,"cwipCode")||get(row,"code")||"").trim(),
+          code:String(get(row,"cwipCode")||get(row,"code")||"").trim(),
+          name:String(get(row,"projectName")||get(row,"name")||"").trim(),
+          dept:String(get(row,"dept")||"").trim(),
+          startDate:parseDateLoose(get(row,"startDate")),
+          expectedDate:parseDateLoose(get(row,"expectedDate")),
+          budget:numOrErr("budget","موازنة المشروع"),
+          accumulatedCost:numOrErr("accumulatedCost","التكلفة المجمعة"),
+          capitalizedAmount:numOrErr("capitalizedAmount","المبلغ المرسمل"),
+          writtenOff:numOrErr("writtenOff","المبلغ المشطوب"),
+          status:parseCwipStatus(get(row,"status")),
+          linkedAsset:String(get(row,"assetRef")||"").trim(),
+          owner:String(get(row,"owner")||"").trim(),
+          reason:String(get(row,"reason")||"").trim(),
+          note:String(get(row,"note")||"").trim()});
+        const errs=validateCwip(proj,cwip,null);
+        if(errs.length)errors.push("ورقة "+(si+1)+" صف "+rowNo+": "+errs.join("؛ "));
+        else cwip.push(proj);
+      }else if(isCapex){
+        foundCapex=true;
+        const req=normalizeCapex({id:String(get(row,"capexCode")||get(row,"code")||"").trim(),
+          code:String(get(row,"capexCode")||get(row,"code")||"").trim(),
+          title:String(get(row,"title")||get(row,"name")||"").trim(),
+          dept:String(get(row,"dept")||"").trim(),
+          requestDate:parseDateLoose(get(row,"requestDate")),
+          neededDate:parseDateLoose(get(row,"neededDate")),
+          requester:String(get(row,"requester")||"").trim(),
+          approver:String(get(row,"approver")||"").trim(),
+          estimated:numOrErr("estimated","المبلغ التقديري"),
+          approvedAmount:numOrErr("approvedAmount","المبلغ المعتمد"),
+          actualSpend:numOrErr("actualSpend","الإنفاق الفعلي"),
+          budgeted:parseYesNo(get(row,"budgeted")),
+          priority:parsePriority(get(row,"priority")),
+          status:parseCapexStatus(get(row,"status")),
+          linkedAsset:String(get(row,"assetRef")||"").trim(),
+          note:String(get(row,"note")||"").trim()});
+        const errs=validateCapex(req,capex,null);
+        if(errs.length)errors.push("ورقة "+(si+1)+" صف "+rowNo+": "+errs.join("؛ "));
+        else capex.push(req);
+      }else if(isImp){
+        foundImpairment=true;
+        const rev=normalizeImpairment({id:String(get(row,"impCode")||get(row,"code")||"").trim(),
+          code:String(get(row,"impCode")||get(row,"code")||"").trim(),
+          assetCode:String(get(row,"assetRef")||get(row,"parentCode")||"").trim(),
+          reviewDate:parseDateLoose(get(row,"reviewDate")),
+          externalIndicators:String(get(row,"externalIndicators")||"").trim(),
+          internalIndicators:String(get(row,"internalIndicators")||"").trim(),
+          fairValue:numOrErr("fairValue","القيمة العادلة"),
+          disposalCosts:numOrErr("disposalCosts","تكاليف الاستبعاد"),
+          annualCashFlow:numOrErr("annualCashFlow","التدفق النقدي السنوي"),
+          years:numOrErr("years","عدد السنوات"),
+          discountRate:numOrErr("discountRate","معدل الخصم"),
+          terminalAmount:numOrErr("terminalAmount","مبلغ الاستبعاد النهائي"),
+          reviewer:String(get(row,"reviewer")||"").trim(),
+          decision:String(get(row,"decision")||"").trim(),
+          status:parseImpStatus(get(row,"status")),
+          note:String(get(row,"note")||"").trim()});
+        const errs=validateImpairment(rev,impairment,null,null);
+        if(errs.length)errors.push("ورقة "+(si+1)+" صف "+rowNo+": "+errs.join("؛ "));
+        else impairment.push(rev);
+      }else if(isBudget&&hasBudget){
         foundBudget=true;
         const b={id:"BL-IMP-"+si+"-"+rowNo,dept:String(get(row,"dept")||"").trim(),
           month:normalizeMonth(get(row,"month")),
@@ -903,9 +1253,11 @@ function importSheets(sheets,lockedMonths){
       }else{
         errors.push("ورقة "+(si+1)+" صف "+rowNo+": نوع الصف غير معروف أو عناوين الأعمدة ناقصة");
       }
+      }catch(err){errors.push("ورقة "+(si+1)+" صف "+rowNo+": "+err.message);}
     }
   });
-  return{assets,budgetLines,errors,warnings,foundAssets,foundBudget};
+  return{assets,budgetLines,components,cwip,capex,impairment,errors,warnings,
+    foundAssets,foundBudget,foundComponents,foundCwip,foundCapex,foundImpairment};
 }
 function csvCell(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}
 function combinedCsv(state){
@@ -913,23 +1265,59 @@ function combinedCsv(state){
     "life_years","status","disposal_date","proceeds","location","custodian","next_maintenance",
     "month","budget","actual","note","method","rate","available_date","opening_accum",
     "disposal_type","insurance_expiry","insurer","policy","last_verified","verifier",
-    "condition","committed"];
+    "condition","committed","parent_code","component_type","start_date","component_life",
+    "replaced_date","derecognised_nbv","new_cost","accumulated_cost","capitalized_amount",
+    "written_off","expected_date","owner","reason","requester","approver","estimated",
+    "approved_amount","actual_spend","budgeted","priority","needed_date","request_date",
+    "fair_value","disposal_costs","annual_cash_flow","years","discount_rate","terminal_amount",
+    "external_indicators","internal_indicators","reviewer","decision","linked_asset","review_date"];
   const rows=[head.join(",")];
+  const push=obj=>rows.push(head.map(h=>csvCell(obj[h]==null?"":obj[h])).join(","));
   (state.assets||[]).forEach(raw=>{const a=normalizeAsset(raw);
-    rows.push(["asset",a.code,a.name,a.dept,a.cat,fmtDateDMY(a.purchase),a.cost,
-    a.salvage,a.life,a.status,fmtDateDMY(a.disposal||""),a.proceeds||0,a.location||"",a.custodian||"",
-    fmtDateDMY(a.nextMaintenance||""),"","","","",a.method,a.rate||0,
-    fmtDateDMY(a.availableDate||a.purchase),
-    a.openingAccum||0,a.disposalType||"",fmtDateDMY(a.insuranceExpiry||""),a.insurer||"",a.policy||"",
-    fmtDateDMY(a.lastVerified||""),a.verifier||"",a.condition||"",""].map(csvCell).join(","));});
-  (state.budgetLines||[]).forEach(b=>rows.push(["budget","","",b.dept,"","","","","","","","","","","",
-    fmtMonthMY(b.month),b.budget,b.actual,b.note||"","","","","","","","","","","","",
-    Number(b.committed)||0].map(csvCell).join(",")));
+    push({type:"asset",code:a.code,name:a.name,department:a.dept,category:a.cat,
+      purchase_date:fmtDateDMY(a.purchase),cost:a.cost,salvage:a.salvage,life_years:a.life,
+      status:a.status,disposal_date:fmtDateDMY(a.disposal||""),proceeds:a.proceeds||0,
+      location:a.location||"",custodian:a.custodian||"",
+      next_maintenance:fmtDateDMY(a.nextMaintenance||""),method:a.method,rate:a.rate||0,
+      available_date:fmtDateDMY(a.availableDate||a.purchase),opening_accum:a.openingAccum||0,
+      disposal_type:a.disposalType||"",insurance_expiry:fmtDateDMY(a.insuranceExpiry||""),
+      insurer:a.insurer||"",policy:a.policy||"",last_verified:fmtDateDMY(a.lastVerified||""),
+      verifier:a.verifier||"",condition:a.condition||""});});
+  (state.budgetLines||[]).forEach(b=>push({type:"budget",department:b.dept,
+    month:fmtMonthMY(b.month),budget:b.budget,actual:b.actual,note:b.note||"",
+    committed:Number(b.committed)||0}));
+  (state.components||[]).forEach(raw=>{const c=normalizeComponent(raw);
+    push({type:"component",code:c.code,name:c.name,cost:c.cost,status:c.status,note:c.note,
+      parent_code:c.parentCode,component_type:c.type,start_date:fmtDateDMY(c.startDate),
+      component_life:c.life,replaced_date:fmtDateDMY(c.replacedDate||""),
+      derecognised_nbv:c.derecognisedNbv,new_cost:c.newCost});});
+  (state.cwip||[]).forEach(raw=>{const x=normalizeCwip(raw);
+    push({type:"cwip",code:x.code,name:x.name,department:x.dept,status:x.status,note:x.note,
+      budget:x.budget,start_date:fmtDateDMY(x.startDate),accumulated_cost:x.accumulatedCost,
+      capitalized_amount:x.capitalizedAmount,written_off:x.writtenOff,
+      expected_date:fmtDateDMY(x.expectedDate||""),owner:x.owner,reason:x.reason,
+      linked_asset:x.linkedAsset});});
+  (state.capex||[]).forEach(raw=>{const r=normalizeCapex(raw);
+    push({type:"capex",code:r.code,name:r.title,department:r.dept,status:r.status,note:r.note,
+      requester:r.requester,approver:r.approver,estimated:r.estimated,
+      approved_amount:r.approvedAmount,actual_spend:r.actualSpend,
+      budgeted:r.budgeted?"yes":"no",priority:r.priority,
+      needed_date:fmtDateDMY(r.neededDate||""),request_date:fmtDateDMY(r.requestDate),
+      linked_asset:r.linkedAsset});});
+  (state.impairment||[]).forEach(raw=>{const r=normalizeImpairment(raw);
+    push({type:"impairment",code:r.code,status:r.status,note:r.note,
+      fair_value:r.fairValue,disposal_costs:r.disposalCosts,
+      annual_cash_flow:r.annualCashFlow,years:r.years,discount_rate:r.discountRate,
+      terminal_amount:r.terminalAmount,external_indicators:r.externalIndicators,
+      internal_indicators:r.internalIndicators,reviewer:r.reviewer,decision:r.decision,
+      linked_asset:r.assetCode,review_date:fmtDateDMY(r.reviewDate)});});
   return rows.join("\n");
 }
 function makeBackup(state){
-  return{app:"fixed-assets-budget-forecast",version:3,exportedAt:new Date().toISOString(),
+  return{app:"fixed-assets-budget-forecast",version:4,exportedAt:new Date().toISOString(),
     mode:state.mode||"real",assets:state.assets||[],budgetLines:state.budgetLines||[],
+    components:state.components||[],cwip:state.cwip||[],capex:state.capex||[],
+    impairment:state.impairment||[],
     scenarios:state.scenarios,remainingMonths:state.remainingMonths,
     history:state.history||[],lockedMonths:state.lockedMonths||[],
     forecastNote:state.forecastNote||""};
@@ -938,7 +1326,7 @@ function validateBackup(data){
   if(!data||typeof data!=="object")return{ok:false,errors:["ملف النسخة الاحتياطية غير صالح."]};
   if(data.app!=="fixed-assets-budget-forecast")
     return{ok:false,errors:["هذا الملف ليس نسخة احتياطية من AssetLedger."]};
-  if(data.version!=null&&![1,2,3].includes(Number(data.version)))
+  if(data.version!=null&&![1,2,3,4].includes(Number(data.version)))
     return{ok:false,errors:["إصدار النسخة الاحتياطية غير مدعوم: "+data.version]};
   if(!Array.isArray(data.assets)||!Array.isArray(data.budgetLines))
     return{ok:false,errors:["النسخة لا تحتوي الأصول وبنود الموازنة."]};
@@ -967,8 +1355,26 @@ function validateBackup(data){
     if(h&&isValidDateStr(h.date)&&h.code&&h.action)history.push(h);
     else errors.push("سجل حركة "+(i+1)+" غير صالح");
   });
+  const components=[],cwip=[],capex=[],impairment=[];
+  (Array.isArray(data.components)?data.components:[]).forEach((raw,i)=>{
+    const c=normalizeComponent(raw);
+    const errs=validateComponent(c,components,assets,null);
+    if(errs.length)errors.push("مكون "+(i+1)+": "+errs.join("؛ "));else components.push(c);});
+  (Array.isArray(data.cwip)?data.cwip:[]).forEach((raw,i)=>{
+    const x=normalizeCwip(raw);
+    const errs=validateCwip(x,cwip,null);
+    if(errs.length)errors.push("مشروع تحت التنفيذ "+(i+1)+": "+errs.join("؛ "));else cwip.push(x);});
+  (Array.isArray(data.capex)?data.capex:[]).forEach((raw,i)=>{
+    const r=normalizeCapex(raw);
+    const errs=validateCapex(r,capex,null);
+    if(errs.length)errors.push("طلب إنفاق "+(i+1)+": "+errs.join("؛ "));else capex.push(r);});
+  (Array.isArray(data.impairment)?data.impairment:[]).forEach((raw,i)=>{
+    const r=normalizeImpairment(raw);
+    const errs=validateImpairment(r,impairment,assets,null);
+    if(errs.length)errors.push("مراجعة اضمحلال "+(i+1)+": "+errs.join("؛ "));else impairment.push(r);});
   const st=emptyState();
   st.assets=assets;st.budgetLines=budgetLines;st.lockedMonths=locked;st.history=history;
+  st.components=components;st.cwip=cwip;st.capex=capex;st.impairment=impairment;
   st.forecastNote=String(data.forecastNote||"");
   if(data.scenarios)st.scenarios=Object.assign(st.scenarios,data.scenarios);
   if(data.remainingMonths!=null)st.remainingMonths=Number(data.remainingMonths)||0;
@@ -1044,6 +1450,18 @@ function buildExcelXml(state,asOfStr){
     x.code,x.name,x.daysLeft,"ينتهي في "+fmtDateDMY(x.insuranceExpiry)+"، رقم الوثيقة "+x.policy]));
   verOver.forEach(x=>alerts.push(["جرد فعلي متأخر",x.code,x.name,"",
     x.neverVerified?"لم يتم جرده أبدا":"آخر جرد في "+fmtDateDMY(x.lastVerified)]));
+  extrasSummary(state,assets,asOfStr).components.dueSoon.forEach(c=>
+    alerts.push(["مكون يستحق الاستبدال أو العمرة قريبا",c.code,c.name,r2(c.nbv),
+      "يستحق في "+fmtDateDMY(c.nextDue)]));
+  extrasSummary(state,assets,asOfStr).cwip.overdue.forEach(x=>
+    alerts.push(["مشروع تحت التنفيذ متأخر",x.code,x.name,r2(x.remaining),
+      "كان متوقعا في "+fmtDateDMY(x.expectedDate)]));
+  extrasSummary(state,assets,asOfStr).capex.overApproved.forEach(r=>
+    alerts.push(["إنفاق تجاوز المبلغ المعتمد",r.code,r.title,r2(r.variance),
+      "يحتاج اعتمادا إضافيا"]));
+  extrasSummary(state,assets,asOfStr).impairment.withLoss.forEach(r=>
+    alerts.push(["خسارة اضمحلال مؤشرة إداريا لا ترحل",r.code,r.assetCode,
+      r2(r.indicatedLoss),"تقدير إداري فقط"]));
   const sheets=[
     {name:"ملخص",headers:["المؤشر","القيمة"],rows:[
       ["حتى تاريخ",excelDate(asOfStr)],["عدد الأصول النشطة",st.active.length],["عدد الأصول المستبعدة",st.disposed.length],
@@ -1056,6 +1474,10 @@ function buildExcelXml(state,asOfStr){
       ["التوقع المحافظ لنهاية العام",r2(st.forecast.conservative)],["التوقع الأساسي لنهاية العام",r2(st.forecast.base)],
       ["التوقع المتفائل لنهاية العام",r2(st.forecast.optimistic)],
       ["عدد تنبيهات التأمين",insAlerts.length],["عدد الأصول المتأخر جردها",verOver.length],
+      ["القيمة الدفترية للمكونات النشطة",r2(extrasSummary(state,assets,asOfStr).components.nbvActive)],
+      ["المتبقي تحت التنفيذ",r2(extrasSummary(state,assets,asOfStr).cwip.remaining)],
+      ["طلبات إنفاق معتمدة لم تسلم",r2(extrasSummary(state,assets,asOfStr).capex.approvedNotDelivered)],
+      ["خسارة اضمحلال مؤشرة إداريا لا ترحل",r2(extrasSummary(state,assets,asOfStr).impairment.indicatedLoss)],
       ["الشهور المقفلة",(state.lockedMonths||[]).map(fmtMonthMY).join("، ")],
       ["ملاحظة افتراضات التوقع",state.forecastNote||""]]},
     {name:"الأصول",headers:["الكود","اسم الأصل","الإدارة","التصنيف","الموقع","المسؤول عن العهدة","تاريخ الشراء",
@@ -1109,6 +1531,43 @@ function buildExcelXml(state,asOfStr){
         .concat(verOver.map(x=>["جرد فعلي متأخر",x.code,x.name,x.dept,
           (x.verifier+" "+x.condition).trim(),excelDate(x.lastVerified||""),
           x.neverVerified?"لم يتم جرده أبدا":"أكثر من 12 شهرا"]))},
+    {name:"المكونات والعمرات",headers:["النوع","كود المكون","الاسم","كود الأصل الأب","نوع المكون",
+      "تاريخ بدء المكون","التكلفة","عمر المكون","الحالة","تاريخ الاستبدال",
+      "القيمة الدفترية المستبعدة للمكون","التكلفة الجديدة","مجمع إهلاك المكون",
+      "القيمة الدفترية للمكون","تاريخ الاستحقاق القادم","ملاحظة"],
+      rows:(state.components||[]).map(raw=>{const c=componentCalc(raw,asOfStr);
+        return["component",c.code,c.name,c.parentCode,compTypeLabel(c.type),
+        excelDate(c.startDate),c.cost,c.life,c.status==="replaced"?"تم استبداله":"نشط",
+        excelDate(c.replacedDate||""),c.derecognisedNbv,c.newCost,r2(c.accumulated),
+        r2(c.nbv),excelDate(c.nextDue||""),c.note||""];})},
+    {name:"أعمال تحت التنفيذ",headers:["النوع","كود المشروع","اسم المشروع","الإدارة","تاريخ البدء",
+      "تاريخ الإتاحة المتوقع","الموازنة","التكلفة المجمعة","المبلغ المرسمل","المشطوب",
+      "المتبقي تحت التنفيذ","فئة العمر","الحالة","الأصل المرتبط","مالك المشروع","سبب التأخير","ملاحظة"],
+      rows:(state.cwip||[]).map(raw=>{const x=cwipCalc(raw,asOfStr);
+        return["cwip",x.code,x.name,x.dept,excelDate(x.startDate),
+        excelDate(x.expectedDate||""),x.budget,x.accumulatedCost,x.capitalizedAmount,
+        x.writtenOff,r2(x.remaining),x.bucket,cwipStatusLabel(x.status),x.linkedAsset||"",
+        x.owner||"",x.reason||"",x.note||""];})},
+    {name:"طلبات الإنفاق الرأسمالي",headers:["النوع","كود الطلب","الاسم","الإدارة","تاريخ الطلب",
+      "تاريخ الحاجة","طالب الإنفاق","المعتمد","المبلغ التقديري","المبلغ المعتمد",
+      "الإنفاق الفعلي","فرق المعتمد","مدرج في الموازنة","الأولوية","الحالة","الأصل المرتبط","ملاحظة"],
+      rows:(state.capex||[]).map(raw=>{const r=capexCalc(raw);
+        return["capex",r.code,r.title,r.dept,excelDate(r.requestDate),
+        excelDate(r.neededDate||""),r.requester,r.approver||"",r.estimated,
+        r.approvedAmount,r.actualSpend,r2(r.variance),r.budgeted?"نعم":"لا",
+        priorityLabel(r.priority),capexStatusLabel(r.status),r.linkedAsset||"",r.note||""];})},
+    {name:"مراجعات الاضمحلال",headers:["النوع","كود المراجعة","الأصل المرتبط","تاريخ المراجعة",
+      "مؤشرات خارجية","مؤشرات داخلية","القيمة العادلة","تكاليف الاستبعاد",
+      "القيمة العادلة ناقص تكاليف الاستبعاد","التدفق النقدي السنوي","عدد السنوات",
+      "معدل الخصم","مبلغ الاستبعاد النهائي","القيمة في الاستخدام",
+      "القيمة الدفترية عند المراجعة","المبلغ القابل للاسترداد","الخسارة المؤشرة",
+      "المراجع","القرار","الحالة","ملاحظة"],
+      rows:(state.impairment||[]).map(raw=>{const r=impairmentCalc(raw,assets,asOfStr);
+        return["impairment",r.code,r.assetCode,excelDate(r.reviewDate),
+        r.externalIndicators,r.internalIndicators,r.fairValue,r.disposalCosts,
+        r2(r.fvlcd),r.annualCashFlow,r.years,r.discountRate,r.terminalAmount,
+        r2(r.viu),r2(r.carrying),r2(r.recoverable),r2(r.indicatedLoss),
+        r.reviewer||"",r.decision||"",impStatusLabel(r.status),r.note||""];})},
     {name:"التنبيهات",headers:["النوع","المرجع","التفاصيل","القيمة","ملاحظة"],rows:alerts}
   ];
   let out='<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n'
@@ -1216,6 +1675,185 @@ function verificationOverdue(assets,asOfStr){
     .sort((x,y)=>(x.lastVerified||"").localeCompare(y.lastVerified||""));
 }
 
+/* ===== v4: components, CWIP, capex approval, impairment review (pure) ===== */
+function compTypeLabel(t){return{physical:"مكون مادي",overhaul:"عمرة كبرى",inspection:"فحص رئيسي"}[t]||"مكون مادي";}
+function cwipStatusLabel(s){return{"in-progress":"قيد التنفيذ",ready:"جاهز لم يرسمل",
+  "partially-capitalized":"مرسمل جزئيا",capitalized:"مرسمل",suspended:"متوقف"}[s]||"قيد التنفيذ";}
+function capexStatusLabel(s){return{pending:"قيد المراجعة",approved:"معتمد",delivered:"تم التسليم",
+  capitalized:"مرسمل",rejected:"مرفوض"}[s]||"قيد المراجعة";}
+function priorityLabel(p){return{safety:"سلامة وامتثال","revenue-protection":"حماية الإيراد",
+  growth:"نمو وخفض تكلفة",experience:"تحسين تجربة"}[p]||"حماية الإيراد";}
+function impStatusLabel(s){return{open:"مفتوحة",reviewed:"تمت مراجعتها",closed:"مغلقة"}[s]||"مفتوحة";}
+function normalizeComponent(c){const x=Object.assign({id:"",code:"",name:"",parentCode:"",type:"physical",
+  startDate:"",cost:0,life:1,status:"active",replacedDate:"",derecognisedNbv:0,newCost:0,note:""},c||{});
+  if(!["physical","overhaul","inspection"].includes(x.type))x.type="physical";
+  if(x.status!=="replaced")x.status="active";
+  x.cost=Number(x.cost)||0;x.life=Number(x.life)||0;
+  x.derecognisedNbv=Number(x.derecognisedNbv)||0;x.newCost=Number(x.newCost)||0;
+  if(!x.id)x.id=x.code;return x;}
+function componentCalc(raw,asOfStr){const c=normalizeComponent(raw);
+  const months=monthsElapsed(c.startDate,asOfStr);
+  const annual=c.life>0?c.cost/c.life:0;
+  let accumulated,nbv;
+  if(c.status==="replaced"){accumulated=Math.max(0,c.cost-c.derecognisedNbv);nbv=0;}
+  else{accumulated=Math.min(c.cost,annual*months/12);nbv=c.cost-accumulated;}
+  const nextDue=c.startDate?addMonthsStr(c.startDate,Math.round(c.life*12)):"";
+  const dueSoon=c.status==="active"&&nextDue&&nextDue<=addMonthsStr(asOfStr,6);
+  const overdue=c.status==="active"&&nextDue&&nextDue<asOfStr;
+  return Object.assign({},c,{months,annual,accumulated,nbv,nextDue,dueSoon,overdue});}
+function componentsSummary(list,asOfStr){const rows=(list||[]).map(c=>componentCalc(c,asOfStr));
+  const active=rows.filter(r=>r.status==="active"),replaced=rows.filter(r=>r.status==="replaced");
+  const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+  return{rows,active,replaced,costActive:sum(active,r=>r.cost),
+    accumulatedActive:sum(active,r=>r.accumulated),nbvActive:sum(active,r=>r.nbv),
+    derecognised:sum(replaced,r=>r.derecognisedNbv),newCost:sum(replaced,r=>r.newCost),
+    dueSoon:active.filter(r=>r.dueSoon)};}
+function validateComponent(raw,list,assets,selfId){const c=normalizeComponent(raw),e=[];
+  if(!String(c.code).trim())e.push("كود المكون مطلوب");
+  else if((list||[]).some(x=>x.id!==selfId&&String(x.code).trim().toLowerCase()===String(c.code).trim().toLowerCase()))
+    e.push("كود المكون مكرر: "+c.code);
+  if(!String(c.name).trim())e.push("اسم المكون مطلوب");
+  if(!String(c.parentCode).trim())e.push("كود الأصل الأب مطلوب");
+  else if(assets&&assets.length&&!assets.some(a=>String(a.code).trim().toLowerCase()===String(c.parentCode).trim().toLowerCase()))
+    e.push("الأصل الأب غير موجود في سجل الأصول: "+c.parentCode);
+  if(!isValidDateStr(c.startDate))e.push("تاريخ بدء المكون غير صالح");
+  if(!(c.cost>0))e.push("تكلفة المكون يجب أن تكون أكبر من صفر");
+  if(!(c.life>0)||c.life>60)e.push("عمر المكون يجب أن يكون أكبر من صفر وحتى 60 سنة");
+  if(c.status==="replaced"){
+    if(!isValidDateStr(c.replacedDate))e.push("تاريخ الاستبدال مطلوب للمكون المستبدل");
+    else if(isValidDateStr(c.startDate)&&c.replacedDate<c.startDate)e.push("تاريخ الاستبدال قبل تاريخ بدء المكون");
+    if(c.derecognisedNbv<0||c.derecognisedNbv>c.cost)
+      e.push("القيمة الدفترية المستبعدة للمكون يجب أن تكون بين صفر وتكلفته");
+    if(c.newCost<0)e.push("التكلفة الجديدة لا تكون سالبة");}
+  return e;}
+function normalizeCwip(p){const x=Object.assign({id:"",code:"",name:"",dept:"",startDate:"",
+  expectedDate:"",budget:0,accumulatedCost:0,capitalizedAmount:0,writtenOff:0,
+  status:"in-progress",linkedAsset:"",owner:"",reason:"",note:""},p||{});
+  if(!["in-progress","ready","partially-capitalized","capitalized","suspended"].includes(x.status))
+    x.status="in-progress";
+  ["budget","accumulatedCost","capitalizedAmount","writtenOff"].forEach(k=>x[k]=Number(x[k])||0);
+  if(!x.id)x.id=x.code;return x;}
+function cwipCalc(raw,asOfStr){const p=normalizeCwip(raw);
+  const remaining=p.accumulatedCost-p.capitalizedAmount-p.writtenOff;
+  const ageMonths=monthsElapsed(p.startDate,asOfStr);
+  const bucket=ageMonths<12?"أقل من سنة":ageMonths<24?"من سنة إلى سنتين":
+    ageMonths<36?"من سنتين إلى ثلاث سنوات":"أكثر من ثلاث سنوات";
+  const overdue=remaining>0.005&&p.expectedDate&&p.expectedDate<asOfStr;
+  const readyNotCapitalized=remaining>0.005&&p.status==="ready";
+  const budgetVariance=p.accumulatedCost-p.budget;
+  return Object.assign({},p,{remaining,ageMonths,bucket,overdue,readyNotCapitalized,budgetVariance});}
+function cwipSummary(list,asOfStr){const rows=(list||[]).map(p=>cwipCalc(p,asOfStr));
+  const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+  const buckets={};rows.forEach(r=>{buckets[r.bucket]=(buckets[r.bucket]||0)+Math.max(0,r.remaining);});
+  return{rows,budget:sum(rows,r=>r.budget),accumulatedCost:sum(rows,r=>r.accumulatedCost),
+    capitalized:sum(rows,r=>r.capitalizedAmount),writtenOff:sum(rows,r=>r.writtenOff),
+    remaining:sum(rows,r=>r.remaining),buckets,
+    overdue:rows.filter(r=>r.overdue),readyNotCapitalized:rows.filter(r=>r.readyNotCapitalized)};}
+function validateCwip(raw,list,selfId){const p=normalizeCwip(raw),e=[];
+  if(!String(p.code).trim())e.push("كود المشروع مطلوب");
+  else if((list||[]).some(x=>x.id!==selfId&&String(x.code).trim().toLowerCase()===String(p.code).trim().toLowerCase()))
+    e.push("كود المشروع مكرر: "+p.code);
+  if(!String(p.name).trim())e.push("اسم المشروع مطلوب");
+  if(!String(p.dept).trim())e.push("إدارة المشروع مطلوبة");
+  if(!isValidDateStr(p.startDate))e.push("تاريخ بدء المشروع غير صالح");
+  if(p.expectedDate&&!isValidDateStr(p.expectedDate))e.push("تاريخ الإتاحة المتوقع غير صالح");
+  else if(p.expectedDate&&isValidDateStr(p.startDate)&&p.expectedDate<p.startDate)
+    e.push("تاريخ الإتاحة المتوقع قبل تاريخ بدء المشروع");
+  ["budget","accumulatedCost","capitalizedAmount","writtenOff"].forEach(k=>{
+    if(p[k]<0)e.push("مبالغ المشروع لا تكون سالبة");});
+  if(p.capitalizedAmount+p.writtenOff>p.accumulatedCost+0.005)
+    e.push("المرسمل زائد المشطوب أكبر من التكلفة المجمعة");
+  if(p.status==="capitalized"&&p.accumulatedCost-p.capitalizedAmount-p.writtenOff>0.005)
+    e.push("المشروع المرسمل بالكامل يجب أن يكون متبقيه صفرا");
+  if(p.capitalizedAmount>0&&!String(p.linkedAsset).trim())
+    e.push("اكتب كود الأصل المرتبط عند وجود مبلغ مرسمل");
+  return e;}
+function normalizeCapex(r){const x=Object.assign({id:"",code:"",title:"",dept:"",requestDate:"",
+  neededDate:"",requester:"",approver:"",estimated:0,approvedAmount:0,actualSpend:0,
+  budgeted:true,priority:"revenue-protection",status:"pending",linkedAsset:"",note:""},r||{});
+  if(!["pending","approved","delivered","capitalized","rejected"].includes(x.status))x.status="pending";
+  if(!["safety","revenue-protection","growth","experience"].includes(x.priority))x.priority="revenue-protection";
+  ["estimated","approvedAmount","actualSpend"].forEach(k=>x[k]=Number(x[k])||0);
+  x.budgeted=x.budgeted===true||x.budgeted==="true"||x.budgeted==="نعم"||x.budgeted===1;
+  if(!x.id)x.id=x.code;return x;}
+function capexCalc(raw){const r=normalizeCapex(raw);
+  const variance=r.approvedAmount>0?r.actualSpend-r.approvedAmount:0;
+  const overApproved=r.approvedAmount>0&&r.actualSpend>r.approvedAmount+0.005;
+  const unbudgetedApproved=!r.budgeted&&["approved","delivered","capitalized"].includes(r.status);
+  return Object.assign({},r,{variance,overApproved,unbudgetedApproved});}
+function capexSummary(list){const rows=(list||[]).map(capexCalc);
+  const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+  const byStatus={};rows.forEach(r=>{byStatus[r.status]=(byStatus[r.status]||0)+1;});
+  return{rows,byStatus,estimated:sum(rows,r=>r.estimated),
+    approved:sum(rows,r=>r.approvedAmount),actual:sum(rows,r=>r.actualSpend),
+    approvedNotDelivered:sum(rows.filter(r=>r.status==="approved"),r=>r.approvedAmount),
+    pendingEstimated:sum(rows.filter(r=>r.status==="pending"),r=>r.estimated),
+    overApproved:rows.filter(r=>r.overApproved),
+    unbudgetedApproved:rows.filter(r=>r.unbudgetedApproved)};}
+function validateCapex(raw,list,selfId){const r=normalizeCapex(raw),e=[];
+  if(!String(r.code).trim())e.push("كود طلب الإنفاق مطلوب");
+  else if((list||[]).some(x=>x.id!==selfId&&String(x.code).trim().toLowerCase()===String(r.code).trim().toLowerCase()))
+    e.push("كود طلب الإنفاق مكرر: "+r.code);
+  if(!String(r.title).trim())e.push("عنوان طلب الإنفاق مطلوب");
+  if(!String(r.dept).trim())e.push("إدارة طلب الإنفاق مطلوبة");
+  if(!isValidDateStr(r.requestDate))e.push("تاريخ طلب الإنفاق غير صالح");
+  if(r.neededDate&&!isValidDateStr(r.neededDate))e.push("تاريخ الحاجة غير صالح");
+  if(!String(r.requester).trim())e.push("طالب الإنفاق مطلوب");
+  ["estimated","approvedAmount","actualSpend"].forEach(k=>{
+    if(r[k]<0)e.push("مبالغ طلب الإنفاق لا تكون سالبة");});
+  if(!(r.estimated>0))e.push("المبلغ التقديري يجب أن يكون أكبر من صفر");
+  if(["approved","delivered","capitalized"].includes(r.status)){
+    if(!String(r.approver).trim())e.push("المعتمد مطلوب للطلب المعتمد");
+    else if(String(r.approver).trim()===String(r.requester).trim())
+      e.push("المعتمد يجب أن يكون شخصا مختلفا عن طالب الإنفاق");
+    if(!(r.approvedAmount>0))e.push("المبلغ المعتمد يجب أن يكون أكبر من صفر للطلب المعتمد");}
+  return e;}
+function normalizeImpairment(r){const x=Object.assign({id:"",code:"",assetCode:"",reviewDate:"",
+  externalIndicators:"",internalIndicators:"",fairValue:0,disposalCosts:0,annualCashFlow:0,
+  years:1,discountRate:0,terminalAmount:0,reviewer:"",decision:"",status:"open",note:""},r||{});
+  if(!["open","reviewed","closed"].includes(x.status))x.status="open";
+  ["fairValue","disposalCosts","annualCashFlow","years","discountRate","terminalAmount"]
+    .forEach(k=>x[k]=Number(x[k])||0);
+  if(!x.id)x.id=x.code;return x;}
+function impairmentCalc(raw,assets,asOfStr){const r=normalizeImpairment(raw);
+  const asset=(assets||[]).find(a=>String(a.code).trim().toLowerCase()===String(r.assetCode).trim().toLowerCase());
+  const carrying=asset?assetCalc(asset,r.reviewDate||asOfStr).nbv:0;
+  const fvlcd=r.fairValue-r.disposalCosts;
+  const rate=r.discountRate/100,years=Math.max(0,Math.round(r.years));
+  let viu=0;for(let t=1;t<=years;t++)viu+=r.annualCashFlow/Math.pow(1+rate,t);
+  if(years>0)viu+=r.terminalAmount/Math.pow(1+rate,years);
+  const recoverable=Math.max(fvlcd,viu);
+  const indicatedLoss=Math.max(0,carrying-recoverable);
+  return Object.assign({},r,{assetName:asset?asset.name:"",carrying,fvlcd,viu,recoverable,
+    indicatedLoss,basis:fvlcd>=viu?"القيمة العادلة ناقص تكاليف الاستبعاد":"القيمة في الاستخدام"});}
+function impairmentSummary(list,assets,asOfStr){
+  const rows=(list||[]).map(r=>impairmentCalc(r,assets,asOfStr));
+  const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+  return{rows,carrying:sum(rows,r=>r.carrying),recoverable:sum(rows,r=>r.recoverable),
+    indicatedLoss:sum(rows,r=>r.indicatedLoss),
+    withLoss:rows.filter(r=>r.indicatedLoss>0.005)};}
+function validateImpairment(raw,list,assets,selfId){const r=normalizeImpairment(raw),e=[];
+  if(!String(r.code).trim())e.push("كود مراجعة الاضمحلال مطلوب");
+  else if((list||[]).some(x=>x.id!==selfId&&String(x.code).trim().toLowerCase()===String(r.code).trim().toLowerCase()))
+    e.push("كود مراجعة الاضمحلال مكرر: "+r.code);
+  if(!String(r.assetCode).trim())e.push("كود الأصل مطلوب في مراجعة الاضمحلال");
+  else if(assets&&assets.length&&!assets.some(a=>String(a.code).trim().toLowerCase()===String(r.assetCode).trim().toLowerCase()))
+    e.push("الأصل غير موجود في سجل الأصول: "+r.assetCode);
+  if(!isValidDateStr(r.reviewDate))e.push("تاريخ مراجعة الاضمحلال غير صالح");
+  if(!String(r.externalIndicators).trim()&&!String(r.internalIndicators).trim())
+    e.push("اكتب مؤشرا خارجيا أو داخليا واحدا على الأقل");
+  ["fairValue","disposalCosts","annualCashFlow","terminalAmount"].forEach(k=>{
+    if(r[k]<0)e.push("مبالغ مراجعة الاضمحلال لا تكون سالبة");});
+  if(r.disposalCosts>r.fairValue)e.push("تكاليف الاستبعاد أكبر من القيمة العادلة");
+  if(!(r.years>=1&&r.years<=30))e.push("عدد سنوات التدفق يجب أن يكون بين 1 و30");
+  if(r.discountRate<0||r.discountRate>100)e.push("معدل الخصم يجب أن يكون بين صفر و100");
+  return e;}
+function extrasSummary(extras,assets,asOfStr){extras=extras||{};
+  return{components:componentsSummary(extras.components||[],asOfStr),
+    cwip:cwipSummary(extras.cwip||[],asOfStr),
+    capex:capexSummary(extras.capex||[]),
+    impairment:impairmentSummary(extras.impairment||[],assets||[],asOfStr)};}
+
 /*PURE_END*/
 
 const LS_KEY="assetledger-sample-v1";
@@ -1243,6 +1881,16 @@ function filtered(){
   const lines=state.budgetLines.filter(b=>(!dept||b.dept===dept)&&(!mo||b.month===mo)&&(!q||b.dept.includes(q)));
   return{assets,lines};
 }
+function filteredExtras(){
+  const q=$("fSearch").value.trim(),dept=$("fDept").value;
+  const deptOfCode=code=>{const a=state.assets.find(x=>x.code===code);return a?a.dept:"";};
+  const match=(d,text)=>(!dept||d===dept)&&(!q||text.includes(q));
+  return{
+    components:(state.components||[]).filter(c=>match(deptOfCode(c.parentCode),c.code+" "+c.name+" "+c.parentCode)),
+    cwip:(state.cwip||[]).filter(x=>match(x.dept,x.code+" "+x.name+" "+x.dept)),
+    capex:(state.capex||[]).filter(r=>match(r.dept,r.code+" "+r.title+" "+r.dept)),
+    impairment:(state.impairment||[]).filter(r=>match(deptOfCode(r.assetCode),r.code+" "+r.assetCode))};
+}
 function bars(el,items,colorFn){
   const max=Math.max(1,...items.map(i=>Math.abs(i.value)));
   el.innerHTML=items.length?items.map(i=>`<div class="bar-row"><span>${esc(i.label)}</span>
@@ -1250,7 +1898,7 @@ function bars(el,items,colorFn){
     <span class="num">${fmt(i.value)}</span></div>`).join(""):'<p class="note">لا بيانات مطابقة للفلاتر.</p>';
 }
 function render(){
-  fillSelect($("fDept"),uniq(state.assets.map(a=>a.dept).concat(state.budgetLines.map(b=>b.dept))),true);
+  fillSelect($("fDept"),uniq(state.assets.map(a=>a.dept).concat(state.budgetLines.map(b=>b.dept)).concat((state.cwip||[]).map(x=>x.dept)).concat((state.capex||[]).map(r=>r.dept))),true);
   fillSelect($("fCat"),uniq(state.assets.map(a=>a.cat)),true);
   {const fM=$("fMonth"),curM=fM.value;
     fM.innerHTML=fM.options[0].outerHTML+uniq(state.budgetLines.map(b=>b.month))
@@ -1269,6 +1917,8 @@ function render(){
   const{assets,lines}=filtered();
   const asOf=$("fAsOf").value||todayStr;
   const st=computeState(assets,lines,asOf,state.scenarios,state.remainingMonths);
+  const extras=filteredExtras();
+  const exSum=extrasSummary(extras,state.assets,asOf);
   const kpis=[
     ["التكلفة الإجمالية للأصول النشطة",st.gross,st.active.length+" أصل نشط"],
     ["مجمع الإهلاك",st.accumulated,"لا يزيد على المبلغ القابل للإهلاك"],
@@ -1282,6 +1932,10 @@ function render(){
     ["الانحراف",st.variance,st.variancePct.toFixed(2)+"% من الموازنة"],
     ["توقع نهاية العام (السيناريو الأساسي)",st.forecast.base,"متبقي "+st.remainingMonths+" شهر"]
   ];
+  kpis.push(["القيمة الدفترية للمكونات النشطة",exSum.components.nbvActive,exSum.components.active.length+" مكون نشط"],
+    ["المتبقي تحت التنفيذ CWIP",exSum.cwip.remaining,exSum.cwip.rows.length+" مشروع"],
+    ["طلبات إنفاق معتمدة لم تسلم",exSum.capex.approvedNotDelivered,exSum.capex.rows.length+" طلب"],
+    ["خسارة اضمحلال مؤشرة إداريا",exSum.impairment.indicatedLoss,"تقدير لا يرحل"]);
   $("kpis").innerHTML=kpis.map((k,i)=>`<div class="kpi ${i%2?"brass":""}"><div class="t">${k[0]}</div>
     <div class="v ${i===9||i===4?(k[1]>0&&i===9?"neg":k[1]<0?"neg":"pos"):""}">${fmt(k[1])} ج</div><div class="s">${esc(k[2])}</div></div>`).join("");
   const alerts=[];
@@ -1294,6 +1948,18 @@ function render(){
   verificationOverdue(assets,asOf).forEach(x=>alerts.push({c:"",
     t:"جرد فعلي متأخر: "+x.code+" "+x.name+" — "+
       (x.neverVerified?"لم يتم جرده أبدا.":"آخر جرد في "+fmtDateDMY(x.lastVerified)+".")}));
+  exSum.components.dueSoon.forEach(c=>alerts.push({c:c.overdue?"red":"",
+    t:"مكون يستحق الاستبدال أو العمرة قريبا: "+c.code+" "+c.name+" — يستحق في "+fmtDateDMY(c.nextDue)+"."}));
+  exSum.cwip.overdue.forEach(x=>alerts.push({c:"red",
+    t:"مشروع تحت التنفيذ متأخر: "+x.code+" "+x.name+" — متبقي "+fmt(x.remaining)+" ج وكان متوقعا في "+fmtDateDMY(x.expectedDate)+"."}));
+  exSum.cwip.readyNotCapitalized.forEach(x=>alerts.push({c:"red",
+    t:"مشروع جاهز لم يرسمل: "+x.code+" "+x.name+" — متبقي "+fmt(x.remaining)+" ج. رسمله إلى أصل وابدأ إهلاكه."}));
+  exSum.capex.overApproved.forEach(r=>alerts.push({c:"red",
+    t:"إنفاق تجاوز المبلغ المعتمد: "+r.code+" "+r.title+" بفارق "+fmt(r.variance)+" ج. يحتاج اعتمادا إضافيا."}));
+  exSum.capex.unbudgetedApproved.forEach(r=>alerts.push({c:"",
+    t:"طلب إنفاق غير مدرج في الموازنة واعتمد: "+r.code+" "+r.title+" — تأكد من مصدر التمويل."}));
+  exSum.impairment.withLoss.forEach(r=>alerts.push({c:"",
+    t:"خسارة اضمحلال مؤشرة إداريا لا ترحل: "+r.code+" على الأصل "+r.assetCode+" بمبلغ "+fmt(r.indicatedLoss)+" ج."}));
   if(!alerts.length)alerts.push({c:"green",t:"لا توجد تنبيهات ضمن عوامل التصفية الحالية: لا تجاوز للموازنة، ولا أصول مستهلكة بالكامل ما زالت في الخدمة، ولا تأمين أو جرد متأخر."});
   $("alerts").innerHTML=alerts.map(a=>`<div class="alert ${a.c}">${esc(a.t)}</div>`).join("");
   bars($("chartNbv"),Object.keys(st.nbvByDept).sort().map(d=>({label:d,value:st.nbvByDept[d]})));
@@ -1344,7 +2010,7 @@ function render(){
     <button class="small no-print" data-lock-month="${esc(b.month)}">${isMonthLocked(state.lockedMonths,b.month)?"فك القفل":"قفل الشهر"}</button></td>
     <td class="no-print"><button class="small" data-edit-budget="${esc(b.id)}">تعديل</button>
     <button class="small danger" data-del-budget="${esc(b.id)}">حذف</button></td></tr>`;}).join("")||'<tr><td colspan="12">لا بنود مطابقة. أضف بندا من النموذج أسفل الجدول أو استورد Excel / CSV.</td></tr>';
-  $("checks").innerHTML=zeroChecks(assets,lines,asOf,state.scenarios,state.remainingMonths)
+  $("checks").innerHTML=zeroChecks(assets,lines,asOf,state.scenarios,state.remainingMonths,extras)
     .map((c,i)=>`<div class="check"><div>${i+1}. ${esc(c.label)}</div><div class="v num">${fmt(c.value)}</div></div>`).join("");
   const due=replacementDue(assets,asOf);
   document.querySelector("#replacementTable tbody").innerHTML=due.map(d=>`<tr>
@@ -1392,6 +2058,61 @@ function render(){
     <td class="num">${esc(x.lastVerified?fmtDateDMY(x.lastVerified):"لم يتم جرده أبدا")}</td>
     <td>${esc(x.verifier||"—")}</td><td>${esc(x.condition||"—")}</td></tr>`).join("")
     ||'<tr><td colspan="6">كل الأصول النشطة مجردة خلال آخر 12 شهرا ضمن الفلاتر الحالية.</td></tr>';
+  const assetOpts=state.assets.map(a=>`<option value="${esc(a.code)}">${esc(a.code)} — ${esc(a.name)}</option>`).join("");
+  [["cpParent"],["imAsset"]].forEach(([id])=>{const el=$(id),cur=el.value;
+    el.innerHTML=assetOpts;if(cur)el.value=cur;});
+  document.querySelector("#componentTable tbody").innerHTML=exSum.components.rows.map(c=>`<tr>
+    <td>${esc(c.code)}</td><td>${esc(c.name)}</td><td>${esc(c.parentCode)}</td><td>${esc(compTypeLabel(c.type))}</td>
+    <td class="num">${esc(fmtDateDMY(c.startDate))}</td><td class="num">${fmt(c.cost)}</td><td class="num">${c.life}</td>
+    <td class="num">${fmt(c.accumulated)}</td><td class="num"><b>${fmt(c.nbv)}</b></td>
+    <td class="num">${esc(fmtDateDMY(c.nextDue))}</td>
+    <td><span class="pill ${c.status==="replaced"?"disposed":c.dueSoon?"over":"under"}">${c.status==="replaced"?"تم استبداله":c.overdue?"مستحق":"نشط"}</span></td>
+    <td class="num">${c.status==="replaced"?fmt(c.derecognisedNbv):"—"}</td>
+    <td class="num">${c.status==="replaced"?fmt(c.newCost):"—"}</td>
+    <td class="no-print"><button class="small" data-edit-component="${esc(c.id)}">تعديل</button>
+    <button class="small danger" data-del-component="${esc(c.id)}">حذف</button></td></tr>`).join("")
+    ||'<tr><td colspan="14">لا مكونات مطابقة. أضف مكونا من النموذج أسفل الجدول.</td></tr>';
+  $("compSummary").textContent=`ملخص المكونات: نشطة ${exSum.components.active.length} بتكلفة ${fmt(exSum.components.costActive)} ج وقيمة دفترية ${fmt(exSum.components.nbvActive)} ج، ومستبدلة ${exSum.components.replaced.length} بقيمة دفترية مستبعدة ${fmt(exSum.components.derecognised)} ج وتكلفة جديدة ${fmt(exSum.components.newCost)} ج، ومستحقة خلال ستة شهور ${exSum.components.dueSoon.length}.`;
+  document.querySelector("#cwipTable tbody").innerHTML=exSum.cwip.rows.map(x=>`<tr>
+    <td>${esc(x.code)}</td><td>${esc(x.name)}</td><td>${esc(x.dept)}</td>
+    <td class="num">${esc(fmtDateDMY(x.startDate))}</td><td class="num">${esc(fmtDateDMY(x.expectedDate||"")||"—")}</td>
+    <td class="num">${fmt(x.budget)}</td><td class="num">${fmt(x.accumulatedCost)}</td>
+    <td class="num">${fmt(x.capitalizedAmount)}</td><td class="num">${fmt(x.writtenOff)}</td>
+    <td class="num"><b>${fmt(x.remaining)}</b></td><td>${esc(x.bucket)}</td>
+    <td><span class="pill ${x.overdue||x.readyNotCapitalized?"over":"under"}">${esc(cwipStatusLabel(x.status))}</span></td>
+    <td>${esc(x.linkedAsset||"—")}</td><td>${esc(x.owner||"—")}</td><td>${esc(x.reason||"—")}</td>
+    <td class="no-print"><button class="small" data-edit-cwip="${esc(x.id)}">تعديل</button>
+    <button class="small danger" data-del-cwip="${esc(x.id)}">حذف</button></td></tr>`).join("")
+    ||'<tr><td colspan="16">لا مشاريع تحت التنفيذ مطابقة. أضف مشروعا من النموذج أسفل الجدول.</td></tr>';
+  $("cwipSummary").textContent=`ملخص تحت التنفيذ: مجمعة ${fmt(exSum.cwip.accumulatedCost)} ج، مرسملة ${fmt(exSum.cwip.capitalized)} ج، مشطوبة ${fmt(exSum.cwip.writtenOff)} ج، متبقية ${fmt(exSum.cwip.remaining)} ج. الأعمار: `+
+    Object.keys(exSum.cwip.buckets).map(k=>k+" "+fmt(exSum.cwip.buckets[k])+" ج").join("، ")+".";
+  document.querySelector("#capexTable tbody").innerHTML=exSum.capex.rows.map(r=>`<tr>
+    <td>${esc(r.code)}</td><td>${esc(r.title)}</td><td>${esc(r.dept)}</td>
+    <td class="num">${esc(fmtDateDMY(r.requestDate))}</td><td class="num">${esc(fmtDateDMY(r.neededDate||"")||"—")}</td>
+    <td>${esc(r.requester)}</td><td>${esc(r.approver||"—")}</td>
+    <td class="num">${fmt(r.estimated)}</td><td class="num">${fmt(r.approvedAmount)}</td>
+    <td class="num">${fmt(r.actualSpend)}</td>
+    <td class="num ${r.overApproved?"neg":"pos"}">${r.approvedAmount?fmt(r.variance):"—"}</td>
+    <td>${r.budgeted?"نعم":"لا"}</td><td>${esc(priorityLabel(r.priority))}</td>
+    <td><span class="pill ${r.status==="rejected"?"over":"under"}">${esc(capexStatusLabel(r.status))}</span></td>
+    <td class="no-print"><button class="small" data-edit-capex="${esc(r.id)}">تعديل</button>
+    <button class="small danger" data-del-capex="${esc(r.id)}">حذف</button></td></tr>`).join("")
+    ||'<tr><td colspan="15">لا طلبات إنفاق مطابقة. أضف طلبا من النموذج أسفل الجدول.</td></tr>';
+  $("capexSummary").textContent=`ملخص طلبات الإنفاق: تقديري ${fmt(exSum.capex.estimated)} ج، معتمد ${fmt(exSum.capex.approved)} ج، فعلي ${fmt(exSum.capex.actual)} ج، معتمد لم يسلم ${fmt(exSum.capex.approvedNotDelivered)} ج، قيد المراجعة بتقديري ${fmt(exSum.capex.pendingEstimated)} ج.`;
+  document.querySelector("#impairmentTable tbody").innerHTML=exSum.impairment.rows.map(r=>`<tr>
+    <td>${esc(r.code)}</td><td>${esc(r.assetCode)} ${esc(r.assetName)}</td>
+    <td class="num">${esc(fmtDateDMY(r.reviewDate))}</td>
+    <td>${esc([r.externalIndicators,r.internalIndicators].filter(Boolean).join("؛ "))}</td>
+    <td class="num">${fmt(r.carrying)}</td><td class="num">${fmt(r.fvlcd)}</td>
+    <td class="num">${fmt(r.viu)}</td><td class="num"><b>${fmt(r.recoverable)}</b></td>
+    <td class="num ${r.indicatedLoss>0?"neg":"pos"}">${fmt(r.indicatedLoss)}</td>
+    <td>${esc(r.basis)}</td><td>${esc(r.reviewer||"—")}</td><td>${esc(r.decision||"—")}</td>
+    <td><span class="pill under">${esc(impStatusLabel(r.status))}</span></td>
+    <td class="no-print"><button class="small" data-edit-impairment="${esc(r.id)}">تعديل</button>
+    <button class="small danger" data-del-impairment="${esc(r.id)}">حذف</button></td></tr>`).join("")
+    ||'<tr><td colspan="14">لا مراجعات اضمحلال مطابقة. أضف مراجعة من النموذج أسفل الجدول.</td></tr>';
+  $("impSummary").textContent=`ملخص المراجعات الإدارية: قيمة دفترية ${fmt(exSum.impairment.carrying)} ج، قابل للاسترداد ${fmt(exSum.impairment.recoverable)} ج، خسارة مؤشرة ${fmt(exSum.impairment.indicatedLoss)} ج. تقدير إداري فقط لا يرحل ولا يغير القيمة الدفترية.`;
+
   save();
 }
 ["fSearch","fDept","fCat","fStatus","fMonth","fAsOf"].forEach(id=>$(id).addEventListener("input",render));
@@ -1432,6 +2153,59 @@ $("budgetForm").addEventListener("submit",e=>{e.preventDefault();
   if(i>=0)state.budgetLines[i]=b;else state.budgetLines.push(b);
   if(state.mode==="empty")state.mode="real";
   e.target.reset();$("bId").value="";render();ioMsg("تم حفظ بند موازنة "+b.dept+" لشهر "+fmtMonthMY(b.month)+" ✓");});
+
+function upsert(list,item){const i=list.findIndex(x=>x.id===item.id);
+  if(i>=0)list[i]=item;else list.push(item);
+  if(state.mode==="empty")state.mode="real";}
+$("componentForm").addEventListener("submit",e=>{e.preventDefault();
+  const c=normalizeComponent({id:$("cpId").value||$("cpCode").value.trim(),
+    code:$("cpCode").value.trim(),name:$("cpName").value.trim(),parentCode:$("cpParent").value,
+    type:$("cpType").value,startDate:$("cpStart").value,cost:Number($("cpCost").value)||0,
+    life:Number($("cpLife").value)||0,status:$("cpStatus").value,replacedDate:$("cpReplaced").value,
+    derecognisedNbv:Number($("cpDerecog").value)||0,newCost:Number($("cpNewCost").value)||0,
+    note:$("cpNote").value.trim()});
+  const errs=validateComponent(c,state.components,state.assets,$("cpId").value||null);
+  if(errs.length){ioMsg("لم يتم حفظ المكون: "+errs.join("؛ "),true);return;}
+  upsert(state.components,c);e.target.reset();$("cpId").value="";render();
+  ioMsg("تم حفظ المكون "+c.code+" ✓");});
+$("cwipForm").addEventListener("submit",e=>{e.preventDefault();
+  const x=normalizeCwip({id:$("cwId").value||$("cwCode").value.trim(),
+    code:$("cwCode").value.trim(),name:$("cwName").value.trim(),dept:$("cwDept").value.trim(),
+    startDate:$("cwStart").value,expectedDate:$("cwExpected").value,
+    budget:Number($("cwBudget").value)||0,accumulatedCost:Number($("cwAccum").value)||0,
+    capitalizedAmount:Number($("cwCap").value)||0,writtenOff:Number($("cwWo").value)||0,
+    status:$("cwStatus").value,linkedAsset:$("cwAsset").value.trim(),
+    owner:$("cwOwner").value.trim(),reason:$("cwReason").value.trim(),note:$("cwNote").value.trim()});
+  const errs=validateCwip(x,state.cwip,$("cwId").value||null);
+  if(errs.length){ioMsg("لم يتم حفظ المشروع: "+errs.join("؛ "),true);return;}
+  upsert(state.cwip,x);e.target.reset();$("cwId").value="";render();
+  ioMsg("تم حفظ المشروع "+x.code+" ✓");});
+$("capexForm").addEventListener("submit",e=>{e.preventDefault();
+  const r=normalizeCapex({id:$("cxId").value||$("cxCode").value.trim(),
+    code:$("cxCode").value.trim(),title:$("cxTitle").value.trim(),dept:$("cxDept").value.trim(),
+    requestDate:$("cxRequestDate").value,neededDate:$("cxNeeded").value,
+    requester:$("cxRequester").value.trim(),approver:$("cxApprover").value.trim(),
+    estimated:Number($("cxEst").value)||0,approvedAmount:Number($("cxApproved").value)||0,
+    actualSpend:Number($("cxActual").value)||0,budgeted:$("cxBudgeted").value==="yes",
+    priority:$("cxPriority").value,status:$("cxStatus").value,
+    linkedAsset:$("cxAsset").value.trim(),note:$("cxNote").value.trim()});
+  const errs=validateCapex(r,state.capex,$("cxId").value||null);
+  if(errs.length){ioMsg("لم يتم حفظ طلب الإنفاق: "+errs.join("؛ "),true);return;}
+  upsert(state.capex,r);e.target.reset();$("cxId").value="";render();
+  ioMsg("تم حفظ طلب الإنفاق "+r.code+" ✓");});
+$("impairmentForm").addEventListener("submit",e=>{e.preventDefault();
+  const r=normalizeImpairment({id:$("imId").value||$("imCode").value.trim(),
+    code:$("imCode").value.trim(),assetCode:$("imAsset").value,reviewDate:$("imDate").value,
+    externalIndicators:$("imExternal").value.trim(),internalIndicators:$("imInternal").value.trim(),
+    fairValue:Number($("imFair").value)||0,disposalCosts:Number($("imDispCosts").value)||0,
+    annualCashFlow:Number($("imCf").value)||0,years:Number($("imYears").value)||0,
+    discountRate:Number($("imDiscount").value)||0,terminalAmount:Number($("imTerminal").value)||0,
+    reviewer:$("imReviewer").value.trim(),decision:$("imDecision").value.trim(),
+    status:$("imStatus").value,note:$("imNote").value.trim()});
+  const errs=validateImpairment(r,state.impairment,state.assets,$("imId").value||null);
+  if(errs.length){ioMsg("لم يتم حفظ المراجعة: "+errs.join("؛ "),true);return;}
+  upsert(state.impairment,r);e.target.reset();$("imId").value="";render();
+  ioMsg("تم حفظ مراجعة الاضمحلال الإدارية "+r.code+" ✓");});
 document.addEventListener("click",e=>{
   const ea=e.target.closest("[data-edit-asset]"),da=e.target.closest("[data-del-asset]"),
         eb=e.target.closest("[data-edit-budget]"),db=e.target.closest("[data-del-budget]");
@@ -1447,6 +2221,50 @@ document.addEventListener("click",e=>{
   if(db){const b=state.budgetLines.find(x=>x.id===db.dataset.delBudget);
     if(b&&isMonthLocked(state.lockedMonths,b.month)){ioMsg("شهر "+fmtMonthMY(b.month)+" مقفل. فك القفل أولا قبل الحذف.",true);return;}
     if(confirm("هل تريد حذف بند الموازنة هذا؟ لا يمكن التراجع عن الحذف.")){state.budgetLines=state.budgetLines.filter(x=>x.id!==db.dataset.delBudget);render();}}
+
+  const delMap=[["delComponent","components","المكون"],["delCwip","cwip","المشروع"],
+    ["delCapex","capex","طلب الإنفاق"],["delImpairment","impairment","المراجعة"]];
+  for(const [key,listKey,label] of delMap){
+    const btn=e.target.closest("[data-"+key.replace(/([A-Z])/g,"-$1").toLowerCase()+"]");
+    if(btn&&confirm("هل تريد حذف "+label+"؟ لا يمكن التراجع عن الحذف.")){
+      state[listKey]=state[listKey].filter(x=>x.id!==btn.dataset[key]);render();return;}}
+  const ec=e.target.closest("[data-edit-component]");
+  if(ec){const c=state.components.find(x=>x.id===ec.dataset.editComponent);if(c){
+    $("cpId").value=c.id;$("cpCode").value=c.code;$("cpName").value=c.name;
+    $("cpParent").value=c.parentCode;$("cpType").value=c.type;$("cpStart").value=c.startDate;
+    $("cpCost").value=c.cost;$("cpLife").value=c.life;$("cpStatus").value=c.status;
+    $("cpReplaced").value=c.replacedDate||"";$("cpDerecog").value=c.derecognisedNbv||"";
+    $("cpNewCost").value=c.newCost||"";$("cpNote").value=c.note||"";
+    $("componentForm").scrollIntoView({behavior:"smooth"});}}
+  const ew=e.target.closest("[data-edit-cwip]");
+  if(ew){const x=state.cwip.find(v=>v.id===ew.dataset.editCwip);if(x){
+    $("cwId").value=x.id;$("cwCode").value=x.code;$("cwName").value=x.name;$("cwDept").value=x.dept;
+    $("cwStart").value=x.startDate;$("cwExpected").value=x.expectedDate||"";
+    $("cwBudget").value=x.budget;$("cwAccum").value=x.accumulatedCost;
+    $("cwCap").value=x.capitalizedAmount||"";$("cwWo").value=x.writtenOff||"";
+    $("cwStatus").value=x.status;$("cwAsset").value=x.linkedAsset||"";
+    $("cwOwner").value=x.owner||"";$("cwReason").value=x.reason||"";$("cwNote").value=x.note||"";
+    $("cwipForm").scrollIntoView({behavior:"smooth"});}}
+  const ex2=e.target.closest("[data-edit-capex]");
+  if(ex2){const r=state.capex.find(v=>v.id===ex2.dataset.editCapex);if(r){
+    $("cxId").value=r.id;$("cxCode").value=r.code;$("cxTitle").value=r.title;$("cxDept").value=r.dept;
+    $("cxRequestDate").value=r.requestDate;$("cxNeeded").value=r.neededDate||"";
+    $("cxRequester").value=r.requester;$("cxApprover").value=r.approver||"";
+    $("cxEst").value=r.estimated;$("cxApproved").value=r.approvedAmount||"";
+    $("cxActual").value=r.actualSpend||"";$("cxBudgeted").value=r.budgeted?"yes":"no";
+    $("cxPriority").value=r.priority;$("cxStatus").value=r.status;
+    $("cxAsset").value=r.linkedAsset||"";$("cxNote").value=r.note||"";
+    $("capexForm").scrollIntoView({behavior:"smooth"});}}
+  const ei=e.target.closest("[data-edit-impairment]");
+  if(ei){const r=state.impairment.find(v=>v.id===ei.dataset.editImpairment);if(r){
+    $("imId").value=r.id;$("imCode").value=r.code;$("imAsset").value=r.assetCode;
+    $("imDate").value=r.reviewDate;$("imExternal").value=r.externalIndicators||"";
+    $("imInternal").value=r.internalIndicators||"";$("imFair").value=r.fairValue||"";
+    $("imDispCosts").value=r.disposalCosts||"";$("imCf").value=r.annualCashFlow||"";
+    $("imYears").value=r.years;$("imDiscount").value=r.discountRate;
+    $("imTerminal").value=r.terminalAmount||"";$("imReviewer").value=r.reviewer||"";
+    $("imDecision").value=r.decision||"";$("imStatus").value=r.status;$("imNote").value=r.note||"";
+    $("impairmentForm").scrollIntoView({behavior:"smooth"});}}
   const lk=e.target.closest("[data-lock-month]");
   if(lk){const month=lk.dataset.lockMonth;
     if(isMonthLocked(state.lockedMonths,month)){
@@ -1459,7 +2277,7 @@ document.addEventListener("click",e=>{
 $("btnExport").addEventListener("click",()=>{
   downloadBlob(new Blob(["\ufeff"+combinedCsv(state)],{type:"text/csv;charset=utf-8"}),
     "assetledger-"+todayStr+".csv");
-  ioMsg("تم تنزيل CSV (أصول + بنود موازنة) ✓");});
+  ioMsg("تم تنزيل CSV (أصول وموازنة ومكونات ومشاريع وطلبات ومراجعات) ✓");});
 $("btnImport").addEventListener("click",()=>$("fileImport").click());
 $("btnPrint").addEventListener("click",()=>window.print());
 $("btnReset").addEventListener("click",()=>{
@@ -1484,7 +2302,7 @@ $("btnExportXls").addEventListener("click",()=>{
   downloadBlob(new Blob(["﻿"+buildExcelXml(state,asOf)],
     {type:"application/vnd.ms-excel;charset=utf-8"}),
     "assetledger-report-"+asOf+".xls");
-  ioMsg("تم تنزيل تقرير Excel المنسق (10 أوراق) ✓");});
+  ioMsg("تم تنزيل تقرير Excel المنسق (14 ورقة) ✓");});
 $("btnBackup").addEventListener("click",()=>{
   downloadBlob(new Blob([JSON.stringify(makeBackup(state),null,2)],
     {type:"application/json;charset=utf-8"}),
@@ -1590,7 +2408,11 @@ function showImportPreview(result,fileName){
   const errs=result.errors||[],warns=result.warnings||[];
   $("importPreview").innerHTML='<section class="card"><h2>معاينة الاستيراد — '+esc(fileName)+'</h2>'
     +'<p>أصول صالحة: <strong>'+result.assets.length+'</strong> · بنود موازنة صالحة: <strong>'
-    +result.budgetLines.length+'</strong> · أخطاء: <strong>'+errs.length
+    +result.budgetLines.length+'</strong> · مكونات: <strong>'+(result.components||[]).length
+    +'</strong> · مشاريع تحت التنفيذ: <strong>'+(result.cwip||[]).length
+    +'</strong> · طلبات إنفاق: <strong>'+(result.capex||[]).length
+    +'</strong> · مراجعات اضمحلال: <strong>'+(result.impairment||[]).length
+    +'</strong> · أخطاء: <strong>'+errs.length
     +'</strong> · تحذيرات: <strong>'+warns.length+'</strong></p>'
     +(errs.length?'<p><strong>الأخطاء (هذه الصفوف لن تستورد):</strong></p><ol>'
       +errs.map(e=>"<li>"+esc(e)+"</li>").join("")+"</ol>":"")
@@ -1601,7 +2423,8 @@ function showImportPreview(result,fileName){
         +esc(a.dept)+'</td><td class="num">'+fmt(a.cost)+"</td></tr>").join("")+"</table></div>":"")
     +'<p class="note">عند الاعتماد سيستبدل التطبيق النوع الموجود في الملف فقط، الأصول أو بنود الموازنة أو كليهما، وسيبقي الباقي وسجل نقل الأصول وأقفال الشهور كما هي. نزل نسخة احتياطية JSON أولا إذا أردت الرجوع.</p>'
     +'<div class="actions"><button type="button" class="primary" id="importApply"'
-    +((result.assets.length||result.budgetLines.length)?"":" disabled")
+    +((result.assets.length||result.budgetLines.length||(result.components||[]).length||
+      (result.cwip||[]).length||(result.capex||[]).length||(result.impairment||[]).length)?"":" disabled")
     +'>اعتماد الاستيراد</button><button type="button" id="importCancel">إلغاء</button></div></section>';
   $("importPreview").scrollIntoView({behavior:"smooth"});
   $("importCancel").onclick=()=>{pendingImport=null;$("importPreview").innerHTML="";};
@@ -1610,6 +2433,10 @@ function showImportPreview(result,fileName){
     if(!pendingImport)return;
     if(pendingImport.foundAssets)state.assets=pendingImport.assets;
     if(pendingImport.foundBudget)state.budgetLines=pendingImport.budgetLines;
+    if(pendingImport.foundComponents)state.components=pendingImport.components;
+    if(pendingImport.foundCwip)state.cwip=pendingImport.cwip;
+    if(pendingImport.foundCapex)state.capex=pendingImport.capex;
+    if(pendingImport.foundImpairment)state.impairment=pendingImport.impairment;
     state.mode="real";pendingImport=null;$("importPreview").innerHTML="";
     render();ioMsg("تم الاستيراد بنجاح: "+state.assets.length+" أصل و"+state.budgetLines.length+" بند موازنة ✓");
   };
